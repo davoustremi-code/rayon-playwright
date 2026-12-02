@@ -60,4 +60,12 @@ export class Header {
   async goToTrackOrder() {
     await this.trackOrderLink.click();
   }
+
+  async goToSmartphones() {
+    await this.smartphonesLink.click();
+  }
+
+  async goToAllHighTech() {
+    await this.allHighTechLink.click();
+  }
 }
