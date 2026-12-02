@@ -183,4 +183,153 @@ test.describe('Accueil', () => {
       });
     });
   });
+
+  test.describe('La sélection du moment', () => {
+    test('7.1 - Contenu de la section @P2', async ({ homePage }) => {
+      await test.step('Vérifier les 8 produits de la section', async () => {
+        await expect(homePage.selectionNames).toHaveText([
+          'Enceinte Bluetooth Pulse Mini',
+          'Balance de cuisine Précis',
+          'Sérum vitamine C',
+          'Pull col rond mérinos',
+          'Lampadaire Halo',
+          'Éclairage vélo USB (paire)',
+          'Sécateur ergonomique',
+          "Jeu d'ambiance Mot Masqué",
+        ]);
+      });
+
+      await test.step('Vérifier que chaque carte a un badge de remise', async () => {
+        await expect(homePage.selectionBadges).toHaveCount(8);
+      });
+    });
+
+    test('7.3 - Cohérence prix, prix barré et remise @P2', async ({ homePage }) => {
+      await test.step('Vérifier les prix des 8 cartes', async () => {
+        await expect(homePage.selectionPrices).toHaveText([
+          '59,00 €',
+          '19,00 €',
+          '32,00 €',
+          '79,00 €',
+          '139,00 €',
+          '29,00 €',
+          '24,00 €',
+          '19,00 €',
+        ]);
+      });
+
+      await test.step('Vérifier les prix barrés', async () => {
+        await expect(homePage.selectionOldPrices).toHaveText([
+          '79,00 €',
+          '25,00 €',
+          '39,00 €',
+          '99,00 €',
+          '169,00 €',
+          '35,00 €',
+          '29,00 €',
+          '24,00 €',
+        ]);
+      });
+
+      await test.step('Vérifier les badges de remise', async () => {
+        await expect(homePage.selectionBadges).toHaveText([
+          '-25 %',
+          '-24 %',
+          '-18 %',
+          '-20 %',
+          '-18 %',
+          '-17 %',
+          '-17 %',
+          '-21 %',
+        ]);
+      });
+    });
+  });
+
+  test.describe('Les plus fortes baisses', () => {
+    test('9.1 - Contenu de la section @P2', async ({ homePage }) => {
+      await test.step('Vérifier les 4 produits de la section', async () => {
+        await expect(homePage.biggestDropsNames).toHaveText([
+          'Sac cabas en toile',
+          'Enceinte Bluetooth Pulse Mini',
+          'Robe midi fluide Capri',
+          'Balance de cuisine Précis',
+        ]);
+      });
+
+      await test.step('Vérifier les badges, les prix et les prix barrés', async () => {
+        await expect(homePage.biggestDropsBadges).toHaveText(['-26 %', '-25 %', '-25 %', '-24 %']);
+        await expect(homePage.biggestDropsPrices).toHaveText(['29,00 €', '59,00 €', '59,00 €', '19,00 €']);
+        await expect(homePage.biggestDropsOldPrices).toHaveText(['39,00 €', '79,00 €', '79,00 €', '25,00 €']);
+      });
+    });
+  });
+
+  test.describe('Nouveautés', () => {
+    test('10.1 - Contenu de la section Nouveautés @P2', async ({ homePage }) => {
+      await test.step('Vérifier les 10 produits de la section', async () => {
+        await expect(homePage.newProductsNames).toHaveText([
+          'Coffret découverte 5 miniatures',
+          'Bottines chelsea Daim',
+          'Échiquier en bois massif',
+          'Kit potager sur balcon',
+          'T-shirt coton bio Essentiel',
+          "Paire d'haltères réglables 20 kg",
+          'Lot de 6 verres à vin Cristal',
+          'Smartphone Kairo Lite',
+          'Carafe en verre Source',
+          'Balance de cuisine Précis',
+        ]);
+      });
+
+      await test.step("Vérifier la marque, le prix et le bouton d'action des cartes", async () => {
+        await expect(homePage.newProductsBrands).toHaveCount(10);
+        await expect(homePage.newProductsPrices).toHaveCount(10);
+        // 6 boutons « Ajouter » + 2 liens « Choisir » : les 2 autres produits sont en rupture (cas 10.4)
+        await expect(homePage.newProductsAddButtons).toHaveCount(6);
+        await expect(homePage.newProductsChooseLinks).toHaveCount(2);
+      });
+    });
+
+    test('10.4 - Produits en rupture de stock @P2', async ({ homePage, productPage }) => {
+      await test.step('Vérifier les 2 cartes en rupture de stock', async () => {
+        await expect(homePage.smartphoneKairoCard).toContainText('Rupture de stock');
+        await expect(homePage.carafeCard).toContainText('Rupture de stock');
+        // pas de bouton « Ajouter » sur ces 2 cartes
+        await expect(homePage.smartphoneKairoCard).not.toContainText('Ajouter');
+        await expect(homePage.carafeCard).not.toContainText('Ajouter');
+      });
+
+      await test.step('1. Cliquer sur le nom « Smartphone Kairo Lite »', async () => {
+        await homePage.goToSmartphoneKairo();
+      });
+
+      await test.step("Vérifier que la fiche du produit s'affiche", async () => {
+        await expect(productPage.title).toHaveText('Smartphone Kairo Lite');
+      });
+    });
+  });
+
+  test.describe('Les mieux notés', () => {
+    test('11.1 - Contenu de la section @P2', async ({ homePage }) => {
+      await test.step('Vérifier les 4 produits de la section', async () => {
+        await expect(homePage.topRatedNames).toHaveText([
+          'Cadre photo Duo',
+          'Baume à lèvres karité (x3)',
+          'Montre GPS Strida Run 5',
+          'Ordinateur portable Voltix Pro 16',
+        ]);
+      });
+
+      await test.step("Vérifier la note et le nombre d'avis de chaque carte", async () => {
+        await expect(homePage.topRatedRatings).toHaveText([
+          'Note : 5,0 sur 5',
+          'Note : 5,0 sur 5',
+          'Note : 4,7 sur 5',
+          'Note : 4,7 sur 5',
+        ]);
+        await expect(homePage.topRatedReviews).toHaveText(['(3)', '(3)', '(6)', '(3)']);
+      });
+    });
+  });
 });

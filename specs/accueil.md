@@ -4,7 +4,7 @@
 
 Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre : bandeau d'annonces, en-tête (logo, recherche, Mon espace), menu principal et sous-menus, hero, tuiles d'accès rapide, sections produits (La sélection du moment, Les plus fortes baisses, Nouveautés, Les mieux notés), bandeau code promo, engagements et pied de page. Pour les liens qui quittent l'accueil, on vérifie seulement l'URL et le titre principal (h1) de la page cible. Hors périmètre : création de compte, commande, inscription réelle à la newsletter, application du code BIENVENUE10. Les cas déjà couverts dans CAS-DE-TEST.md par les modules COO (cookies), REC (recherche), PAN (panier), CPT (favoris), CTC (newsletter) et RES (responsive et accessibilité) ne sont pas repris ici. Hypothèse de départ : navigateur neuf, sans session, cookies acceptés par le seed (sauf le cas 1.6 qui part d'un contexte vierge sans passer par le seed). Priorités (mêmes règles que CAS-DE-TEST.md) : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 54 scénarios (3 P1, 18 P2, 33 P3).
 
-**Avancement :** 12 / 54 cas automatisés (P1 : 3/3, P2 : 9/18, P3 : 0/33) dans `tests/home.spec.ts`
+**Avancement :** 18 / 54 cas automatisés (P1 : 3/3, P2 : 15/18, P3 : 0/33) dans `tests/home.spec.ts`
 
 ## Test Scenarios
 
@@ -252,14 +252,14 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 7.1. 7.1 Contenu de la section (P2)
+#### 7.1. 7.1 Contenu de la section (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Repérer la section de titre « La sélection du moment »
-    - expect: 8 cartes produit : Enceinte Bluetooth Pulse Mini, Balance de cuisine Précis, Sérum vitamine C, Pull col rond mérinos, Lampadaire Halo, Éclairage vélo USB (paire), Sécateur ergonomique, Jeu d'ambiance Mot Masqué
-    - expect: Chaque carte affiche un badge de remise (-17 % à -25 %)
+  1. Repérer la section de titre « La sélection du moment » ✅
+    - expect: ✅ 8 cartes produit : Enceinte Bluetooth Pulse Mini, Balance de cuisine Précis, Sérum vitamine C, Pull col rond mérinos, Lampadaire Halo, Éclairage vélo USB (paire), Sécateur ergonomique, Jeu d'ambiance Mot Masqué
+    - expect: ✅ Chaque carte affiche un badge de remise (-17 % à -25 %)
 
 #### 7.2. 7.2 Lien « Tout le catalogue » (P3)
 
@@ -269,14 +269,15 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
   1. Cliquer sur « Tout le catalogue » dans l'en-tête de la section
     - expect: URL /recherche.php et h1 « Tout le catalogue »
 
-#### 7.3. 7.3 Cohérence prix, prix barré et remise (P2)
+#### 7.3. 7.3 Cohérence prix, prix barré et remise (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Pour chaque carte, comparer prix actuel, prix barré et pourcentage (ex. Enceinte 59,00 € / 79,00 € / -25 %)
-    - expect: Le pourcentage affiché correspond à l'écart entre les deux prix (arrondi)
-    - expect: Les prix sont au format « 59,00 € » (virgule, symbole euro) et le prix barré est visuellement distinct
+  1. Pour chaque carte, comparer prix actuel, prix barré et pourcentage (ex. Enceinte 59,00 € / 79,00 € / -25 %) ✅
+    - expect: ✅ Le pourcentage affiché correspond à l'écart entre les deux prix (arrondi) (le test vérifie les prix, prix barrés et badges attendus des 8 cartes, sans calcul)
+    - expect: ✅ Les prix sont au format « 59,00 € » (virgule, symbole euro)
+    - expect: ⬜ Le prix barré est visuellement distinct (non automatisé)
 
 ### 8. 8. Bandeau code promo
 
@@ -296,14 +297,14 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 9.1. 9.1 Contenu de la section (P2)
+#### 9.1. 9.1 Contenu de la section (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Repérer la section « Les plus fortes baisses »
-    - expect: 4 cartes : Sac cabas en toile (-26 %), Enceinte Bluetooth Pulse Mini (-25 %), Robe midi fluide Capri (-25 %), Balance de cuisine Précis (-24 %)
-    - expect: Chaque carte affiche prix, prix barré et badge de remise
+  1. Repérer la section « Les plus fortes baisses » ✅
+    - expect: ✅ 4 cartes : Sac cabas en toile (-26 %), Enceinte Bluetooth Pulse Mini (-25 %), Robe midi fluide Capri (-25 %), Balance de cuisine Précis (-24 %)
+    - expect: ✅ Chaque carte affiche prix, prix barré et badge de remise
 
 #### 9.2. 9.2 Lien « Toutes les promos » (P3)
 
@@ -326,14 +327,14 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 10.1. 10.1 Contenu de la section Nouveautés (P2)
+#### 10.1. 10.1 Contenu de la section Nouveautés (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Repérer la section « Nouveautés »
-    - expect: 10 cartes : Coffret découverte 5 miniatures, Bottines chelsea Daim, Échiquier en bois massif, Kit potager sur balcon, T-shirt coton bio Essentiel, Paire d'haltères réglables 20 kg, Lot de 6 verres à vin Cristal, Smartphone Kairo Lite, Carafe en verre Source, Balance de cuisine Précis
-    - expect: Les cartes affichent marque, nom, prix et bouton d'action
+  1. Repérer la section « Nouveautés » ✅
+    - expect: ✅ 10 cartes : Coffret découverte 5 miniatures, Bottines chelsea Daim, Échiquier en bois massif, Kit potager sur balcon, T-shirt coton bio Essentiel, Paire d'haltères réglables 20 kg, Lot de 6 verres à vin Cristal, Smartphone Kairo Lite, Carafe en verre Source, Balance de cuisine Précis
+    - expect: ✅ Les cartes affichent marque, nom, prix et bouton d'action (6 boutons « Ajouter » et 2 liens « Choisir » : les 2 produits en rupture n'ont pas de bouton)
 
 #### 10.2. 10.2 Lien « Voir toutes les nouveautés » (P3)
 
@@ -352,15 +353,15 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
     - expect: Les cartes suivantes apparaissent (la carte Balance de cuisine Précis est atteinte)
     - expect: La page entière ne défile pas horizontalement
 
-#### 10.4. 10.4 Produits en rupture de stock (P2)
+#### 10.4. 10.4 Produits en rupture de stock (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Observer les cartes « Smartphone Kairo Lite » et « Carafe en verre Source »
-    - expect: La mention « Rupture de stock » est affichée à la place du bouton d'ajout au panier
-    - expect: Il n'est pas possible d'ajouter ces produits au panier depuis l'accueil
-    - expect: Le nom du produit reste cliquable et mène à sa fiche (h1 = nom du produit)
+  1. Observer les cartes « Smartphone Kairo Lite » et « Carafe en verre Source » ✅
+    - expect: ✅ La mention « Rupture de stock » est affichée à la place du bouton d'ajout au panier
+    - expect: ✅ Il n'est pas possible d'ajouter ces produits au panier depuis l'accueil
+    - expect: ✅ Le nom du produit reste cliquable et mène à sa fiche (h1 = nom du produit) (vérifié sur Smartphone Kairo Lite)
 
 #### 10.5. 10.5 Cohérence des badges « Nouveau » (P3)
 
@@ -375,14 +376,14 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 11.1. 11.1 Contenu de la section (P2)
+#### 11.1. 11.1 Contenu de la section (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Repérer la section « Les mieux notés par nos clients »
-    - expect: 4 cartes : Cadre photo Duo (5,0), Baume à lèvres karité x3 (5,0), Montre GPS Strida Run 5 (4,7), Ordinateur portable Voltix Pro 16 (4,7)
-    - expect: Chaque carte affiche la note sur 5 et le nombre d'avis
+  1. Repérer la section « Les mieux notés par nos clients » ✅
+    - expect: ✅ 4 cartes : Cadre photo Duo (5,0), Baume à lèvres karité (x3) (5,0), Montre GPS Strida Run 5 (4,7), Ordinateur portable Voltix Pro 16 (4,7)
+    - expect: ✅ Chaque carte affiche la note sur 5 et le nombre d'avis ((3), (3), (6), (3))
 
 #### 11.2. 11.2 Lien « Voir le classement » (P3)
 
