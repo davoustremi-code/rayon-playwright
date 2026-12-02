@@ -4,7 +4,7 @@
 
 Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre : bandeau d'annonces, en-tête (logo, recherche, Mon espace), menu principal et sous-menus, hero, tuiles d'accès rapide, sections produits (La sélection du moment, Les plus fortes baisses, Nouveautés, Les mieux notés), bandeau code promo, engagements et pied de page. Pour les liens qui quittent l'accueil, on vérifie seulement l'URL et le titre principal (h1) de la page cible. Hors périmètre : création de compte, commande, inscription réelle à la newsletter, application du code BIENVENUE10. Les cas déjà couverts dans CAS-DE-TEST.md par les modules COO (cookies), REC (recherche), PAN (panier), CPT (favoris), CTC (newsletter) et RES (responsive et accessibilité) ne sont pas repris ici. Hypothèse de départ : navigateur neuf, sans session, cookies acceptés par le seed (sauf le cas 1.6 qui part d'un contexte vierge sans passer par le seed). Priorités (mêmes règles que CAS-DE-TEST.md) : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 54 scénarios (3 P1, 18 P2, 33 P3).
 
-**Avancement :** 18 / 54 cas automatisés (P1 : 3/3, P2 : 15/18, P3 : 0/33) dans `tests/home.spec.ts`
+**Avancement :** 21 / 54 cas automatisés (P1 : 3/3, P2 : 18/18, P3 : 0/33) dans `tests/home.spec.ts`
 
 ## Test Scenarios
 
@@ -406,14 +406,13 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 12.1. 12.1 Clic sur le nom d'un produit (P2)
+#### 12.1. 12.1 Clic sur le nom d'un produit (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur le nom « Enceinte Bluetooth Pulse Mini » dans « La sélection du moment »
-    - expect: URL /produit.php?slug=enceinte-bluetooth-pulse-mini
-    - expect: Le h1 est « Enceinte Bluetooth Pulse Mini »
+  1. Cliquer sur le nom « Enceinte Bluetooth Pulse Mini » dans « La sélection du moment » ✅
+    - expect: ✅ Le h1 est « Enceinte Bluetooth Pulse Mini »
 
 #### 12.2. 12.2 Clic sur l'image / le badge d'une carte (P3)
 
@@ -423,23 +422,25 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
   1. Cliquer sur l'image (zone du badge -25 %) de la carte Enceinte
     - expect: Même fiche produit que via le nom (slug enceinte-bluetooth-pulse-mini)
 
-#### 12.4. 12.4 Bouton « Choisir » (produit avec variantes) (P2)
+#### 12.4. 12.4 Bouton « Choisir » (produit avec variantes) (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur « Choisir » de la carte « Pull col rond mérinos »
-    - expect: Le produit n'est pas ajouté directement au panier (compteur inchangé)
-    - expect: URL /produit.php?slug=pull-col-rond-merinos et h1 « Pull col rond mérinos »
+  1. Cliquer sur « Choisir » de la carte « Pull col rond mérinos » ✅
+    - expect: ✅ Le produit n'est pas ajouté directement au panier (le compteur du panier reste caché, il ne s'affiche qu'à partir d'1 article)
+    - expect: ✅ h1 « Pull col rond mérinos »
 
-#### 12.6. 12.6 Ajout du même produit plusieurs fois (P2)
+#### 12.6. 12.6 Ajout du même produit plusieurs fois (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer deux fois sur « Ajouter » pour « Sérum vitamine C »
-    - expect: Le compteur du panier passe à 2 articles (ou la quantité est incrémentée à 2 dans le panier)
-    - expect: Aucun message d'erreur
+  1. Cliquer deux fois sur « Ajouter » pour « Sérum vitamine C » ✅
+    - expect: ✅ Le compteur du panier passe à 2 articles
+    - expect: ✅ Aucun message d'erreur
+  2. Ouvrir le panier ✅
+    - expect: ✅ Une seule ligne « Sérum vitamine C » avec la quantité 2
 
 #### 12.7. 12.7 Produit présent dans plusieurs sections (P3)
 

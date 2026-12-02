@@ -7,9 +7,13 @@ export class CartPage {
   readonly subtotal: Locator;
   readonly total: Locator;
   readonly checkoutButton: Locator;
+  readonly title: Locator;
+  readonly quantityInputs: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.title = page.getByRole('heading', { level: 1 });
+    this.quantityInputs = page.getByRole('spinbutton', { name: 'Quantité' });
     this.cartLines = page.getByTestId('cart-line');
     this.summary = page.getByTestId('cart-summary');
     this.subtotal = page.getByTestId('summary-subtotal');

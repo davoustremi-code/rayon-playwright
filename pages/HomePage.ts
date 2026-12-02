@@ -17,6 +17,9 @@ export class HomePage {
   readonly selectionPrices: Locator;
   readonly selectionOldPrices: Locator;
   readonly selectionBadges: Locator;
+  readonly enceinteLink: Locator;
+  readonly pullCard: Locator;
+  readonly addSerumButton: Locator;
   // section « Les plus fortes baisses »
   readonly biggestDropsSection: Locator;
   readonly biggestDropsCards: Locator;
@@ -40,6 +43,7 @@ export class HomePage {
   readonly topRatedNames: Locator;
   readonly topRatedRatings: Locator;
   readonly topRatedReviews: Locator;
+  readonly errorMessages: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -62,6 +66,10 @@ export class HomePage {
     this.selectionPrices = this.selectionSection.getByTestId('price');
     this.selectionOldPrices = this.selectionSection.getByTestId('old-price');
     this.selectionBadges = this.selectionSection.getByTestId('badge');
+    this.enceinteLink = this.selectionSection.getByRole('link', { name: 'Enceinte Bluetooth Pulse Mini' });
+    this.pullCard = this.selectionCards.filter({ hasText: 'Pull col rond mérinos' });
+    // « au panier » dans le nom : le bouton cœur s'appelle « Ajouter Sérum vitamine C aux favoris »
+    this.addSerumButton = this.selectionSection.getByRole('button', { name: 'Ajouter Sérum vitamine C au panier' });
 
     this.biggestDropsSection = page.getByRole('region', { name: 'Les plus fortes baisses' });
     this.biggestDropsCards = this.biggestDropsSection.getByTestId('product-card');
@@ -88,6 +96,8 @@ export class HomePage {
     this.topRatedNames = this.topRatedCards.getByRole('heading', { level: 3 });
     this.topRatedRatings = this.topRatedSection.getByTestId('rating');
     this.topRatedReviews = this.topRatedSection.getByTestId('reviews');
+
+    this.errorMessages = page.getByRole('alert');
   }
 
   async goto() {
@@ -100,6 +110,18 @@ export class HomePage {
 
   async goToHighTechTile() {
     await this.highTechTile.click();
+  }
+
+  async goToEnceinte() {
+    await this.enceinteLink.click();
+  }
+
+  async choosePull() {
+    await this.pullCard.getByRole('link', { name: 'Choisir' }).click();
+  }
+
+  async addSerumToCart() {
+    await this.addSerumButton.click();
   }
 
   async goToSmartphoneKairo() {

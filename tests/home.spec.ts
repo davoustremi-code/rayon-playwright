@@ -332,4 +332,51 @@ test.describe('Accueil', () => {
       });
     });
   });
+
+  test.describe('Cartes produit', () => {
+    test("12.1 - Clic sur le nom d'un produit @P2", async ({ homePage, productPage }) => {
+      await test.step('1. Cliquer sur « Enceinte Bluetooth Pulse Mini » dans « La sélection du moment »', async () => {
+        await homePage.goToEnceinte();
+      });
+
+      await test.step("Vérifier que la fiche du produit s'affiche", async () => {
+        await expect(productPage.title).toHaveText('Enceinte Bluetooth Pulse Mini');
+      });
+    });
+
+    test('12.4 - Bouton « Choisir » (produit avec variantes) @P2', async ({ homePage, header, productPage }) => {
+      await test.step('1. Cliquer sur « Choisir » de la carte « Pull col rond mérinos »', async () => {
+        await homePage.choosePull();
+      });
+
+      await test.step("Vérifier que la fiche s'affiche et que le panier est toujours vide", async () => {
+        await expect(productPage.title).toHaveText('Pull col rond mérinos');
+        // le compteur du panier est caché tant que le panier est vide
+        await expect(header.cartCount).toBeHidden();
+      });
+    });
+
+    test('12.6 - Ajout du même produit plusieurs fois @P2', async ({ homePage, header, cartPage }) => {
+      await test.step('1. Cliquer deux fois sur « Ajouter » pour « Sérum vitamine C »', async () => {
+        await homePage.addSerumToCart();
+        await expect(header.cartCount).toHaveText('1');
+        await homePage.addSerumToCart();
+      });
+
+      await test.step("Vérifier que le compteur passe à 2, sans message d'erreur", async () => {
+        await expect(header.cartCount).toHaveText('2');
+        await expect(homePage.errorMessages).toHaveCount(0);
+      });
+
+      await test.step('2. Ouvrir le panier', async () => {
+        await cartPage.goto();
+      });
+
+      await test.step('Vérifier une seule ligne avec la quantité 2', async () => {
+        await expect(cartPage.title).toHaveText('Mon panier');
+        await expect(cartPage.cartLines).toHaveCount(1);
+        await expect(cartPage.quantityInputs).toHaveValue('2');
+      });
+    });
+  });
 });
