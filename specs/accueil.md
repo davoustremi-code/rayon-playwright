@@ -4,13 +4,15 @@
 
 Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre : bandeau d'annonces, en-tête (logo, recherche, Mon espace), menu principal et sous-menus, hero, tuiles d'accès rapide, sections produits (La sélection du moment, Les plus fortes baisses, Nouveautés, Les mieux notés), bandeau code promo, engagements et pied de page. Pour les liens qui quittent l'accueil, on vérifie seulement l'URL et le titre principal (h1) de la page cible. Hors périmètre : création de compte, commande, inscription réelle à la newsletter, application du code BIENVENUE10. Les cas déjà couverts dans CAS-DE-TEST.md par les modules COO (cookies), REC (recherche), PAN (panier), CPT (favoris), CTC (newsletter) et RES (responsive et accessibilité) ne sont pas repris ici. Hypothèse de départ : navigateur neuf, sans session, cookies acceptés par le seed (sauf le cas 1.6 qui part d'un contexte vierge sans passer par le seed). Priorités (mêmes règles que CAS-DE-TEST.md) : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 54 scénarios (3 P1, 18 P2, 33 P3).
 
+**Avancement :** 3 / 54 cas automatisés (P1 : 3/3, P2 : 0/18, P3 : 0/33) dans `tests/home.spec.ts`
+
 ## Test Scenarios
 
 ### 1. 1. Chargement de la page et bandeau cookies
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 1.1. 1.1 Chargement de l'accueil (P1)
+#### 1.1. 1.1 Chargement de l'accueil (P1) ✅
 
 **File:** `tests/home.spec.ts`
 
@@ -21,7 +23,7 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
     - expect: Un seul h1 visible : « Tout ce qu'il faut, rayon par rayon. »
     - expect: Texte « 139 produits choisis dans huit rayons, de la cuisine au jardin. Livrés chez vous en 3 jours, ou demain en express. »
     - expect: Les boutons « Voir les promos » et « Les nouveautés » sont visibles
-    - expect: Aucune erreur dans la console et aucune image cassée
+    - expect: Aucune erreur dans la console et aucune image cassée (non automatisé)
 
 #### 1.6. 1.6 Bandeau cookies sans choix : touche Échap et rechargement (P3)
 
@@ -107,7 +109,7 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 4.1. 4.1 Les 9 entrées du menu principal sont présentes (P1)
+#### 4.1. 4.1 Les 9 entrées du menu principal sont présentes (P1) ✅
 
 **File:** `tests/home.spec.ts`
 
@@ -140,7 +142,7 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
   1. Cliquer sur « Promos » dans le menu principal
     - expect: URL /recherche.php?promo=1 et h1 « Promotions »
 
-#### 4.5. 4.5 Survol de High-tech : sous-menu (P1)
+#### 4.5. 4.5 Survol de High-tech : sous-menu (P1) ✅
 
 **File:** `tests/home.spec.ts`
 
