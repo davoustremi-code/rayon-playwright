@@ -17,13 +17,13 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Ouvrir la page /
-    - expect: L'URL est la racine du site (/)
-    - expect: Le titre de l'onglet est « Rayon : la boutique en ligne pour toute la maison »
-    - expect: Un seul h1 visible : « Tout ce qu'il faut, rayon par rayon. »
-    - expect: Texte « 139 produits choisis dans huit rayons, de la cuisine au jardin. Livrés chez vous en 3 jours, ou demain en express. »
-    - expect: Les boutons « Voir les promos » et « Les nouveautés » sont visibles
-    - expect: Aucune erreur dans la console et aucune image cassée (non automatisé)
+  1. Ouvrir la page / ✅
+    - expect: ✅ L'URL est la racine du site (/)
+    - expect: ✅ Le titre de l'onglet est « Rayon : la boutique en ligne pour toute la maison »
+    - expect: ✅ Un seul h1 visible : « Tout ce qu'il faut, rayon par rayon. »
+    - expect: ✅ Texte « 139 produits choisis dans huit rayons, de la cuisine au jardin. Livrés chez vous en 3 jours, ou demain en express. »
+    - expect: ✅ Les boutons « Voir les promos » et « Les nouveautés » sont visibles
+    - expect: ⬜ Aucune erreur dans la console et aucune image cassée (non automatisé)
 
 #### 1.6. 1.6 Bandeau cookies sans choix : touche Échap et rechargement (P3)
 
@@ -114,8 +114,8 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Observer la barre de navigation « Rayons » sur un écran 1280 px
-    - expect: Les entrées High-tech, Maison & déco, Cuisine, Mode, Sport & outdoor, Beauté & bien-être, Jeux & loisirs, Jardin & bricolage et Promos sont visibles dans cet ordre
+  1. Observer la barre de navigation « Rayons » sur un écran 1280 px ✅
+    - expect: ✅ Les entrées High-tech, Maison & déco, Cuisine, Mode, Sport & outdoor, Beauté & bien-être, Jeux & loisirs, Jardin & bricolage et Promos sont visibles dans cet ordre
 
 #### 4.2. 4.2 Clic sur High-tech dans le menu (P2)
 
@@ -147,8 +147,8 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Survoler « High-tech » avec la souris
-    - expect: Un sous-menu s'affiche avec Smartphones, Ordinateurs, Audio, Photo & vidéo et « Tout le rayon high-tech »
+  1. Survoler « High-tech » avec la souris ✅
+    - expect: ✅ Un sous-menu s'affiche avec Smartphones, Ordinateurs, Audio, Photo & vidéo et « Tout le rayon high-tech »
 
 #### 4.6. 4.6 Survol des autres rayons : contenu des sous-menus (P3)
 
