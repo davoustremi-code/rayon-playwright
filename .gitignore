@@ -17,3 +17,6 @@ node_modules/
 # Allure (fichiers générés à chaque lancement)
 allure-results/
 allure-report/
+
+# Fichiers créés par le serveur MCP de Playwright (agents)
+.playwright-mcp/
