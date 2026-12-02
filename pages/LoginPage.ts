@@ -6,9 +6,14 @@ export class LoginPage {
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
   readonly errorMessage: Locator;
+  readonly title: Locator;
+  readonly redirectMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.title = page.getByRole('heading', { level: 1 });
+    // ce message s'affiche seulement quand on est renvoyé vers la connexion (page réservée aux clients)
+    this.redirectMessage = page.getByText('Connectez-vous pour accéder à cette page.');
     this.emailInput = page.getByLabel('Adresse e-mail');
     // exact: true car le bouton « Afficher le mot de passe » contient aussi « mot de passe »
     this.passwordInput = page.getByLabel('Mot de passe', { exact: true });

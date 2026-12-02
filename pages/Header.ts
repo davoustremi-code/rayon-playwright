@@ -12,6 +12,9 @@ export class Header {
   readonly audioLink: Locator;
   readonly photoVideoLink: Locator;
   readonly allHighTechLink: Locator;
+  readonly logoLink: Locator;
+  readonly favoritesLink: Locator;
+  readonly trackOrderLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -27,6 +30,11 @@ export class Header {
     this.audioLink = this.rayonsMenu.getByRole('link', { name: 'Audio' });
     this.photoVideoLink = this.rayonsMenu.getByRole('link', { name: 'Photo & vidéo' });
     this.allHighTechLink = this.rayonsMenu.getByRole('link', { name: 'Tout le rayon high-tech' });
+    // le logo affiche « rayon. » mais son nom pour Playwright est « Rayon, retour à l'accueil »
+    this.logoLink = page.getByRole('banner').getByRole('link', { name: "Rayon, retour à l'accueil" });
+    this.favoritesLink = page.getByRole('banner').getByRole('link', { name: 'Mes favoris' });
+    // le bandeau tout en haut s'appelle « Liens utiles » (le pied de page a aussi un lien « Suivre ma commande »)
+    this.trackOrderLink = page.getByRole('navigation', { name: 'Liens utiles' }).getByRole('link', { name: 'Suivre ma commande' });
   }
 
   async goToRayon(rayonName: string) {
@@ -35,5 +43,29 @@ export class Header {
 
   async hoverRayon(rayonName: string) {
     await this.rayonsMenu.getByRole('link', { name: rayonName, exact: true }).hover();
+  }
+
+  async clickLogo() {
+    await this.logoLink.click();
+  }
+
+  async goToLogin() {
+    await this.loginLink.click();
+  }
+
+  async goToFavorites() {
+    await this.favoritesLink.click();
+  }
+
+  async goToTrackOrder() {
+    await this.trackOrderLink.click();
+  }
+
+  async goToSmartphones() {
+    await this.smartphonesLink.click();
+  }
+
+  async goToAllHighTech() {
+    await this.allHighTechLink.click();
   }
 }

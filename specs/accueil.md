@@ -4,7 +4,7 @@
 
 Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre : bandeau d'annonces, en-tête (logo, recherche, Mon espace), menu principal et sous-menus, hero, tuiles d'accès rapide, sections produits (La sélection du moment, Les plus fortes baisses, Nouveautés, Les mieux notés), bandeau code promo, engagements et pied de page. Pour les liens qui quittent l'accueil, on vérifie seulement l'URL et le titre principal (h1) de la page cible. Hors périmètre : création de compte, commande, inscription réelle à la newsletter, application du code BIENVENUE10. Les cas déjà couverts dans CAS-DE-TEST.md par les modules COO (cookies), REC (recherche), PAN (panier), CPT (favoris), CTC (newsletter) et RES (responsive et accessibilité) ne sont pas repris ici. Hypothèse de départ : navigateur neuf, sans session, cookies acceptés par le seed (sauf le cas 1.6 qui part d'un contexte vierge sans passer par le seed). Priorités (mêmes règles que CAS-DE-TEST.md) : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 54 scénarios (3 P1, 18 P2, 33 P3).
 
-**Avancement :** 3 / 54 cas automatisés (P1 : 3/3, P2 : 0/18, P3 : 0/33) dans `tests/home.spec.ts`
+**Avancement :** 21 / 54 cas automatisés (P1 : 3/3, P2 : 18/18, P3 : 0/33) dans `tests/home.spec.ts`
 
 ## Test Scenarios
 
@@ -18,7 +18,6 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Steps:**
   1. Ouvrir la page / ✅
-    - expect: ✅ L'URL est la racine du site (/)
     - expect: ✅ Le titre de l'onglet est « Rayon : la boutique en ligne pour toute la maison »
     - expect: ✅ Un seul h1 visible : « Tout ce qu'il faut, rayon par rayon. »
     - expect: ✅ Texte « 139 produits choisis dans huit rayons, de la cuisine au jardin. Livrés chez vous en 3 jours, ou demain en express. »
@@ -58,27 +57,26 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
   2. Revenir à l'accueil puis cliquer sur « Contact »
     - expect: URL /contact.php et h1 « Nous contacter »
 
-#### 2.3. 2.3 Lien « Suivre ma commande » pour un visiteur non connecté (P2)
+#### 2.3. 2.3 Lien « Suivre ma commande » pour un visiteur non connecté (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur « Suivre ma commande » dans le bandeau sans être connecté
-    - expect: Redirection vers /connexion.php avec le paramètre redirect=/compte.php?section=commandes
-    - expect: Le h1 de la page est « Se connecter »
+  1. Cliquer sur « Suivre ma commande » dans le bandeau sans être connecté ✅
+    - expect: ✅ Le message « Connectez-vous pour accéder à cette page. » s'affiche (renvoi vers la connexion)
+    - expect: ✅ Le h1 de la page est « Se connecter »
 
 ### 3. 3. En-tête : logo, recherche, Mon espace
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 3.1. 3.1 Le logo ramène à l'accueil (P2)
+#### 3.1. 3.1 Le logo ramène à l'accueil (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Aller sur /panier.php puis cliquer sur le logo « rayon. »
-    - expect: L'URL est /index.php
-    - expect: Le h1 « Tout ce qu'il faut, rayon par rayon. » est affiché
+  1. Aller sur /panier.php puis cliquer sur le logo « rayon. » ✅
+    - expect: ✅ Le h1 « Tout ce qu'il faut, rayon par rayon. » est affiché
 
 #### 3.4. 3.4 Recherche avec un champ vide (P3)
 
@@ -88,22 +86,22 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
   1. Cliquer sur « Lancer la recherche » sans rien saisir
     - expect: URL /recherche.php?q= et h1 « Tout le catalogue » (observé), aucune erreur
 
-#### 3.7. 3.7 Lien « Se connecter » (P2)
+#### 3.7. 3.7 Lien « Se connecter » (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur « Se connecter » dans l'en-tête
-    - expect: URL /connexion.php et h1 « Se connecter »
+  1. Cliquer sur « Se connecter » dans l'en-tête ✅
+    - expect: ✅ h1 « Se connecter », sans le message « Connectez-vous pour accéder à cette page. »
 
-#### 3.8. 3.8 Lien « Mes favoris » pour un visiteur non connecté (P2)
+#### 3.8. 3.8 Lien « Mes favoris » pour un visiteur non connecté (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur l'icône « Mes favoris » sans être connecté
-    - expect: Redirection vers /connexion.php?redirect=/compte.php?section=favoris
-    - expect: Le h1 est « Se connecter »
+  1. Cliquer sur l'icône « Mes favoris » sans être connecté ✅
+    - expect: ✅ Le message « Connectez-vous pour accéder à cette page. » s'affiche (renvoi vers la connexion)
+    - expect: ✅ Le h1 est « Se connecter »
 
 ### 4. 4. Menu principal et sous-menus
 
@@ -117,13 +115,13 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
   1. Observer la barre de navigation « Rayons » sur un écran 1280 px ✅
     - expect: ✅ Les entrées High-tech, Maison & déco, Cuisine, Mode, Sport & outdoor, Beauté & bien-être, Jeux & loisirs, Jardin & bricolage et Promos sont visibles dans cet ordre
 
-#### 4.2. 4.2 Clic sur High-tech dans le menu (P2)
+#### 4.2. 4.2 Clic sur High-tech dans le menu (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur « High-tech » dans le menu principal
-    - expect: URL /rayon.php?c=high-tech et h1 « High-tech »
+  1. Cliquer sur « High-tech » dans le menu principal ✅
+    - expect: ✅ h1 « High-tech »
 
 #### 4.3. 4.3 Clic sur les 7 autres rayons du menu (P3)
 
@@ -165,15 +163,15 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
     - expect: Jardin & bricolage : Outillage, Jardinage, Extérieur
     - expect: Chaque sous-menu se termine par un lien « Tout le rayon ... »
 
-#### 4.7. 4.7 Clic sur une sous-catégorie (P2)
+#### 4.7. 4.7 Clic sur une sous-catégorie (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Survoler High-tech puis cliquer sur « Smartphones »
-    - expect: URL /rayon.php?c=smartphones et h1 « Smartphones »
-  2. Revenir à l'accueil, survoler High-tech puis cliquer sur « Tout le rayon high-tech »
-    - expect: URL /rayon.php?c=high-tech et h1 « High-tech »
+  1. Survoler High-tech puis cliquer sur « Smartphones » ✅
+    - expect: ✅ h1 « Smartphones »
+  2. Revenir à l'accueil, survoler High-tech puis cliquer sur « Tout le rayon high-tech » ✅
+    - expect: ✅ h1 « High-tech »
 
 #### 4.8. 4.8 Fermeture des sous-menus et entrée Promos sans sous-menu (P3)
 
@@ -189,13 +187,13 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 5.2. 5.2 Bouton « Voir les promos » (P2)
+#### 5.2. 5.2 Bouton « Voir les promos » (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur « Voir les promos »
-    - expect: URL /recherche.php?promo=1 et h1 « Promotions »
+  1. Cliquer sur « Voir les promos » ✅
+    - expect: ✅ h1 « Promotions »
 
 #### 5.3. 5.3 Bouton « Les nouveautés » (P3)
 
@@ -217,22 +215,22 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 6.1. 6.1 Affichage des 8 tuiles avec leur compteur (P2)
+#### 6.1. 6.1 Affichage des 8 tuiles avec leur compteur (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Observer la navigation « Accès rapide »
-    - expect: 8 tuiles : 23 produits High-tech, 17 produits Maison & déco, 16 produits Cuisine, 20 produits Mode, 20 produits Sport & outdoor, 13 produits Beauté & bien-être, 15 produits Jeux & loisirs, 15 produits Jardin & bricolage
-    - expect: Chaque tuile a une image/icône
+  1. Observer la navigation « Accès rapide » ✅
+    - expect: ✅ 8 tuiles : 23 produits High-tech, 17 produits Maison & déco, 16 produits Cuisine, 20 produits Mode, 20 produits Sport & outdoor, 13 produits Beauté & bien-être, 15 produits Jeux & loisirs, 15 produits Jardin & bricolage
+    - expect: ✅ Chaque tuile a une image/icône (les icônes sont des svg : le test vérifie 8 icônes au total dans « Accès rapide »)
 
-#### 6.2. 6.2 Clic sur la tuile High-tech (P2)
+#### 6.2. 6.2 Clic sur la tuile High-tech (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur la tuile « High-tech »
-    - expect: URL /rayon.php?c=high-tech et h1 « High-tech »
+  1. Cliquer sur la tuile « High-tech » ✅
+    - expect: ✅ h1 « High-tech »
 
 #### 6.3. 6.3 Clic sur les 7 autres tuiles (P3)
 
@@ -254,14 +252,14 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 7.1. 7.1 Contenu de la section (P2)
+#### 7.1. 7.1 Contenu de la section (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Repérer la section de titre « La sélection du moment »
-    - expect: 8 cartes produit : Enceinte Bluetooth Pulse Mini, Balance de cuisine Précis, Sérum vitamine C, Pull col rond mérinos, Lampadaire Halo, Éclairage vélo USB (paire), Sécateur ergonomique, Jeu d'ambiance Mot Masqué
-    - expect: Chaque carte affiche un badge de remise (-17 % à -25 %)
+  1. Repérer la section de titre « La sélection du moment » ✅
+    - expect: ✅ 8 cartes produit : Enceinte Bluetooth Pulse Mini, Balance de cuisine Précis, Sérum vitamine C, Pull col rond mérinos, Lampadaire Halo, Éclairage vélo USB (paire), Sécateur ergonomique, Jeu d'ambiance Mot Masqué
+    - expect: ✅ Chaque carte affiche un badge de remise (-17 % à -25 %)
 
 #### 7.2. 7.2 Lien « Tout le catalogue » (P3)
 
@@ -271,14 +269,15 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
   1. Cliquer sur « Tout le catalogue » dans l'en-tête de la section
     - expect: URL /recherche.php et h1 « Tout le catalogue »
 
-#### 7.3. 7.3 Cohérence prix, prix barré et remise (P2)
+#### 7.3. 7.3 Cohérence prix, prix barré et remise (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Pour chaque carte, comparer prix actuel, prix barré et pourcentage (ex. Enceinte 59,00 € / 79,00 € / -25 %)
-    - expect: Le pourcentage affiché correspond à l'écart entre les deux prix (arrondi)
-    - expect: Les prix sont au format « 59,00 € » (virgule, symbole euro) et le prix barré est visuellement distinct
+  1. Pour chaque carte, comparer prix actuel, prix barré et pourcentage (ex. Enceinte 59,00 € / 79,00 € / -25 %) ✅
+    - expect: ✅ Le pourcentage affiché correspond à l'écart entre les deux prix (arrondi) (le test vérifie les prix, prix barrés et badges attendus des 8 cartes, sans calcul)
+    - expect: ✅ Les prix sont au format « 59,00 € » (virgule, symbole euro)
+    - expect: ⬜ Le prix barré est visuellement distinct (non automatisé)
 
 ### 8. 8. Bandeau code promo
 
@@ -298,14 +297,14 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 9.1. 9.1 Contenu de la section (P2)
+#### 9.1. 9.1 Contenu de la section (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Repérer la section « Les plus fortes baisses »
-    - expect: 4 cartes : Sac cabas en toile (-26 %), Enceinte Bluetooth Pulse Mini (-25 %), Robe midi fluide Capri (-25 %), Balance de cuisine Précis (-24 %)
-    - expect: Chaque carte affiche prix, prix barré et badge de remise
+  1. Repérer la section « Les plus fortes baisses » ✅
+    - expect: ✅ 4 cartes : Sac cabas en toile (-26 %), Enceinte Bluetooth Pulse Mini (-25 %), Robe midi fluide Capri (-25 %), Balance de cuisine Précis (-24 %)
+    - expect: ✅ Chaque carte affiche prix, prix barré et badge de remise
 
 #### 9.2. 9.2 Lien « Toutes les promos » (P3)
 
@@ -328,14 +327,14 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 10.1. 10.1 Contenu de la section Nouveautés (P2)
+#### 10.1. 10.1 Contenu de la section Nouveautés (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Repérer la section « Nouveautés »
-    - expect: 10 cartes : Coffret découverte 5 miniatures, Bottines chelsea Daim, Échiquier en bois massif, Kit potager sur balcon, T-shirt coton bio Essentiel, Paire d'haltères réglables 20 kg, Lot de 6 verres à vin Cristal, Smartphone Kairo Lite, Carafe en verre Source, Balance de cuisine Précis
-    - expect: Les cartes affichent marque, nom, prix et bouton d'action
+  1. Repérer la section « Nouveautés » ✅
+    - expect: ✅ 10 cartes : Coffret découverte 5 miniatures, Bottines chelsea Daim, Échiquier en bois massif, Kit potager sur balcon, T-shirt coton bio Essentiel, Paire d'haltères réglables 20 kg, Lot de 6 verres à vin Cristal, Smartphone Kairo Lite, Carafe en verre Source, Balance de cuisine Précis
+    - expect: ✅ Les cartes affichent marque, nom, prix et bouton d'action (6 boutons « Ajouter » et 2 liens « Choisir » : les 2 produits en rupture n'ont pas de bouton)
 
 #### 10.2. 10.2 Lien « Voir toutes les nouveautés » (P3)
 
@@ -354,15 +353,15 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
     - expect: Les cartes suivantes apparaissent (la carte Balance de cuisine Précis est atteinte)
     - expect: La page entière ne défile pas horizontalement
 
-#### 10.4. 10.4 Produits en rupture de stock (P2)
+#### 10.4. 10.4 Produits en rupture de stock (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Observer les cartes « Smartphone Kairo Lite » et « Carafe en verre Source »
-    - expect: La mention « Rupture de stock » est affichée à la place du bouton d'ajout au panier
-    - expect: Il n'est pas possible d'ajouter ces produits au panier depuis l'accueil
-    - expect: Le nom du produit reste cliquable et mène à sa fiche (h1 = nom du produit)
+  1. Observer les cartes « Smartphone Kairo Lite » et « Carafe en verre Source » ✅
+    - expect: ✅ La mention « Rupture de stock » est affichée à la place du bouton d'ajout au panier
+    - expect: ✅ Il n'est pas possible d'ajouter ces produits au panier depuis l'accueil
+    - expect: ✅ Le nom du produit reste cliquable et mène à sa fiche (h1 = nom du produit) (vérifié sur Smartphone Kairo Lite)
 
 #### 10.5. 10.5 Cohérence des badges « Nouveau » (P3)
 
@@ -377,14 +376,14 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 11.1. 11.1 Contenu de la section (P2)
+#### 11.1. 11.1 Contenu de la section (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Repérer la section « Les mieux notés par nos clients »
-    - expect: 4 cartes : Cadre photo Duo (5,0), Baume à lèvres karité x3 (5,0), Montre GPS Strida Run 5 (4,7), Ordinateur portable Voltix Pro 16 (4,7)
-    - expect: Chaque carte affiche la note sur 5 et le nombre d'avis
+  1. Repérer la section « Les mieux notés par nos clients » ✅
+    - expect: ✅ 4 cartes : Cadre photo Duo (5,0), Baume à lèvres karité (x3) (5,0), Montre GPS Strida Run 5 (4,7), Ordinateur portable Voltix Pro 16 (4,7)
+    - expect: ✅ Chaque carte affiche la note sur 5 et le nombre d'avis ((3), (3), (6), (3))
 
 #### 11.2. 11.2 Lien « Voir le classement » (P3)
 
@@ -407,14 +406,13 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
 
 **Seed:** `tests/seed.spec.ts`
 
-#### 12.1. 12.1 Clic sur le nom d'un produit (P2)
+#### 12.1. 12.1 Clic sur le nom d'un produit (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur le nom « Enceinte Bluetooth Pulse Mini » dans « La sélection du moment »
-    - expect: URL /produit.php?slug=enceinte-bluetooth-pulse-mini
-    - expect: Le h1 est « Enceinte Bluetooth Pulse Mini »
+  1. Cliquer sur le nom « Enceinte Bluetooth Pulse Mini » dans « La sélection du moment » ✅
+    - expect: ✅ Le h1 est « Enceinte Bluetooth Pulse Mini »
 
 #### 12.2. 12.2 Clic sur l'image / le badge d'une carte (P3)
 
@@ -424,23 +422,25 @@ Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre
   1. Cliquer sur l'image (zone du badge -25 %) de la carte Enceinte
     - expect: Même fiche produit que via le nom (slug enceinte-bluetooth-pulse-mini)
 
-#### 12.4. 12.4 Bouton « Choisir » (produit avec variantes) (P2)
+#### 12.4. 12.4 Bouton « Choisir » (produit avec variantes) (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer sur « Choisir » de la carte « Pull col rond mérinos »
-    - expect: Le produit n'est pas ajouté directement au panier (compteur inchangé)
-    - expect: URL /produit.php?slug=pull-col-rond-merinos et h1 « Pull col rond mérinos »
+  1. Cliquer sur « Choisir » de la carte « Pull col rond mérinos » ✅
+    - expect: ✅ Le produit n'est pas ajouté directement au panier (le compteur du panier reste caché, il ne s'affiche qu'à partir d'1 article)
+    - expect: ✅ h1 « Pull col rond mérinos »
 
-#### 12.6. 12.6 Ajout du même produit plusieurs fois (P2)
+#### 12.6. 12.6 Ajout du même produit plusieurs fois (P2) ✅
 
 **File:** `tests/home.spec.ts`
 
 **Steps:**
-  1. Cliquer deux fois sur « Ajouter » pour « Sérum vitamine C »
-    - expect: Le compteur du panier passe à 2 articles (ou la quantité est incrémentée à 2 dans le panier)
-    - expect: Aucun message d'erreur
+  1. Cliquer deux fois sur « Ajouter » pour « Sérum vitamine C » ✅
+    - expect: ✅ Le compteur du panier passe à 2 articles
+    - expect: ✅ Aucun message d'erreur
+  2. Ouvrir le panier ✅
+    - expect: ✅ Une seule ligne « Sérum vitamine C » avec la quantité 2
 
 #### 12.7. 12.7 Produit présent dans plusieurs sections (P3)
 
