@@ -1,0 +1,19 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Variables d'environnement (informations sensibles)
+.env.*
+!.env.example
+
+# Réglages locaux de l'éditeur
+.claude/
+
+# Allure (fichiers générés à chaque lancement)
+allure-results/
+allure-report/

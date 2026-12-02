@@ -1,0 +1,35 @@
+import { Page, Locator } from '@playwright/test';
+
+export class LoginPage {
+  readonly page: Page;
+  readonly emailInput: Locator;
+  readonly passwordInput: Locator;
+  readonly loginButton: Locator;
+  readonly errorMessage: Locator;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.emailInput = page.getByLabel('Adresse e-mail');
+    // exact: true car le bouton « Afficher le mot de passe » contient aussi « mot de passe »
+    this.passwordInput = page.getByLabel('Mot de passe', { exact: true });
+    // un bouton, car l'en-tête contient un lien « Se connecter »
+    this.loginButton = page.getByRole('button', { name: 'Se connecter' });
+    this.errorMessage = page.getByRole('alert');
+  }
+
+  async goto() {
+    await this.page.goto('/connexion.php');
+  }
+
+  async fillEmail(email: string) {
+    await this.emailInput.fill(email);
+  }
+
+  async fillPassword(password: string) {
+    await this.passwordInput.fill(password);
+  }
+
+  async clickLogin() {
+    await this.loginButton.click();
+  }
+}

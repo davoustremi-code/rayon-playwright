@@ -1,0 +1,66 @@
+import { test as base } from '@playwright/test';
+import { CookieBanner } from '../pages/CookieBanner';
+import { Header } from '../pages/Header';
+import { HomePage } from '../pages/HomePage';
+import { CatalogPage } from '../pages/CatalogPage';
+import { ProductPage } from '../pages/ProductPage';
+import { LoginPage } from '../pages/LoginPage';
+import { RegisterPage } from '../pages/RegisterPage';
+import { AccountPage } from '../pages/AccountPage';
+import { CartPage } from '../pages/CartPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
+import { ConfirmationPage } from '../pages/ConfirmationPage';
+
+type Fixtures = {
+  cookieBanner: CookieBanner;
+  header: Header;
+  homePage: HomePage;
+  catalogPage: CatalogPage;
+  productPage: ProductPage;
+  loginPage: LoginPage;
+  registerPage: RegisterPage;
+  accountPage: AccountPage;
+  cartPage: CartPage;
+  checkoutPage: CheckoutPage;
+  confirmationPage: ConfirmationPage;
+};
+
+const test = base.extend<Fixtures>({
+  cookieBanner: async ({ page }, use) => {
+    await use(new CookieBanner(page));
+  },
+  header: async ({ page }, use) => {
+    await use(new Header(page));
+  },
+  homePage: async ({ page }, use) => {
+    await use(new HomePage(page));
+  },
+  catalogPage: async ({ page }, use) => {
+    await use(new CatalogPage(page));
+  },
+  productPage: async ({ page }, use) => {
+    await use(new ProductPage(page));
+  },
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+  registerPage: async ({ page }, use) => {
+    await use(new RegisterPage(page));
+  },
+  accountPage: async ({ page }, use) => {
+    await use(new AccountPage(page));
+  },
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
+  },
+  checkoutPage: async ({ page }, use) => {
+    await use(new CheckoutPage(page));
+  },
+  confirmationPage: async ({ page }, use) => {
+    await use(new ConfirmationPage(page));
+  },
+});
+
+const expect = base.expect;
+
+export { test, expect };
