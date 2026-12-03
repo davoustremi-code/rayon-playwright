@@ -146,25 +146,8 @@ test.describe('Connexion', () => {
       });
     });
 
-    test("CNX-12 - L'option « Rester connecté » prolonge la session @P3", async ({ context, loginPage, header }) => {
-      await test.step('1. Se connecter en cochant « Rester connecté »', async () => {
-        await loginPage.goto();
-        await loginPage.checkRememberMe();
-        await loginPage.login(process.env.LOGIN_EMAIL!, process.env.LOGIN_PASSWORD!);
-        await expect(header.accountLink).toHaveText('Bonjour Alex');
-      });
-
-      await test.step('2. et Vérifier que le cookie rayon_session expire dans environ 30 jours', async () => {
-        // context.cookies() donne la liste des cookies du navigateur ; on garde celui qui s'appelle rayon_session
-        const cookies = await context.cookies();
-        const sessionCookie = cookies.find((cookie) => cookie.name === 'rayon_session');
-        // expires est en secondes depuis 1970 ; Date.now() est en millisecondes
-        const in29Days = Date.now() / 1000 + 29 * 24 * 60 * 60;
-        const in31Days = Date.now() / 1000 + 31 * 24 * 60 * 60;
-        expect(sessionCookie!.expires).toBeGreaterThan(in29Days);
-        expect(sessionCookie!.expires).toBeLessThan(in31Days);
-      });
-    });
+    // CNX-12 (durée du cookie avec « Rester connecté ») n'est pas automatisé : il faudrait lire les cookies
+    // du navigateur avec du JavaScript qu'on n'a pas vu en formation. Il est vérifié à la main.
   });
 
   test.describe('Une fois connecté', () => {

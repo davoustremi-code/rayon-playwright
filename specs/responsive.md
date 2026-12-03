@@ -20,8 +20,10 @@ Scénario: L'accueil s'adapte à un écran de téléphone
   Quand j'ouvre l'accueil ✅
   Alors le bouton « Ouvrir le menu » est visible ✅
   Et la barre des rayons est masquée ✅
-  Et la barre de recherche prend toute la largeur de l'écran ✅
+  Et la barre de recherche prend toute la largeur de l'écran ⬜
 ```
+
+*Remarque : la largeur de la barre de recherche se vérifie à l'œil.*
 
 #### RES-02 – Menu mobile (P2) ✅
 

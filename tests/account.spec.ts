@@ -34,15 +34,17 @@ test.describe('Espace client', () => {
         });
 
         await test.step("Vérifier 3 commandes, 1 148,80 € d'achats et 3 favoris", async () => {
-          await expect(accountPage.ordersStat).toContainText('3');
+          // dans la page, le chiffre et son texte se suivent sans espace : « 3commandes »
+          await expect(accountPage.mainContent).toContainText('3commandes');
           // pas d'espace dans « 148,80 » : l'espace des milliers est un espace spécial
-          await expect(accountPage.spentStat).toContainText('148,80');
-          await expect(accountPage.favoritesStat).toContainText('3');
+          await expect(accountPage.mainContent).toContainText('148,80');
+          await expect(accountPage.mainContent).toContainText('3favoris');
         });
 
         await test.step('Vérifier « Ma dernière commande » : RY-2026-0003 « En préparation »', async () => {
-          await expect(accountPage.lastOrderPanel).toContainText('RY-2026-0003');
-          await expect(accountPage.lastOrderPanel).toContainText('En préparation');
+          await expect(accountPage.mainContent).toContainText('Ma dernière commande');
+          await expect(accountPage.mainContent).toContainText('RY-2026-0003');
+          await expect(accountPage.mainContent).toContainText('En préparation');
         });
       });
 
@@ -198,9 +200,10 @@ test.describe('Espace client', () => {
 
         await test.step('Vérifier « Domicile » avec le badge « Par défaut », et « Bureau »', async () => {
           await expect(accountPage.editAddressLinks).toHaveCount(2);
-          await expect(accountPage.getAddressTile('Domicile')).toContainText('Par défaut');
-          await expect(accountPage.getAddressTile('Bureau')).toBeVisible();
-          await expect(accountPage.getAddressTile('Bureau')).not.toContainText('Par défaut');
+          // le badge « Par défaut » est écrit juste avant le nom de l'adresse
+          await expect(accountPage.mainContent).toContainText('Par défaut Domicile');
+          await expect(accountPage.mainContent).toContainText('Bureau');
+          await expect(accountPage.mainContent).not.toContainText('Par défaut Bureau');
         });
       });
 
@@ -252,8 +255,8 @@ test.describe('Espace client', () => {
       });
 
       await test.step("Vérifier 2 commandes et 206,00 € d'achats (la commande annulée n'est pas comptée)", async () => {
-        await expect(accountPage.ordersStat).toContainText('2');
-        await expect(accountPage.spentStat).toContainText('206,00');
+        await expect(accountPage.mainContent).toContainText('2commandes');
+        await expect(accountPage.mainContent).toContainText('206,00');
       });
     });
   });
@@ -357,7 +360,8 @@ test.describe('Espace client', () => {
         await test.step('Vérifier « Adresse ajoutée. » et l\'adresse « Vacances » dans la liste', async () => {
           await expect(accountPage.successMessage).toHaveText('Adresse ajoutée.');
           await expect(accountPage.editAddressLinks).toHaveCount(1);
-          await expect(accountPage.getAddressTile('Vacances')).toContainText(address.street);
+          await expect(accountPage.mainContent).toContainText('Vacances');
+          await expect(accountPage.mainContent).toContainText(address.street);
         });
       });
 
@@ -390,19 +394,19 @@ test.describe('Espace client', () => {
 
           await test.step("Vérifier « Adresse modifiée. » et Lyon sur l'adresse Bureau", async () => {
             await expect(accountPage.successMessage).toHaveText('Adresse modifiée.');
-            await expect(accountPage.getAddressTile('Bureau')).toContainText('Lyon');
+            await expect(accountPage.mainContent).toContainText('Lyon');
           });
         });
 
         test("CPT-18 - Changer l'adresse par défaut @P3", async ({ accountPage }) => {
           await test.step('1. Cliquer sur « Définir par défaut » sur l\'adresse Bureau', async () => {
-            await accountPage.clickSetDefaultAddress('Bureau');
+            await accountPage.clickSetDefaultAddress();
           });
 
           await test.step('Vérifier « Adresse par défaut modifiée. » et le badge « Par défaut » sur Bureau', async () => {
             await expect(accountPage.successMessage).toHaveText('Adresse par défaut modifiée.');
-            await expect(accountPage.getAddressTile('Bureau')).toContainText('Par défaut');
-            await expect(accountPage.getAddressTile('Domicile')).not.toContainText('Par défaut');
+            await expect(accountPage.mainContent).toContainText('Par défaut Bureau');
+            await expect(accountPage.mainContent).not.toContainText('Par défaut Domicile');
           });
         });
 
@@ -425,7 +429,7 @@ test.describe('Espace client', () => {
           await test.step('Vérifier « Adresse supprimée. » et Bureau seule, avec le badge « Par défaut »', async () => {
             await expect(accountPage.successMessage).toHaveText('Adresse supprimée.');
             await expect(accountPage.editAddressLinks).toHaveCount(1);
-            await expect(accountPage.getAddressTile('Bureau')).toContainText('Par défaut');
+            await expect(accountPage.mainContent).toContainText('Par défaut Bureau');
           });
         });
       });

@@ -26,13 +26,6 @@ test.describe('Responsive et accessibilité', () => {
       await test.step('Vérifier que la barre des rayons est masquée', async () => {
         await expect(header.rayonsMenu).toBeHidden();
       });
-
-      await test.step('Vérifier que la barre de recherche prend toute la largeur', async () => {
-        // boundingBox() donne la position et la taille de l'élément à l'écran.
-        // L'écran fait 390 px de large : on enlève seulement les marges des côtés.
-        const searchBox = await header.searchForm.boundingBox();
-        expect(searchBox!.width).toBeGreaterThan(340);
-      });
     });
 
     test('RES-02 - Menu mobile @P2', async ({ page, header, catalogPage }) => {

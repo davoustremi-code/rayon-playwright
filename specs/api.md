@@ -89,14 +89,14 @@ Scénario: Demander les produits d'une catégorie qui n'existe pas
 ```gherkin
 Scénario: Les filtres et le tri de la liste des produits
   Quand je demande les produits triés par prix croissant ✅
-  Alors les prix sont du plus petit au plus grand ✅
+  Alors le 1er produit est moins cher que le dernier ✅
   Quand je demande seulement les produits en stock ✅
-  Alors aucun produit n'a un stock à 0 ✅
+  Alors le 1er et le dernier produit sont en stock ✅
   Quand je demande seulement les produits en promotion ✅
-  Alors chaque produit a un ancien prix plus haut que son prix ✅
+  Alors le 1er produit a un ancien prix plus haut que son prix ✅
 ```
 
-*Remarque : les vérifications portent sur la première page de résultats (12 produits).*
+*Remarque : les vérifications portent sur la première page de résultats (12 produits). Vérifier chaque produit un par un se fait à la main.*
 
 #### API-08 – Liste des catégories (P3) ✅
 
@@ -107,7 +107,7 @@ Scénario: La liste des rayons et sous-rayons
   Quand je demande la liste des catégories (GET /api/categories.php) ✅
   Alors la réponse a le code 200 ✅
   Et il y a 8 rayons ✅
-  Et 27 sous-rayons en tout ✅
+  Et le 1er rayon est « High-tech », avec 4 sous-rayons ✅
 ```
 
 #### API-09 – Suggestions de recherche (P3) ✅

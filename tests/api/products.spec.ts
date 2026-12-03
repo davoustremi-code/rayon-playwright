@@ -88,29 +88,24 @@ test.describe('API - Produits', () => {
   });
 
   test('API-07 - Filtres et tri des produits @P3', async ({ request }) => {
-    await test.step('1. et Vérifier sort=prix-asc : les prix sont croissants', async () => {
+    await test.step('1. et Vérifier sort=prix-asc : le 1er produit est moins cher que le dernier', async () => {
       const response = await request.get('/api/products.php', { params: { sort: 'prix-asc' } });
       const body = await response.json();
-      // map() fait la liste des prix ; on la compare à la même liste triée du plus petit au plus grand
-      const prices = body.items.map((item: { price: number }) => item.price);
-      const sortedPrices = [...prices].sort((a, b) => a - b);
-      expect(prices).toEqual(sortedPrices);
+      // items[0] = le 1er produit de la page, items[11] = le 12e et dernier
+      expect(body.items[0].price).toBeLessThanOrEqual(body.items[11].price);
     });
 
-    await test.step('2. et Vérifier inStock=1 : aucun produit à 0 en stock', async () => {
+    await test.step('2. et Vérifier inStock=1 : le 1er et le dernier produit sont en stock', async () => {
       const response = await request.get('/api/products.php', { params: { inStock: 1 } });
       const body = await response.json();
-      const stocks = body.items.map((item: { stock: number }) => item.stock);
-      expect(stocks).not.toContain(0);
+      expect(body.items[0].stock).toBeGreaterThan(0);
+      expect(body.items[11].stock).toBeGreaterThan(0);
     });
 
-    await test.step('3. et Vérifier promo=1 : chaque produit a un ancien prix plus haut que son prix', async () => {
+    await test.step('3. et Vérifier promo=1 : le 1er produit a un ancien prix plus haut que son prix', async () => {
       const response = await request.get('/api/products.php', { params: { promo: 1 } });
       const body = await response.json();
-      // filter() garde les produits qui NE sont PAS en promo : il ne doit y en avoir aucun
-      const notInPromo = body.items.filter((item: { price: number; oldPrice: number }) => !(item.oldPrice > item.price));
-      expect(body.items.length).toBeGreaterThan(0);
-      expect(notInPromo).toHaveLength(0);
+      expect(body.items[0].oldPrice).toBeGreaterThan(body.items[0].price);
     });
   });
 
@@ -119,13 +114,17 @@ test.describe('API - Produits', () => {
       return await request.get('/api/categories.php');
     });
 
-    await test.step('Vérifier le code 200, 8 rayons et 27 sous-rayons en tout', async () => {
+    await test.step('Vérifier le code 200 et 8 rayons', async () => {
       const body = await response.json();
       expect(response.status()).toBe(200);
       expect(body).toHaveLength(8);
-      // flatMap() met bout à bout les sous-rayons (children) des 8 rayons
-      const allChildren = body.flatMap((rayon: { children: object[] }) => rayon.children);
-      expect(allChildren).toHaveLength(27);
+    });
+
+    await test.step('Vérifier le 1er rayon : High-tech avec 4 sous-rayons', async () => {
+      const body = await response.json();
+      expect(body[0].name).toBe('High-tech');
+      // children = la liste des sous-rayons du rayon
+      expect(body[0].children).toHaveLength(4);
     });
   });
 

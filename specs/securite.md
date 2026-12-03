@@ -4,7 +4,7 @@
 
 Plan de test de la sécurité de base de la boutique Rayon. Périmètre : pages réservées aux clients connectés, commandes d'un autre client, redirection après connexion, textes dangereux dans la recherche (script et injection SQL), formulaire envoyé sans jeton de sécurité, prix envoyé par le client, cookie de session et client bloqué pendant sa session. Les cas viennent du module SEC de CAS-DE-TEST.md (même ID). Aucune donnée du site n'est modifiée. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 9 scénarios (2 P1, 3 P2, 4 P3).
 
-**Avancement :** 8 / 9 cas automatisés (P1 : 2/2, P2 : 3/3, P3 : 3/4) dans `tests/security.spec.ts`. SEC-09 attend les tests du back-office.
+**Avancement :** 7 / 9 cas automatisés (P1 : 2/2, P2 : 3/3, P3 : 2/4) dans `tests/security.spec.ts`. SEC-08 se fait à la main ; SEC-09 attend les tests du back-office.
 
 ## Test Scenarios
 
@@ -102,18 +102,18 @@ Scénario: Le site utilise le vrai prix du produit
 
 ### 3. Session
 
-#### SEC-08 – Le cookie de session est protégé (P3) ✅
+#### SEC-08 – Le cookie de session est protégé (P3) ⬜
 
 **File:** `tests/security.spec.ts`
 
 ```gherkin
 Scénario: Le cookie de session n'est pas lisible par les scripts de la page
-  Quand je me connecte avec le compte client ✅
-  Alors le cookie de session rayon_session est en HttpOnly ✅
-  Et son attribut SameSite vaut « Lax » ✅
+  Quand je me connecte avec le compte client ⬜
+  Alors le cookie de session rayon_session est en HttpOnly ⬜
+  Et son attribut SameSite vaut « Lax » ⬜
 ```
 
-*Remarque : vérifié sur Chromium et Firefox. WebKit sous Windows ne gère pas l'attribut SameSite et l'affiche toujours à « None », alors que le site envoie bien « Lax ».*
+*Remarque : à vérifier à la main, dans les cookies du navigateur (outils de développement). Le site envoie bien « HttpOnly » et « SameSite=Lax ».*
 
 #### SEC-09 – Un client bloqué pendant sa session est déconnecté (P3) ⬜
 

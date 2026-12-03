@@ -53,9 +53,9 @@ test.describe('Mot de passe oublié', () => {
         });
         const mails = await response.json();
         expect(mails[0].subject).toBe('Réinitialisation de votre mot de passe');
-        // links = la liste des liens de l'e-mail ; on garde celui qui contient token=
-        const resetLink = mails[0].links.find((link: string) => link.includes('token='));
-        expect(resetLink).toBeDefined();
+        // links = la liste des liens de l'e-mail ; le 1er est le lien pour choisir un nouveau mot de passe
+        const resetLink = mails[0].links[0];
+        expect(resetLink).toContain('token=');
       });
     });
 
@@ -141,7 +141,7 @@ test.describe('Mot de passe oublié', () => {
           headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
         });
         const mails = await response.json();
-        resetLink = mails[0].links.find((link: string) => link.includes('token='));
+        resetLink = mails[0].links[0];
         await forgotPasswordPage.openResetLink(resetLink);
       });
 
@@ -197,7 +197,7 @@ test.describe('Mot de passe oublié', () => {
           headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
         });
         const mails = await response.json();
-        const resetLink = mails[0].links.find((link: string) => link.includes('token='));
+        const resetLink = mails[0].links[0];
         await forgotPasswordPage.openResetLink(resetLink);
         await forgotPasswordPage.saveNewPassword('Nouveau2026!', 'Nouveau2026!');
         await expect(loginPage.successMessage).toBeVisible();
@@ -232,7 +232,7 @@ test.describe('Mot de passe oublié', () => {
           headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
         });
         const mails = await response.json();
-        resetLink = mails[0].links.find((link: string) => link.includes('token='));
+        resetLink = mails[0].links[0];
         await forgotPasswordPage.openResetLink(resetLink);
         await forgotPasswordPage.saveNewPassword('Nouveau2026!', 'Nouveau2026!');
         await expect(loginPage.successMessage).toBeVisible();
@@ -269,7 +269,7 @@ test.describe('Mot de passe oublié', () => {
           headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
         });
         const mails = await response.json();
-        const resetLink = mails[0].links.find((link: string) => link.includes('token='));
+        const resetLink = mails[0].links[0];
         await forgotPasswordPage.openResetLink(resetLink);
         await expect(forgotPasswordPage.title).toHaveText('Nouveau mot de passe');
       });
@@ -293,7 +293,7 @@ test.describe('Mot de passe oublié', () => {
           headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
         });
         const mails = await response.json();
-        const resetLink = mails[0].links.find((link: string) => link.includes('token='));
+        const resetLink = mails[0].links[0];
         await forgotPasswordPage.openResetLink(resetLink);
         await expect(forgotPasswordPage.title).toHaveText('Nouveau mot de passe');
       });

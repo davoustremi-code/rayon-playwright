@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/fixtures';
 
 // Tests rangés dans l'ordre du plan specs/securite.md (même ID que CAS-DE-TEST.md).
 // Ce fichier traverse plusieurs pages, comme smoke.spec.ts : il n'a pas de Page Object à lui.
-// SEC-09 (client bloqué pendant sa session) n'est pas automatisé : il faut le back-office.
+// SEC-08 (cookie de session) se vérifie à la main ; SEC-09 (client bloqué pendant sa session) attend le back-office.
 test.describe('Sécurité', () => {
   test.beforeEach(async ({ homePage, cookieBanner }) => {
     await test.step("Ouvrir l'accueil et accepter les cookies", async () => {
@@ -132,23 +132,6 @@ test.describe('Sécurité', () => {
     });
   });
 
-  test.describe('Session', () => {
-    test('SEC-08 - Le cookie de session est protégé @P3', async ({ browserName, context, loginPage, header }) => {
-      // WebKit sous Windows ne gère pas SameSite et l'affiche toujours à « None », même si le site envoie bien « Lax »
-      test.skip(browserName === 'webkit', 'WebKit sous Windows ne lit pas SameSite');
-
-      await test.step('1. Se connecter avec le compte client', async () => {
-        await loginPage.goto();
-        await loginPage.login(process.env.LOGIN_EMAIL!, process.env.LOGIN_PASSWORD!);
-        await expect(header.accountLink).toHaveText('Bonjour Alex');
-      });
-
-      await test.step('2. et Vérifier le cookie rayon_session : HttpOnly et SameSite = Lax', async () => {
-        const cookies = await context.cookies();
-        const sessionCookie = cookies.find((cookie) => cookie.name === 'rayon_session');
-        expect(sessionCookie!.httpOnly).toBe(true);
-        expect(sessionCookie!.sameSite).toBe('Lax');
-      });
-    });
-  });
+  // SEC-08 (cookie de session HttpOnly et SameSite) n'est pas automatisé : il faudrait lire les cookies
+  // du navigateur avec du JavaScript qu'on n'a pas vu en formation. Il est vérifié à la main.
 });

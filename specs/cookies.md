@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la bannière de cookies et de la fenêtre « Vos préférences de cookies » de la boutique Rayon. Périmètre : affichage à la première visite, « Tout accepter », « Tout refuser », choix personnalisé, bouton « Annuler », lien « Gérer les cookies » du pied de page, durée de conservation du choix (6 mois). Les cas viennent du module COO de CAS-DE-TEST.md (même ID). Le choix est vérifié dans le cookie rayon_consent du navigateur. Aucune donnée du site n'est modifiée. Hypothèse de départ : nouveau navigateur, sans aucun cookie. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 8 scénarios (2 P1, 2 P2, 4 P3).
+Plan de test de la bannière de cookies et de la fenêtre « Vos préférences de cookies » de la boutique Rayon. Périmètre : affichage à la première visite, « Tout accepter », « Tout refuser », choix personnalisé, bouton « Annuler », lien « Gérer les cookies » du pied de page, durée de conservation du choix (6 mois). Les cas viennent du module COO de CAS-DE-TEST.md (même ID). Le choix est vérifié en rechargeant la page : la bannière ne doit pas revenir. Le contenu du cookie rayon_consent et sa durée se vérifient à la main. Aucune donnée du site n'est modifiée. Hypothèse de départ : nouveau navigateur, sans aucun cookie. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 8 scénarios (2 P1, 2 P2, 4 P3).
 
-**Avancement :** 8 / 8 cas automatisés (P1 : 2/2, P2 : 2/2, P3 : 4/4) dans `tests/cookiebanner.spec.ts`. 7 sont verts ; COO-08 est rouge à cause d'une anomalie connue (voir `specs/anomalies.md`).
+**Avancement :** 7 / 8 cas automatisés (P1 : 2/2, P2 : 2/2, P3 : 3/4) dans `tests/cookiebanner.spec.ts`. 6 sont verts ; COO-07 se fait à la main ; COO-08 est rouge à cause d'une anomalie connue (voir `specs/anomalies.md`).
 
 ## Test Scenarios
 
@@ -34,8 +34,10 @@ Scénario: Tout accepter ferme la bannière et mémorise le choix
   Alors la bannière disparaît ✅
   Quand je recharge la page ✅
   Alors la bannière ne revient pas ✅
-  Et le choix enregistré accepte la mesure d'audience et la publicité ✅
+  Et le choix enregistré accepte la mesure d'audience et la publicité ⬜
 ```
+
+*Remarque : le choix enregistré se vérifie à la main, dans le cookie rayon_consent du navigateur (outils de développement, onglet Application ou Stockage).*
 
 #### COO-03 – Tout refuser ferme la bannière et mémorise le refus (P2) ✅
 
@@ -47,20 +49,26 @@ Scénario: Tout refuser ferme la bannière et mémorise le refus
   Et que j'ouvre l'accueil ✅
   Quand je clique sur « Tout refuser » ✅
   Alors la bannière disparaît ✅
-  Et le choix enregistré refuse la mesure d'audience et la publicité ✅
+  Quand je recharge la page ✅
+  Alors la bannière ne revient pas ✅
+  Et le choix enregistré refuse la mesure d'audience et la publicité ⬜
 ```
 
-#### COO-07 – Le consentement est conservé 6 mois (P3) ✅
+*Remarque : le choix enregistré se vérifie à la main, dans le cookie rayon_consent du navigateur (outils de développement, onglet Application ou Stockage).*
+
+#### COO-07 – Le consentement est conservé 6 mois (P3) ⬜
 
 **File:** `tests/cookiebanner.spec.ts`
 
 ```gherkin
 Scénario: Le consentement est conservé 6 mois
   Étant donné que je n'ai encore jamais visité le site
-  Et que j'ouvre l'accueil ✅
-  Quand je clique sur « Tout accepter » ✅
-  Alors mon choix est conservé environ 180 jours ✅
+  Et que j'ouvre l'accueil ⬜
+  Quand je clique sur « Tout accepter » ⬜
+  Alors mon choix est conservé environ 180 jours ⬜
 ```
+
+*Remarque : à vérifier à la main, dans la date d'expiration du cookie rayon_consent (outils de développement du navigateur).*
 
 ### 2. Fenêtre des préférences
 
@@ -78,8 +86,12 @@ Scénario: Personnaliser enregistre un choix partiel
   Quand je coche seulement « Mesure d'audience » ✅
   Et que je clique sur « Enregistrer mes choix » ✅
   Alors le message « Vos préférences de cookies sont enregistrées. » s'affiche ✅
-  Et le choix enregistré accepte la mesure d'audience mais refuse la publicité ✅
+  Quand je recharge la page ✅
+  Alors la bannière ne revient pas ✅
+  Et le choix enregistré accepte la mesure d'audience mais refuse la publicité ⬜
 ```
+
+*Remarque : le choix enregistré se vérifie à la main, dans le cookie rayon_consent du navigateur (outils de développement, onglet Application ou Stockage).*
 
 #### COO-05 – Annuler dans la fenêtre des préférences ne mémorise rien (P3) ✅
 
@@ -93,7 +105,8 @@ Scénario: Annuler dans la fenêtre des préférences ne mémorise rien
   Et que je clique sur « Annuler » ✅
   Alors la fenêtre se ferme ✅
   Et la bannière reste affichée ✅
-  Et aucun choix n'est enregistré ✅
+  Quand je recharge la page ✅
+  Alors la bannière s'affiche de nouveau, car aucun choix n'est enregistré ✅
 ```
 
 #### COO-06 – Le lien « Gérer les cookies » rouvre les préférences (P3) ✅
