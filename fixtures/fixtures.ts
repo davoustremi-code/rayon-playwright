@@ -12,6 +12,9 @@ import { CheckoutPage } from '../pages/CheckoutPage';
 import { ConfirmationPage } from '../pages/ConfirmationPage';
 import { SearchPage } from '../pages/SearchPage';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
+import { ContactPage } from '../pages/ContactPage';
+import { Footer } from '../pages/Footer';
+import { InfoPage } from '../pages/InfoPage';
 
 type Fixtures = {
   cookieBanner: CookieBanner;
@@ -27,6 +30,9 @@ type Fixtures = {
   confirmationPage: ConfirmationPage;
   searchPage: SearchPage;
   forgotPasswordPage: ForgotPasswordPage;
+  contactPage: ContactPage;
+  footer: Footer;
+  infoPage: InfoPage;
 };
 
 const test = base.extend<Fixtures>({
@@ -68,6 +74,15 @@ const test = base.extend<Fixtures>({
   },
   forgotPasswordPage: async ({ page }, use) => {
     await use(new ForgotPasswordPage(page));
+  },
+  contactPage: async ({ page }, use) => {
+    await use(new ContactPage(page));
+  },
+  footer: async ({ page }, use) => {
+    await use(new Footer(page));
+  },
+  infoPage: async ({ page }, use) => {
+    await use(new InfoPage(page));
   },
 });
 
