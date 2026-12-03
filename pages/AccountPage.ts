@@ -22,6 +22,7 @@ export class AccountPage {
 
   // Détail d'une commande
   readonly orderTitle: Locator;
+  readonly orderNotFoundTitle: Locator;
   readonly orderStatus: Locator;
   readonly trackingSteps: Locator;
   readonly cancelOrderButton: Locator;
@@ -74,6 +75,8 @@ export class AccountPage {
     this.startShoppingButton = page.getByRole('link', { name: 'Commencer mes achats' });
 
     this.orderTitle = page.getByRole('heading', { level: 2, name: 'Commande RY-' });
+    // commande qui n'existe pas ou qui appartient à un autre client
+    this.orderNotFoundTitle = page.getByRole('heading', { name: 'Commande introuvable' });
     this.orderStatus = page.getByTestId('order-status');
     this.trackingSteps = page.getByRole('list', { name: 'Suivi de la commande' }).getByRole('listitem');
     this.cancelOrderButton = page.getByRole('button', { name: 'Annuler la commande' });

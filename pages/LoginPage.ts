@@ -35,6 +35,11 @@ export class LoginPage {
     await this.page.goto('/connexion.php');
   }
 
+  // la connexion avec une page de retour (paramètre redirect), comme quand on vient d'une page réservée
+  async gotoWithRedirect(redirect: string) {
+    await this.page.goto('/connexion.php?redirect=' + redirect);
+  }
+
   async fillEmail(email: string) {
     await this.emailInput.fill(email);
   }
