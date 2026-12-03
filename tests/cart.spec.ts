@@ -362,7 +362,7 @@ test.describe('Panier', () => {
 
       await test.step("Vérifier l'étape « Adresse » du tunnel et le produit toujours dans la commande", async () => {
         await expect(checkoutPage.title).toHaveText('Finaliser ma commande');
-        await expect(checkoutPage.currentStep).toContainText('Adresse');
+        await expect(checkoutPage.getStep('Adresse')).toHaveAttribute('aria-current', 'step');
         await expect(checkoutPage.orderSummary).toContainText('Vase en grès Terra');
       });
     });

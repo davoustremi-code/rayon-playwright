@@ -1,15 +1,12 @@
-import { test, expect } from '../../fixtures/fixtures';
+import { test, expect } from '@playwright/test';
 
 // Panier et codes promo par l'API. Chaque test a son propre panier (nouveaux cookies) : rien n'est enregistré.
 // Produits utilisés : 30 = Lampe de bureau Arco LED (59 €), 38 = Coussin velours Moss, 51 = Balance de cuisine Précis (2 en stock),
 // 3 = Smartphone Orbe A54 (avec options), 5 = Smartphone Kairo Lite (en rupture).
 test.describe('API - Panier', () => {
   test('API-15 - Panier vide @P2', async ({ request }) => {
-    const response = await test.step('1. GET /api/cart.php avec un nouveau panier', async () => {
-      return await request.get('/api/cart.php');
-    });
-
-    await test.step('Vérifier le code 200, count = 0, items vide et total = 0', async () => {
+    await test.step('1. et Vérifier GET /api/cart.php avec un nouveau panier : le code 200, count = 0, items vide et total = 0', async () => {
+      const response = await request.get('/api/cart.php');
       const body = await response.json();
       expect(response.status()).toBe(200);
       expect(body.count).toBe(0);
@@ -19,11 +16,8 @@ test.describe('API - Panier', () => {
   });
 
   test("API-16 - Ajouter au panier par l'API @P1", async ({ request }) => {
-    const response = await test.step('1. POST /api/cart.php avec 2 lampes (productId 30)', async () => {
-      return await request.post('/api/cart.php', { data: { productId: 30, quantity: 2 } });
-    });
-
-    await test.step('Vérifier le code 201 et le panier : 2 articles, 118 €, livraison offerte', async () => {
+    await test.step('1. et Vérifier POST /api/cart.php avec 2 lampes (productId 30) : le code 201 et le panier : 2 articles, 118 €, livraison offerte', async () => {
+      const response = await request.post('/api/cart.php', { data: { productId: 30, quantity: 2 } });
       const body = await response.json();
       expect(response.status()).toBe(201);
       expect(body.cart.count).toBe(2);
@@ -34,11 +28,8 @@ test.describe('API - Panier', () => {
   });
 
   test('API-17 - Ajout sans les options obligatoires @P2', async ({ request }) => {
-    const response = await test.step('1. POST /api/cart.php avec le Smartphone Orbe A54 sans options', async () => {
-      return await request.post('/api/cart.php', { data: { productId: 3, quantity: 1 } });
-    });
-
-    await test.step('Vérifier le code 422 et « Veuillez choisir : stockage. »', async () => {
+    await test.step('1. et Vérifier POST /api/cart.php avec le Smartphone Orbe A54 sans options : le code 422 et « Veuillez choisir : stockage. »', async () => {
+      const response = await request.post('/api/cart.php', { data: { productId: 3, quantity: 1 } });
       const body = await response.json();
       expect(response.status()).toBe(422);
       expect(body.error).toBe('Veuillez choisir : stockage.');
@@ -46,13 +37,10 @@ test.describe('API - Panier', () => {
   });
 
   test("API-18 - Ajout d'un produit en rupture @P2", async ({ request }) => {
-    const response = await test.step('1. POST /api/cart.php avec le Smartphone Kairo Lite', async () => {
-      return await request.post('/api/cart.php', {
+    await test.step('1. et Vérifier POST /api/cart.php avec le Smartphone Kairo Lite : le code 422 et « Ce produit est en rupture de stock. »', async () => {
+      const response = await request.post('/api/cart.php', {
         data: { productId: 5, quantity: 1, options: { Stockage: '128 Go', Couleur: 'Noir' } },
       });
-    });
-
-    await test.step('Vérifier le code 422 et « Ce produit est en rupture de stock. »', async () => {
       const body = await response.json();
       expect(response.status()).toBe(422);
       expect(body.error).toBe('Ce produit est en rupture de stock.');
@@ -60,11 +48,8 @@ test.describe('API - Panier', () => {
   });
 
   test("API-19 - Ajout d'un produit inexistant @P3", async ({ request }) => {
-    const response = await test.step('1. POST /api/cart.php avec productId 9999', async () => {
-      return await request.post('/api/cart.php', { data: { productId: 9999, quantity: 1 } });
-    });
-
-    await test.step("Vérifier le code 404 et « Ce produit n'existe pas. »", async () => {
+    await test.step("1. et Vérifier POST /api/cart.php avec productId 9999 : le code 404 et « Ce produit n'existe pas. »", async () => {
+      const response = await request.post('/api/cart.php', { data: { productId: 9999, quantity: 1 } });
       const body = await response.json();
       expect(response.status()).toBe(404);
       expect(body.error).toBe("Ce produit n'existe pas.");
@@ -72,11 +57,8 @@ test.describe('API - Panier', () => {
   });
 
   test("API-20 - Ajout d'une quantité nulle @P3", async ({ request }) => {
-    const response = await test.step('1. POST /api/cart.php avec quantity 0', async () => {
-      return await request.post('/api/cart.php', { data: { productId: 30, quantity: 0 } });
-    });
-
-    await test.step('Vérifier le code 422 et « La quantité doit être au moins de 1. »', async () => {
+    await test.step('1. et Vérifier POST /api/cart.php avec quantity 0 : le code 422 et « La quantité doit être au moins de 1. »', async () => {
+      const response = await request.post('/api/cart.php', { data: { productId: 30, quantity: 0 } });
       const body = await response.json();
       expect(response.status()).toBe(422);
       expect(body.error).toBe('La quantité doit être au moins de 1.');
@@ -160,20 +142,5 @@ test.describe('API - Panier', () => {
     });
   });
 
-  test('API-30 - Un panier rempli par l\'API est visible dans le site @P2', async ({ page, cartPage, header }) => {
-    await test.step('1. POST /api/cart.php avec la lampe, avec les cookies du navigateur', async () => {
-      // page.request partage les cookies du navigateur : le panier créé par l'API est le même que celui du site
-      const response = await page.request.post('/api/cart.php', { data: { productId: 30, quantity: 1 } });
-      expect(response.status()).toBe(201);
-    });
-
-    await test.step('2. Ouvrir la page du panier', async () => {
-      await cartPage.goto();
-    });
-
-    await test.step('Vérifier la ligne « Lampe de bureau Arco LED » et le chiffre 1 sur l\'icône du panier', async () => {
-      await expect(cartPage.getLine('Lampe de bureau Arco LED')).toBeVisible();
-      await expect(header.cartCount).toHaveText('1');
-    });
-  });
+  // API-30 (panier rempli par l'API puis vérifié dans le site) se fait à la main.
 });

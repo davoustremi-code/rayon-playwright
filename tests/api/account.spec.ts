@@ -27,23 +27,16 @@ test.describe('API - Compte client', () => {
   });
 
   test("API-32 - Détail d'une commande par l'API @P3", async ({ request }) => {
-    const response = await test.step('1. et 2. Se connecter en client puis GET /api/orders.php?ref=RY-2026-0001', async () => {
+    await test.step('1. et 2. Se connecter en client puis GET /api/orders.php?ref=RY-2026-0001 et vérifier le code 200, la référence, le statut « livree » et le total 647, les 2 lignes : 1 Smartphone Orbe A54 et 2 Enceinte connectée Pulse Home', async () => {
       await request.post('/api/login.php', {
         data: { email: process.env.LOGIN_EMAIL!, password: process.env.LOGIN_PASSWORD! },
       });
-      return await request.get('/api/orders.php', { params: { ref: 'RY-2026-0001' } });
-    });
-
-    await test.step('Vérifier le code 200, la référence, le statut « livree » et le total 647', async () => {
+      const response = await request.get('/api/orders.php', { params: { ref: 'RY-2026-0001' } });
       const body = await response.json();
       expect(response.status()).toBe(200);
       expect(body.reference).toBe('RY-2026-0001');
       expect(body.status).toBe('livree');
       expect(body.total).toBe(647);
-    });
-
-    await test.step('Vérifier les 2 lignes : 1 Smartphone Orbe A54 et 2 Enceinte connectée Pulse Home', async () => {
-      const body = await response.json();
       expect(body.items).toHaveLength(2);
       expect(body.items[0].name).toBe('Smartphone Orbe A54');
       expect(body.items[0].quantity).toBe(1);

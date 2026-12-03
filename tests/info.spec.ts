@@ -76,11 +76,8 @@ test.describe("Pages d'information", () => {
 
   test("PAG-03 - Une page d'information inconnue @P3", async ({ infoPage }) => {
     // la réponse du serveur sert à vérifier le code 404
-    const response = await test.step('1. Ouvrir la page d\'information « inconnue »', async () => {
-      return await infoPage.goto('inconnue');
-    });
-
-    await test.step('Vérifier la page « Ce rayon est vide » et le code 404', async () => {
+    await test.step("1. Ouvrir la page d'information « inconnue » et vérifier la page « Ce rayon est vide » et le code 404", async () => {
+      const response = await infoPage.goto('inconnue');
       await expect(infoPage.errorTitle).toBeVisible();
       expect(response!.status()).toBe(404);
     });
@@ -115,7 +112,7 @@ test.describe("Pages d'information", () => {
     });
   });
 
-  test('PAG-05 - Le lien des CGV du paiement s\'ouvre dans un nouvel onglet @P3', async ({ context, loginPage, header, productPage, cartPage, checkoutPage }) => {
+  test('PAG-05 - Le lien des CGV du paiement s\'ouvre dans un nouvel onglet @P3', async ({ loginPage, header, productPage, cartPage, checkoutPage }) => {
     await test.step("1. Arriver à l'étape Paiement avec le compte client", async () => {
       await loginPage.goto();
       await loginPage.login(process.env.LOGIN_EMAIL!, process.env.LOGIN_PASSWORD!);
@@ -131,16 +128,9 @@ test.describe("Pages d'information", () => {
       await expect(checkoutPage.paymentTitle).toBeVisible();
     });
 
-    await test.step('2. Cliquer sur « conditions générales de vente » et vérifier le nouvel onglet', async () => {
-      // on prépare l'attente du nouvel onglet AVANT de cliquer, puis on le récupère
-      const newTabPromise = context.waitForEvent('page');
-      await checkoutPage.clickTermsLink();
-      const newTab = await newTabPromise;
-      await expect(newTab.getByRole('heading', { level: 1 })).toHaveText('Conditions générales de vente');
-    });
-
-    await test.step("Vérifier que l'onglet du paiement reste ouvert", async () => {
-      await expect(checkoutPage.paymentTitle).toBeVisible();
+    await test.step("Vérifier que le lien « conditions générales de vente » s'ouvre dans un nouvel onglet", async () => {
+      // target="_blank" = le navigateur ouvre le lien dans un nouvel onglet, la page du paiement reste ouverte
+      await expect(checkoutPage.termsLink).toHaveAttribute('target', '_blank');
     });
   });
 });

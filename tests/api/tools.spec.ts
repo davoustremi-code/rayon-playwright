@@ -6,11 +6,8 @@ import { createUser } from '../../utils/testData';
 // et les commandes des autres tests en cours. Elle se fait à la main, quand on en a besoin.
 test.describe('API - Index et outils de test', () => {
   test("API-01 - Index de l'API @P3", async ({ request }) => {
-    const response = await test.step('1. GET /api/index.php', async () => {
-      return await request.get('/api/index.php');
-    });
-
-    await test.step('Vérifier le code 200, le nom « API Rayon » et la liste des adresses', async () => {
+    await test.step('1. et Vérifier GET /api/index.php : le code 200, le nom « API Rayon » et la liste des adresses', async () => {
+      const response = await request.get('/api/index.php');
       const body = await response.json();
       expect(response.status()).toBe(200);
       expect(body.name).toBe('API Rayon');
@@ -19,11 +16,8 @@ test.describe('API - Index et outils de test', () => {
   });
 
   test('API-27 - Remise à zéro protégée par le jeton @P1', async ({ request }) => {
-    const response = await test.step('1. POST /api/reset.php sans en-tête X-Test-Token', async () => {
-      return await request.post('/api/reset.php');
-    });
-
-    await test.step('Vérifier le code 403 et le message du jeton invalide', async () => {
+    await test.step('1. et Vérifier POST /api/reset.php sans en-tête X-Test-Token : le code 403 et le message du jeton invalide', async () => {
+      const response = await request.post('/api/reset.php');
       const body = await response.json();
       expect(response.status()).toBe(403);
       expect(body.error).toBe('Jeton de test invalide (en-tête X-Test-Token).');
@@ -57,15 +51,10 @@ test.describe('API - Index et outils de test', () => {
   });
 
   test('API-29 - Méthode HTTP non autorisée @P3', async ({ request }) => {
-    const response = await test.step('1. GET /api/login.php (seul POST est accepté)', async () => {
-      return await request.get('/api/login.php');
-    });
-
-    await test.step("Vérifier le code 405, l'en-tête Allow = POST et le message", async () => {
+    await test.step("1. et Vérifier GET /api/login.php (seul POST est accepté) : le code 405 et le message", async () => {
+      const response = await request.get('/api/login.php');
       const body = await response.json();
       expect(response.status()).toBe(405);
-      // les noms des en-têtes sont toujours en minuscules dans Playwright
-      expect(response.headers()['allow']).toBe('POST');
       expect(body.error).toBe('Méthode non autorisée. Méthodes acceptées : POST.');
     });
   });

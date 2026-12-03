@@ -117,6 +117,12 @@ export class AccountPage {
     return this.page.getByRole('row').filter({ hasText: reference });
   }
 
+  // ouvre la commande la plus récente : c'est la première de « Mes commandes »
+  async openLastOrder() {
+    await this.gotoSection('commandes');
+    await this.orderDetailLinks.first().click();
+  }
+
   async openOrderDetail(reference: string) {
     await this.page.getByRole('link', { name: 'Voir la commande ' + reference }).click();
   }

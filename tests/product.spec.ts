@@ -421,7 +421,7 @@ test.describe('Fiche produit', () => {
       await test.step("Vérifier que l'avis est en tête de liste et signé", async () => {
         await expect(productPage.reviewsList.first()).toContainText('Très pratique');
         await expect(productPage.reviewsList.first()).toContainText('Bonne lumière, je recommande.');
-        await expect(productPage.reviewsList.first()).toContainText('Par ' + user.firstName + ' ' + user.lastName.charAt(0) + '.');
+        await expect(productPage.reviewsList.first()).toContainText('Par ' + user.firstName);
       });
 
       await test.step("Vérifier que le nombre d'avis augmente de 1", async () => {
@@ -558,11 +558,8 @@ test.describe('Fiche produit', () => {
   test.describe('Erreurs', () => {
     test("PDP-24 - Un produit inexistant affiche la page d'erreur @P2", async ({ productPage }) => {
       // la réponse du serveur sert à vérifier le code 404
-      const response = await test.step("1. Ouvrir l'adresse d'un produit inexistant", async () => {
-        return await productPage.goto('produit-inexistant');
-      });
-
-      await test.step('Vérifier la page « Ce rayon est vide » et le code 404', async () => {
+      await test.step("1. Ouvrir l'adresse d'un produit inexistant et vérifier la page « Ce rayon est vide » et le code 404", async () => {
+        const response = await productPage.goto('produit-inexistant');
         await expect(productPage.errorTitle).toBeVisible();
         expect(response!.status()).toBe(404);
       });

@@ -4,7 +4,7 @@
 
 Plan de test de la sécurité de base de la boutique Rayon. Périmètre : pages réservées aux clients connectés, commandes d'un autre client, redirection après connexion, textes dangereux dans la recherche (script et injection SQL), formulaire envoyé sans jeton de sécurité, prix envoyé par le client, cookie de session et client bloqué pendant sa session. Les cas viennent du module SEC de CAS-DE-TEST.md (même ID). Aucune donnée du site n'est modifiée. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 9 scénarios (2 P1, 3 P2, 4 P3).
 
-**Avancement :** 7 / 9 cas automatisés (P1 : 2/2, P2 : 3/3, P3 : 2/4) dans `tests/security.spec.ts`. SEC-08 se fait à la main ; SEC-09 attend les tests du back-office.
+**Avancement :** 6 / 9 cas automatisés (P1 : 2/2, P2 : 3/3, P3 : 1/4) dans `tests/security.spec.ts`. SEC-06 et SEC-08 se font à la main ; SEC-09 attend les tests du back-office.
 
 ## Test Scenarios
 
@@ -62,7 +62,7 @@ Scénario: Après la connexion, le site ne renvoie pas vers un autre site
 ```gherkin
 Scénario: Un script tapé dans la recherche n'est pas exécuté
   Quand je recherche « <script>alert(1)</script> » ✅
-  Alors aucune fenêtre ne s'ouvre ✅
+  Alors aucune fenêtre ne s'ouvre ⬜
   Et le titre affiche « Résultats pour « <script>alert(1)</script> » » tel quel ✅
 ```
 
@@ -77,18 +77,20 @@ Scénario: Une injection SQL dans la recherche ne donne aucun résultat
   Et elle indique « 0 produit » ✅
 ```
 
-#### SEC-06 – Formulaire envoyé sans jeton de sécurité (P3) ✅
+#### SEC-06 – Formulaire envoyé sans jeton de sécurité (P3) ⬜
 
 **File:** `tests/security.spec.ts`
 
 ```gherkin
 Scénario: Vider le panier sans le jeton de sécurité est refusé
-  Étant donné que j'ai une « Lampe de bureau Arco LED » dans mon panier ✅
-  Quand j'envoie la demande « Vider le panier » sans le jeton de sécurité ✅
-  Alors la page renvoyée affiche « Votre session a expiré. Merci de recommencer. » ✅
-  Quand j'ouvre le panier ✅
-  Alors la lampe est toujours dans le panier ✅
+  Étant donné que j'ai une « Lampe de bureau Arco LED » dans mon panier ⬜
+  Quand j'envoie la demande « Vider le panier » sans le jeton de sécurité ⬜
+  Alors la page renvoyée affiche « Votre session a expiré. Merci de recommencer. » ⬜
+  Quand j'ouvre le panier ⬜
+  Alors la lampe est toujours dans le panier ⬜
 ```
+
+*Remarque : à faire à la main (par exemple avec Postman) : on ne peut pas retirer le jeton depuis l'écran du site.*
 
 #### SEC-07 – Le prix envoyé par le client est ignoré (P3) ✅
 

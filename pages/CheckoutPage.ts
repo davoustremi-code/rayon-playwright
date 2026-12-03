@@ -4,7 +4,6 @@ export class CheckoutPage {
   readonly page: Page;
   readonly title: Locator;
   readonly steps: Locator;
-  readonly currentStep: Locator;
   // une étape terminée devient un lien dans la barre des étapes
   readonly addressStepLink: Locator;
   // message rouge en haut : « Certains champs sont à corriger. » (ou l'erreur de paiement)
@@ -54,8 +53,6 @@ export class CheckoutPage {
     this.page = page;
     this.title = page.getByRole('heading', { level: 1 });
     this.steps = page.getByTestId('checkout-steps');
-    // l'étape en cours est la seule marquée aria-current dans la liste des étapes
-    this.currentStep = this.steps.locator('[aria-current="step"]');
     this.addressStepLink = this.steps.getByRole('link', { name: 'Adresse' });
     this.formError = page.getByRole('alert').filter({ hasText: 'Certains champs sont à corriger.' });
 
@@ -103,6 +100,11 @@ export class CheckoutPage {
     this.summary = page.getByTestId('checkout-summary');
     this.total = page.getByTestId('checkout-total');
     this.editCartLink = page.getByRole('link', { name: 'Modifier le panier' });
+  }
+
+  // une étape de la commande ('Adresse', 'Livraison', 'Paiement') ; l'étape en cours a l'attribut aria-current="step"
+  getStep(name: string) {
+    return this.steps.getByRole('listitem').filter({ hasText: name });
   }
 
   async goto() {
@@ -209,10 +211,6 @@ export class CheckoutPage {
     await this.cardNumberInput.fill(cardNumber);
     await this.cardExpiryInput.fill(expiry);
     await this.cardCvcInput.fill(cvc);
-  }
-
-  async clickTermsLink() {
-    await this.termsLink.click();
   }
 
   async acceptTerms() {

@@ -23,13 +23,10 @@ test.describe('API - Connexion et comptes', () => {
   });
 
   test("API-11 - Connexion refusée par l'API @P1", async ({ request }) => {
-    const response = await test.step('1. POST /api/login.php avec un mauvais mot de passe', async () => {
-      return await request.post('/api/login.php', {
+    await test.step('1. et Vérifier POST /api/login.php avec un mauvais mot de passe : le code 401 et « E-mail ou mot de passe incorrect. »', async () => {
+      const response = await request.post('/api/login.php', {
         data: { email: process.env.LOGIN_EMAIL!, password: 'Faux2026!' },
       });
-    });
-
-    await test.step('Vérifier le code 401 et « E-mail ou mot de passe incorrect. »', async () => {
       const body = await response.json();
       expect(response.status()).toBe(401);
       expect(body.error).toBe('E-mail ou mot de passe incorrect.');
@@ -37,13 +34,10 @@ test.describe('API - Connexion et comptes', () => {
   });
 
   test("API-12 - Connexion d'un compte bloqué par l'API @P2", async ({ request }) => {
-    const response = await test.step('1. POST /api/login.php avec le compte bloqué', async () => {
-      return await request.post('/api/login.php', {
+    await test.step('1. et Vérifier POST /api/login.php avec le compte bloqué : le code 403 et le message du compte bloqué', async () => {
+      const response = await request.post('/api/login.php', {
         data: { email: process.env.BLOCKED_EMAIL!, password: process.env.BLOCKED_PASSWORD! },
       });
-    });
-
-    await test.step('Vérifier le code 403 et le message du compte bloqué', async () => {
       const body = await response.json();
       expect(response.status()).toBe(403);
       expect(body.error).toBe('Ce compte est bloqué. Contactez le service client.');
@@ -51,11 +45,8 @@ test.describe('API - Connexion et comptes', () => {
   });
 
   test('API-13 - Utilisateur courant sans connexion @P2', async ({ request }) => {
-    const response = await test.step('1. GET /api/me.php sans être connecté', async () => {
-      return await request.get('/api/me.php');
-    });
-
-    await test.step('Vérifier le code 401 et « Authentification requise. »', async () => {
+    await test.step('1. et Vérifier GET /api/me.php sans être connecté : le code 401 et « Authentification requise. »', async () => {
+      const response = await request.get('/api/me.php');
       const body = await response.json();
       expect(response.status()).toBe(401);
       expect(body.error).toBe('Authentification requise.');

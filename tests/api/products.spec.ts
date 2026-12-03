@@ -32,11 +32,8 @@ test.describe('API - Produits', () => {
   });
 
   test("API-03 - Produits d'un sous-rayon @P2", async ({ request }) => {
-    const response = await test.step('1. GET /api/products.php?category=audio', async () => {
-      return await request.get('/api/products.php', { params: { category: 'audio' } });
-    });
-
-    await test.step('Vérifier le code 200 et total = 6', async () => {
+    await test.step('1. et Vérifier GET /api/products.php?category=audio : le code 200 et total = 6', async () => {
+      const response = await request.get('/api/products.php', { params: { category: 'audio' } });
       const body = await response.json();
       expect(response.status()).toBe(200);
       expect(body.total).toBe(6);
@@ -44,19 +41,12 @@ test.describe('API - Produits', () => {
   });
 
   test("API-04 - Détail d'un produit @P2", async ({ request }) => {
-    const response = await test.step('1. GET /api/products.php?id=1', async () => {
-      return await request.get('/api/products.php', { params: { id: 1 } });
-    });
-
-    await test.step('Vérifier le code 200, le nom et la référence', async () => {
+    await test.step('1. et Vérifier GET /api/products.php?id=1 : le code 200, le nom et la référence, les champs description, specs et reviews', async () => {
+      const response = await request.get('/api/products.php', { params: { id: 1 } });
       const body = await response.json();
       expect(response.status()).toBe(200);
       expect(body.name).toBe('Smartphone Nexo 15');
       expect(body.sku).toBe('RY-10007');
-    });
-
-    await test.step('Vérifier les champs description, specs et reviews', async () => {
-      const body = await response.json();
       expect(body).toHaveProperty('description');
       expect(body).toHaveProperty('specs');
       expect(body).toHaveProperty('reviews');
@@ -64,11 +54,8 @@ test.describe('API - Produits', () => {
   });
 
   test('API-05 - Produit inexistant @P2', async ({ request }) => {
-    const response = await test.step('1. GET /api/products.php?id=9999', async () => {
-      return await request.get('/api/products.php', { params: { id: 9999 } });
-    });
-
-    await test.step('Vérifier le code 404 et « Produit introuvable. »', async () => {
+    await test.step('1. et Vérifier GET /api/products.php?id=9999 : le code 404 et « Produit introuvable. »', async () => {
+      const response = await request.get('/api/products.php', { params: { id: 9999 } });
       const body = await response.json();
       expect(response.status()).toBe(404);
       expect(body.error).toBe('Produit introuvable.');
@@ -76,11 +63,8 @@ test.describe('API - Produits', () => {
   });
 
   test('API-06 - Catégorie inexistante @P3', async ({ request }) => {
-    const response = await test.step('1. GET /api/products.php?category=inconnue', async () => {
-      return await request.get('/api/products.php', { params: { category: 'inconnue' } });
-    });
-
-    await test.step('Vérifier le code 404 et « Catégorie inconnue. »', async () => {
+    await test.step('1. et Vérifier GET /api/products.php?category=inconnue : le code 404 et « Catégorie inconnue. »', async () => {
+      const response = await request.get('/api/products.php', { params: { category: 'inconnue' } });
       const body = await response.json();
       expect(response.status()).toBe(404);
       expect(body.error).toBe('Catégorie inconnue.');
@@ -110,18 +94,11 @@ test.describe('API - Produits', () => {
   });
 
   test('API-08 - Liste des catégories @P3', async ({ request }) => {
-    const response = await test.step('1. GET /api/categories.php', async () => {
-      return await request.get('/api/categories.php');
-    });
-
-    await test.step('Vérifier le code 200 et 8 rayons', async () => {
+    await test.step('1. et Vérifier GET /api/categories.php : le code 200 et 8 rayons, le 1er rayon : High-tech avec 4 sous-rayons', async () => {
+      const response = await request.get('/api/categories.php');
       const body = await response.json();
       expect(response.status()).toBe(200);
       expect(body).toHaveLength(8);
-    });
-
-    await test.step('Vérifier le 1er rayon : High-tech avec 4 sous-rayons', async () => {
-      const body = await response.json();
       expect(body[0].name).toBe('High-tech');
       // children = la liste des sous-rayons du rayon
       expect(body[0].children).toHaveLength(4);

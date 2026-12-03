@@ -42,7 +42,7 @@ test.describe('Catalogue', () => {
       });
 
       await test.step('Vérifier la page 2 : 11 produits, page en cours 2, pas de flèche suivante', async () => {
-        await expect(catalogPage.currentPage).toHaveText('2');
+        await expect(catalogPage.getPageNumber('2')).toHaveAttribute('aria-current', 'page');
         await expect(catalogPage.productCards).toHaveCount(11);
         await expect(catalogPage.nextPageLink).toBeHidden();
       });
@@ -52,7 +52,7 @@ test.describe('Catalogue', () => {
       });
 
       await test.step('Vérifier le retour à la page 1 avec 12 produits', async () => {
-        await expect(catalogPage.currentPage).toHaveText('1');
+        await expect(catalogPage.getPageNumber('1')).toHaveAttribute('aria-current', 'page');
         await expect(catalogPage.productCards).toHaveCount(12);
       });
     });
@@ -63,7 +63,7 @@ test.describe('Catalogue', () => {
       });
 
       await test.step('Vérifier que la page 2 (la dernière) est affichée avec 11 produits', async () => {
-        await expect(catalogPage.currentPage).toHaveText('2');
+        await expect(catalogPage.getPageNumber('2')).toHaveAttribute('aria-current', 'page');
         await expect(catalogPage.productCards).toHaveCount(11);
       });
     });
@@ -491,11 +491,8 @@ test.describe('Catalogue', () => {
   test.describe('Erreurs', () => {
     test("CAT-20 - Un rayon inexistant affiche la page d'erreur @P2", async ({ catalogPage }) => {
       // la réponse du serveur sert à vérifier le code 404
-      const response = await test.step("1. Ouvrir l'adresse d'un rayon inexistant", async () => {
-        return await catalogPage.goto('inexistant');
-      });
-
-      await test.step('Vérifier la page « Ce rayon est vide » et le code 404', async () => {
+      await test.step("1. Ouvrir l'adresse d'un rayon inexistant et vérifier la page « Ce rayon est vide » et le code 404", async () => {
+        const response = await catalogPage.goto('inexistant');
         await expect(catalogPage.errorTitle).toBeVisible();
         expect(response!.status()).toBe(404);
       });

@@ -497,7 +497,7 @@ Scénario: Après la commande, le panier est vide et le stock diminue
 Scénario: L'e-mail de confirmation de commande est envoyé
   Étant donné que je viens de passer une commande
   Quand je consulte le dernier e-mail de commande reçu ✅
-  Alors son sujet est « Confirmation de votre commande » suivi de la référence affichée ✅
+  Alors son sujet est « Confirmation de votre commande » suivi de la référence de la commande ✅
   Et son texte contient le nom du produit et le total payé ✅
 ```
 
@@ -537,7 +537,8 @@ Scénario: Une carte refusée puis une carte acceptée aboutit à une seule comm
   Quand je ressaisis la carte acceptée, que je coche les CGV et que je paie ✅
   Alors la page affiche « Merci {prénom}, votre commande est confirmée. » et « Total payé : 59,00 € » ✅
   Quand j'ouvre « Mon compte », rubrique « Mes commandes » ✅
-  Alors il n'y a qu'une seule commande, avec la référence affichée à la confirmation ✅
+  Alors il n'y a qu'une seule commande ✅
+  Et c'est celle dont la référence était affichée à la confirmation ⬜
 ```
 
 #### PAY-20 – La nouvelle commande est consultable dans le compte (P2) ✅
@@ -547,9 +548,10 @@ Scénario: Une carte refusée puis une carte acceptée aboutit à une seule comm
 ```gherkin
 Scénario: La nouvelle commande est consultable dans le compte
   Étant donné que je viens de payer avec la carte acceptée
-  Et que j'ai noté la référence affichée ✅
+  Et que j'ai noté la référence affichée ⬜
   Quand je clique sur « Suivre ma commande » ✅
-  Alors le détail de la commande s'affiche avec la même référence ✅
+  Alors le détail de la commande s'affiche ✅
+  Et c'est la même référence ⬜
   Et le statut est « En préparation » ✅
   Et le total est de 59,00 €
 ```

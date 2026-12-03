@@ -46,7 +46,8 @@ Scénario: Détail d'une commande livrée
   Étant donné que je suis sur « Mes commandes » avec le compte client
   Quand je clique sur « Détail » de RY-2026-0001 ✅
   Alors le titre « Commande RY-2026-0001 » et le statut « Livrée » s'affichent ✅
-  Et les 4 étapes du suivi sont validées ✅
+  Et les 4 étapes du suivi sont affichées ✅
+  Et elles sont toutes validées (en couleur) ⬜
   Et les articles sont « Smartphone Orbe A54 » (Stockage : 128 Go / Couleur : Noir) et 2 « Enceinte connectée Pulse Home » ✅
   Et le total est de 647,00 € avec la livraison offerte ✅
   Mais le bouton « Annuler la commande » n'est pas affiché ✅

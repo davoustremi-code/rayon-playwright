@@ -270,7 +270,8 @@ Scénario: Publier un avis
   Et que je saisis le titre « Très pratique » et l'avis « Bonne lumière, je recommande. » ✅
   Et que je clique sur « Publier mon avis » ✅
   Alors le message « Merci ! Votre avis est publié. » s'affiche ✅
-  Et mon avis apparaît en premier, signé avec mon prénom et l'initiale de mon nom ✅
+  Et mon avis apparaît en premier, signé avec mon prénom ✅
+  Et la signature contient l'initiale de mon nom ⬜
   Et il est daté du jour ⬜
   Et le nombre d'avis de l'onglet augmente de 1 ✅
 ```

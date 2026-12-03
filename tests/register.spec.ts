@@ -139,7 +139,7 @@ test.describe('Inscription', () => {
 
       await test.step('Vérifier l\'étape « Adresse » du tunnel et le produit toujours dans la commande', async () => {
         await expect(checkoutPage.addressTitle).toBeVisible();
-        await expect(checkoutPage.currentStep).toContainText('Adresse');
+        await expect(checkoutPage.getStep('Adresse')).toHaveAttribute('aria-current', 'step');
         await expect(checkoutPage.orderSummary).toContainText('Coussin velours Moss');
       });
     });
