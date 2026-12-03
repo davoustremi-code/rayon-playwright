@@ -143,6 +143,15 @@ export class CatalogPage {
     return this.productCards.filter({ hasText: name });
   }
 
+  // bouton cœur d'une carte : son nom complet est « Ajouter Vase en grès Terra aux favoris »
+  getFavoriteButton(name: string) {
+    return this.page.getByRole('button', { name: 'Ajouter ' + name + ' aux favoris' });
+  }
+
+  async clickFavorite(name: string) {
+    await this.getFavoriteButton(name).click();
+  }
+
   // bouton « Ajouter » d'une carte : son nom complet est « Ajouter Vase en grès Terra au panier »
   async addToCartFromCard(name: string) {
     await this.page.getByRole('button', { name: 'Ajouter ' + name + ' au panier' }).click();
