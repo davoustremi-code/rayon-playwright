@@ -22,9 +22,9 @@ export class InfoPage {
     this.browseCatalogButton = page.getByRole('link', { name: 'Parcourir le catalogue' });
   }
 
-  // une page d'information par son nom court, ex. 'cgv'
-  async goto(slug: string) {
-    await this.page.goto('/page.php?p=' + slug);
+  // le nom de la page tel qu'il est écrit dans l'adresse, ex. 'cgv', 'faq'
+  async goto(pageName: string) {
+    await this.page.goto('/page.php?p=' + pageName);
   }
 
   // FAQ : une question est un bloc qu'on ouvre ou ferme en cliquant dessus

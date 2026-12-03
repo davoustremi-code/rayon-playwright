@@ -88,8 +88,9 @@ export class ProductPage {
     this.errorTitle = page.getByRole('heading', { name: 'Ce rayon est vide' });
   }
 
-  async goto(slug: string) {
-    await this.page.goto('/produit.php?slug=' + slug);
+  // le nom du produit tel qu'il est écrit dans l'adresse, ex. 'lampe-de-bureau-arco-led'
+  async goto(productName: string) {
+    await this.page.goto('/produit.php?slug=' + productName);
   }
 
   async addToCart() {
