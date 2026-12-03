@@ -11,6 +11,7 @@ import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { ConfirmationPage } from '../pages/ConfirmationPage';
 import { SearchPage } from '../pages/SearchPage';
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 
 type Fixtures = {
   cookieBanner: CookieBanner;
@@ -25,6 +26,7 @@ type Fixtures = {
   checkoutPage: CheckoutPage;
   confirmationPage: ConfirmationPage;
   searchPage: SearchPage;
+  forgotPasswordPage: ForgotPasswordPage;
 };
 
 const test = base.extend<Fixtures>({
@@ -63,6 +65,9 @@ const test = base.extend<Fixtures>({
   },
   searchPage: async ({ page }, use) => {
     await use(new SearchPage(page));
+  },
+  forgotPasswordPage: async ({ page }, use) => {
+    await use(new ForgotPasswordPage(page));
   },
 });
 
