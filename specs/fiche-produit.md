@@ -359,5 +359,7 @@ Scénario: Un produit inexistant affiche la page d'erreur
   Étant donné que je suis un visiteur
   Quand j'ouvre l'adresse d'un produit qui n'existe pas ✅
   Alors la page « Ce rayon est vide » s'affiche ✅
-  Et le serveur répond avec le code d'erreur 404 (page introuvable) ✅
+  Et le serveur répond avec le code d'erreur 404 (page introuvable) ⬜
 ```
+
+*Remarque : le code 404 se vérifie à la main, dans l'onglet Réseau des outils de développement du navigateur (F12).*

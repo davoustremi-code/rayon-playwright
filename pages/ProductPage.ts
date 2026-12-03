@@ -88,9 +88,8 @@ export class ProductPage {
     this.errorTitle = page.getByRole('heading', { name: 'Ce rayon est vide' });
   }
 
-  // on renvoie la réponse du serveur pour pouvoir vérifier le code 404 (PDP-24)
   async goto(slug: string) {
-    return await this.page.goto('/produit.php?slug=' + slug);
+    await this.page.goto('/produit.php?slug=' + slug);
   }
 
   async addToCart() {

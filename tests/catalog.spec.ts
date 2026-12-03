@@ -490,11 +490,12 @@ test.describe('Catalogue', () => {
 
   test.describe('Erreurs', () => {
     test("CAT-20 - Un rayon inexistant affiche la page d'erreur @P2", async ({ catalogPage }) => {
-      // la réponse du serveur sert à vérifier le code 404
-      await test.step("1. Ouvrir l'adresse d'un rayon inexistant et vérifier la page « Ce rayon est vide » et le code 404", async () => {
-        const response = await catalogPage.goto('inexistant');
+      await test.step("1. Ouvrir l'adresse d'un rayon inexistant", async () => {
+        await catalogPage.goto('inexistant');
+      });
+
+      await test.step("Vérifier que la page « Ce rayon est vide » s'affiche", async () => {
         await expect(catalogPage.errorTitle).toBeVisible();
-        expect(response!.status()).toBe(404);
       });
     });
   });

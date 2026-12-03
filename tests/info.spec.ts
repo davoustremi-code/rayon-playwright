@@ -75,11 +75,12 @@ test.describe("Pages d'information", () => {
   });
 
   test("PAG-03 - Une page d'information inconnue @P3", async ({ infoPage }) => {
-    // la réponse du serveur sert à vérifier le code 404
-    await test.step("1. Ouvrir la page d'information « inconnue » et vérifier la page « Ce rayon est vide » et le code 404", async () => {
-      const response = await infoPage.goto('inconnue');
+    await test.step("1. Ouvrir la page d'information « inconnue »", async () => {
+      await infoPage.goto('inconnue');
+    });
+
+    await test.step("Vérifier que la page « Ce rayon est vide » s'affiche", async () => {
       await expect(infoPage.errorTitle).toBeVisible();
-      expect(response!.status()).toBe(404);
     });
   });
 

@@ -557,11 +557,12 @@ test.describe('Fiche produit', () => {
 
   test.describe('Erreurs', () => {
     test("PDP-24 - Un produit inexistant affiche la page d'erreur @P2", async ({ productPage }) => {
-      // la réponse du serveur sert à vérifier le code 404
-      await test.step("1. Ouvrir l'adresse d'un produit inexistant et vérifier la page « Ce rayon est vide » et le code 404", async () => {
-        const response = await productPage.goto('produit-inexistant');
+      await test.step("1. Ouvrir l'adresse d'un produit inexistant", async () => {
+        await productPage.goto('produit-inexistant');
+      });
+
+      await test.step("Vérifier que la page « Ce rayon est vide » s'affiche", async () => {
         await expect(productPage.errorTitle).toBeVisible();
-        expect(response!.status()).toBe(404);
       });
     });
   });

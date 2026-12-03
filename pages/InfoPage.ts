@@ -22,9 +22,9 @@ export class InfoPage {
     this.browseCatalogButton = page.getByRole('link', { name: 'Parcourir le catalogue' });
   }
 
-  // une page d'information par son nom court, ex. 'cgv' ; renvoie la réponse du serveur (pour le code 404)
+  // une page d'information par son nom court, ex. 'cgv'
   async goto(slug: string) {
-    return await this.page.goto('/page.php?p=' + slug);
+    await this.page.goto('/page.php?p=' + slug);
   }
 
   // FAQ : une question est un bloc qu'on ouvre ou ferme en cliquant dessus

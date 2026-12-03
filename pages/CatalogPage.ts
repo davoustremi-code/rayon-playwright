@@ -64,9 +64,8 @@ export class CatalogPage {
     this.errorTitle = page.getByRole('heading', { name: 'Ce rayon est vide' });
   }
 
-  // on renvoie la réponse du serveur pour pouvoir vérifier le code 404 (CAT-20)
   async goto(rayon: string) {
-    return await this.page.goto('/rayon.php?c=' + rayon);
+    await this.page.goto('/rayon.php?c=' + rayon);
   }
 
   async gotoPage(rayon: string, pageNumber: number) {
