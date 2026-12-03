@@ -52,4 +52,16 @@ export class RegisterPage {
   async clickCreateAccount() {
     await this.createAccountButton.click();
   }
+
+  // remplit tout le formulaire et crée le compte (utilisé dans beaucoup de tests)
+  async fillRegisterForm(firstName: string, lastName: string, email: string, password: string) {
+    await this.misterRadio.check();
+    await this.firstNameInput.fill(firstName);
+    await this.lastNameInput.fill(lastName);
+    await this.emailInput.fill(email);
+    await this.passwordInput.fill(password);
+    await this.passwordConfirmInput.fill(password);
+    await this.termsCheckbox.check();
+    await this.createAccountButton.click();
+  }
 }
