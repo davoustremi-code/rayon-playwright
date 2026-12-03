@@ -5,12 +5,16 @@ export class AccountPage {
   readonly title: Locator;
   readonly successMessage: Locator;
   readonly favoritesTitle: Locator;
+  readonly newsletterCheckbox: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.title = page.getByRole('heading', { level: 1, name: 'Mon compte' });
+    // exact: true car le titre de l'inscription « Créer mon compte » contient aussi « mon compte »
+    this.title = page.getByRole('heading', { level: 1, name: 'Mon compte', exact: true });
     this.successMessage = page.getByRole('status');
     this.favoritesTitle = page.getByRole('heading', { level: 2, name: 'Mes favoris' });
+    // rubrique « Mes informations »
+    this.newsletterCheckbox = page.getByLabel('Recevoir la newsletter');
   }
 
   async goto() {
