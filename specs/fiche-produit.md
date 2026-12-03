@@ -271,10 +271,11 @@ Scénario: Publier un avis
   Et que je clique sur « Publier mon avis » ✅
   Alors le message « Merci ! Votre avis est publié. » s'affiche ✅
   Et mon avis apparaît en premier, signé avec mon prénom et l'initiale de mon nom ✅
+  Et il est daté du jour ⬜
   Et le nombre d'avis de l'onglet augmente de 1 ✅
 ```
 
-*Remarque : le cahier prévoit le compte client (« Alex M. »). Pour ne pas modifier ce compte, le test crée un nouveau compte à chaque fois. Il ne tourne que sur Chromium.*
+*Remarque : le cahier prévoit le compte client (« Alex M. »). Pour ne pas modifier ce compte, le test crée un nouveau compte à chaque fois. Il ne tourne que sur Chromium. La date de l'avis se vérifie à la main.*
 
 #### PDP-18 – Avis refusé si les champs sont invalides (P2) ✅
 

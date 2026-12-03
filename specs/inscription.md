@@ -4,7 +4,7 @@
 
 Plan de test de la création de compte sur la boutique Rayon. Périmètre : création réussie, e-mail de bienvenue, messages d'erreur du formulaire (champs vides, e-mail déjà utilisé ou invalide, règles du mot de passe, conditions, âge minimum), aide à la saisie du mot de passe, newsletter et inscription pendant le tunnel de commande. Les cas viennent du module INS de CAS-DE-TEST.md (même ID). Données : chaque compte est un nouveau client généré avec Faker (e-mail unique en @rayon.test), le compte client du fichier .env sert seulement pour le cas « e-mail déjà utilisé ». Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 18 scénarios (4 P1, 7 P2, 7 P3).
 
-**Avancement :** 18 / 18 cas automatisés (P1 : 4/4, P2 : 7/7, P3 : 7/7) dans `tests/register.spec.ts`
+**Avancement :** 17 / 18 cas automatisés (P1 : 4/4, P2 : 7/7, P3 : 6/7) dans `tests/register.spec.ts`. INS-17 se fait à la main.
 
 ## Test Scenarios
 
@@ -64,17 +64,19 @@ Scénario: L'abonnement à la newsletter est enregistré
   Alors la case « Recevoir la newsletter » est cochée ✅
 ```
 
-#### INS-17 – Un client d'exactement 15 ans peut créer son compte (P3) ✅
+#### INS-17 – Un client d'exactement 15 ans peut créer son compte (P3) ⬜
 
 **File:** `tests/register.spec.ts`
 
 ```gherkin
 Scénario: Un client d'exactement 15 ans peut créer son compte
   Étant donné que je suis sur la page « Créer mon compte »
-  Quand je remplis le formulaire avec une date de naissance d'il y a exactement 15 ans ✅
-  Et que je valide ✅
-  Alors la page « Mon compte » s'affiche avec le message « Bienvenue {prénom} ! Votre compte est créé. » ✅
+  Quand je remplis le formulaire avec une date de naissance d'il y a exactement 15 ans ⬜
+  Et que je valide ⬜
+  Alors la page « Mon compte » s'affiche avec le message « Bienvenue {prénom} ! Votre compte est créé. » ⬜
 ```
+
+*Remarque : à vérifier à la main, car la date change tous les jours (exemple : le 3 décembre 2026, saisir le 3 décembre 2011).*
 
 #### INS-18 – S'inscrire pendant le tunnel ramène à la commande (P2) ✅
 
@@ -203,7 +205,7 @@ Scénario: Conditions d'utilisation non acceptées
 ```gherkin
 Scénario: Date de naissance de moins de 15 ans
   Étant donné que je suis sur la page « Créer mon compte »
-  Quand je remplis le formulaire avec une date de naissance d'il y a 14 ans ✅
+  Quand je remplis le formulaire avec la date de naissance du 1er janvier 2020 ✅
   Et que je valide ✅
   Alors le message « Vous devez avoir au moins 15 ans pour créer un compte. » s'affiche ✅
 ```

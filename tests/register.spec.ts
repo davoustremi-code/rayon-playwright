@@ -111,28 +111,8 @@ test.describe('Inscription', () => {
       });
     });
 
-    test("INS-17 - Un client d'exactement 15 ans peut créer son compte @P3", async ({ registerPage, accountPage }) => {
-      const user = createUser();
-      // date du jour au format AAAA-MM-JJ, puis on enlève 15 ans à l'année
-      const today = new Date().toISOString().slice(0, 10);
-      const birthdate = (new Date().getFullYear() - 15) + today.slice(4);
-
-      await test.step('1. Remplir le formulaire avec une date de naissance d\'il y a exactement 15 ans', async () => {
-        await registerPage.goto();
-        await registerPage.fillRegisterFields(user.firstName, user.lastName, user.email, user.password);
-        await registerPage.fillBirthdate(birthdate);
-        await registerPage.acceptTerms();
-      });
-
-      await test.step('2. Valider', async () => {
-        await registerPage.clickCreateAccount();
-      });
-
-      await test.step('Vérifier que le compte est créé', async () => {
-        await expect(accountPage.title).toBeVisible();
-        await expect(accountPage.successMessage).toHaveText('Bienvenue ' + user.firstName + ' ! Votre compte est créé.');
-      });
-    });
+    // INS-17 (client d'exactement 15 ans) n'est pas automatisé : il faudrait calculer la date d'il y a 15 ans
+    // jour pour jour, avec du JavaScript qu'on n'a pas vu en formation. Il est vérifié à la main.
 
     test("INS-18 - S'inscrire pendant le tunnel ramène à la commande @P2", async ({ productPage, cartPage, loginPage, registerPage, checkoutPage }) => {
       const user = createUser();
@@ -317,11 +297,10 @@ test.describe('Inscription', () => {
 
     test('INS-14 - Date de naissance de moins de 15 ans @P3', async ({ page, registerPage }) => {
       const user = createUser();
-      // date du jour au format AAAA-MM-JJ, puis on enlève 14 ans à l'année
-      const today = new Date().toISOString().slice(0, 10);
-      const birthdate = (new Date().getFullYear() - 14) + today.slice(4);
+      // une date fixe : un enfant né le 1er janvier 2020 a moins de 15 ans jusqu'en 2035
+      const birthdate = '2020-01-01';
 
-      await test.step('1. Remplir le formulaire avec une date de naissance d\'il y a 14 ans', async () => {
+      await test.step('1. Remplir le formulaire avec la date de naissance du 1er janvier 2020', async () => {
         await registerPage.goto();
         await registerPage.fillRegisterFields(user.firstName, user.lastName, user.email, user.password);
         await registerPage.fillBirthdate(birthdate);

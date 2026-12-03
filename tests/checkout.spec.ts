@@ -725,36 +725,8 @@ test.describe('Commande', () => {
         });
       });
 
-      test('PAY-07 - Carte expirant le mois en cours @P3', async ({ productPage, cartPage, checkoutPage, confirmationPage }) => {
-        const address = createAddress();
-        const card = createCard();
-        // mois et année en cours au format MM/AA (ex. 12/26)
-        const month = String(new Date().getMonth() + 1).padStart(2, '0');
-        const year = String(new Date().getFullYear()).slice(2);
-        const expiry = month + '/' + year;
-
-        await test.step("Aller jusqu'à l'étape Paiement avec la lampe", async () => {
-          await productPage.goto('lampe-de-bureau-arco-led');
-          await productPage.addToCart();
-          await expect(productPage.addedToCartMessage).toBeVisible();
-          await cartPage.goto();
-          await cartPage.clickCheckout();
-          await checkoutPage.fillStreet(address.street);
-          await checkoutPage.fillZipCode(address.zipCode);
-          await checkoutPage.fillCity(address.city);
-          await checkoutPage.clickGoToShipping();
-          await checkoutPage.chooseStandardShipping();
-          await checkoutPage.clickGoToPayment();
-        });
-
-        await test.step('1., 2. et 3. Saisir le mois et l\'année en cours, cocher les CGV et payer', async () => {
-          await checkoutPage.payWithCard(card.holder, card.number, expiry, card.cvc);
-        });
-
-        await test.step('Vérifier que le paiement est accepté', async () => {
-          await expect(confirmationPage.title).toHaveText('Merci ' + user.firstName + ', votre commande est confirmée.');
-        });
-      });
+      // PAY-07 (carte qui expire le mois en cours) n'est pas automatisé : il faudrait calculer le mois et l'année
+      // du jour, avec du JavaScript qu'on n'a pas vu en formation. Il est vérifié à la main.
 
       test('PAY-13 - Paiement par PayPal @P2', async ({ productPage, cartPage, checkoutPage, confirmationPage, accountPage }) => {
         const address = createAddress();

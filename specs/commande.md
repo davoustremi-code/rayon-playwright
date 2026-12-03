@@ -4,7 +4,7 @@
 
 Plan de test du tunnel de commande de la boutique Rayon (étapes Adresse, Livraison, Paiement) et de la confirmation de commande. Périmètre : choix ou saisie de l'adresse, erreurs du formulaire d'adresse, modes de livraison et leurs prix, passage d'une étape à l'autre, récapitulatif, paiement par carte (acceptée, refusée, erreurs de saisie) ou PayPal, confirmation, e-mail, stock et suivi de la commande dans le compte. Les cas viennent des modules CMD et PAY de CAS-DE-TEST.md (même ID). Données : les cas qui ne passent pas de commande utilisent le compte client du fichier .env (Alex) ; les cas qui créent une commande ou enregistrent une adresse utilisent un nouveau client créé avec Faker, pour ne pas changer l'historique d'Alex. Les commandes payées ne sont passées que sur Chromium, car chaque commande baisse le stock des produits. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 39 scénarios (11 P1, 16 P2, 12 P3).
 
-**Avancement :** 38 / 39 cas automatisés (P1 : 11/11, P2 : 16/16, P3 : 11/12) dans `tests/checkout.spec.ts`. PAY-17 a besoin du back-office : il sera fait avec les tests du back-office.
+**Avancement :** 37 / 39 cas automatisés (P1 : 11/11, P2 : 16/16, P3 : 10/12) dans `tests/checkout.spec.ts`. PAY-07 se fait à la main ; PAY-17 a besoin du back-office : il sera fait avec les tests du back-office.
 
 *Remarque : chaque lancement passe environ 10 commandes (surtout la « Lampe de bureau Arco LED »). Faire une remise à zéro du site de temps en temps pour remettre le stock à son niveau de départ.*
 
@@ -444,20 +444,20 @@ Scénario: Paiement par carte accepté
 
 *Remarque : l'écran « Paiement en cours… » dure à peine une seconde, trop peu pour que le test le vérifie de façon fiable : à vérifier à l'œil.*
 
-#### PAY-07 – Carte expirant le mois en cours (P3) ✅
+#### PAY-07 – Carte expirant le mois en cours (P3) ⬜
 
 **File:** `tests/checkout.spec.ts`
 
 ```gherkin
 Scénario: Carte expirant le mois en cours
   Étant donné que je suis à l'étape Paiement
-  Quand je saisis le mois et l'année en cours comme date d'expiration ✅
-  Et que je coche les CGV ✅
-  Et que je paie avec la carte acceptée ✅
-  Alors le paiement est accepté ✅
+  Quand je saisis le mois et l'année en cours comme date d'expiration ⬜
+  Et que je coche les CGV ⬜
+  Et que je paie avec la carte acceptée ⬜
+  Alors le paiement est accepté ⬜
 ```
 
-*Remarque : une carte reste valable jusqu'au dernier jour de son mois d'expiration.*
+*Remarque : une carte reste valable jusqu'au dernier jour de son mois d'expiration. À vérifier à la main, car le mois en cours change (exemple : en décembre 2026, saisir 12/26).*
 
 #### PAY-13 – Paiement par PayPal (P2) ✅
 
