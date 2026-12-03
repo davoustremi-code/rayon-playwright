@@ -4,7 +4,7 @@
 
 Plan de test de l'affichage mobile et de l'utilisation au clavier de la boutique Rayon. Périmètre : mise en page de l'accueil sur un téléphone, menu mobile, panneau des filtres sur mobile, achat complet sur mobile, lien « Aller au contenu », onglets de la fiche produit au clavier, connexion sans souris et analyse d'accessibilité automatique. Les cas viennent du module RES de CAS-DE-TEST.md (même ID). Affichage mobile : écran de 390 × 844. Seul l'achat sur mobile modifie des données : il est fait avec un nouveau compte généré avec Faker. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 8 scénarios (3 P2, 5 P3).
 
-**Avancement :** 7 / 8 cas automatisés (P2 : 3/3, P3 : 4/5) dans `tests/responsive.spec.ts`. RES-08 attend l'installation de l'outil d'analyse d'accessibilité.
+**Avancement :** 7 / 8 cas automatisés (P2 : 3/3, P3 : 4/5) dans `tests/responsive.spec.ts`. RES-08 n'est pas automatisé (outil d'analyse non utilisé dans le projet).
 
 ## Test Scenarios
 
@@ -136,4 +136,4 @@ Scénario: Aucun problème d'accessibilité critique sur les pages principales
   Alors aucune violation de niveau « critical » n'est remontée ⬜
 ```
 
-*Remarque : pas encore automatisé, il faut d'abord installer l'outil @axe-core/playwright dans le projet.*
+*Remarque : pas automatisé. Ce cas demande l'outil @axe-core/playwright, qui n'est pas utilisé dans le projet. L'accessibilité est vérifiée en partie par les tests au clavier (RES-05 à RES-07).*

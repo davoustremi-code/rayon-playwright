@@ -5,7 +5,7 @@ import { createUser, createAddress, createCard } from '../utils/testData';
 // Ce fichier traverse plusieurs pages, comme smoke.spec.ts : il n'a pas de Page Object à lui.
 // - « Affichage mobile » : test.use() donne au navigateur la taille d'un téléphone (390 × 844).
 // - « Au clavier » : taille d'écran normale, on utilise seulement le clavier (page.keyboard.press).
-// RES-08 (analyse automatique avec @axe-core/playwright) n'est pas encore fait : l'outil n'est pas installé.
+// RES-08 (analyse automatique avec @axe-core/playwright) n'est pas automatisé : l'outil n'est pas utilisé dans le projet.
 test.describe('Responsive et accessibilité', () => {
   test.beforeEach(async ({ homePage, cookieBanner }) => {
     await test.step("Ouvrir l'accueil et accepter les cookies", async () => {
