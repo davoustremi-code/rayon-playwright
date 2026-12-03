@@ -2,6 +2,7 @@ import { Page, Locator } from '@playwright/test';
 
 export class RegisterPage {
   readonly page: Page;
+  readonly title: Locator;
   readonly misterRadio: Locator;
   readonly firstNameInput: Locator;
   readonly lastNameInput: Locator;
@@ -13,6 +14,7 @@ export class RegisterPage {
 
   constructor(page: Page) {
     this.page = page;
+    this.title = page.getByRole('heading', { level: 1 });
     this.misterRadio = page.getByLabel('Monsieur');
     this.firstNameInput = page.getByLabel('Prénom');
     this.lastNameInput = page.getByLabel('Nom', { exact: true });

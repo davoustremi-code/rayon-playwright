@@ -15,6 +15,12 @@ export class Header {
   readonly logoLink: Locator;
   readonly favoritesLink: Locator;
   readonly trackOrderLink: Locator;
+  // menu du compte (au survol de « Bonjour ... » quand on est connecté)
+  readonly myAccountMenuLink: Locator;
+  readonly myOrdersMenuLink: Locator;
+  readonly myFavoritesLinks: Locator;
+  readonly adminMenuLink: Locator;
+  readonly logoutButton: Locator;
   // barre de recherche et suggestions
   readonly searchInput: Locator;
   readonly searchButton: Locator;
@@ -42,12 +48,30 @@ export class Header {
     // le bandeau tout en haut s'appelle « Liens utiles » (le pied de page a aussi un lien « Suivre ma commande »)
     this.trackOrderLink = page.getByRole('navigation', { name: 'Liens utiles' }).getByRole('link', { name: 'Suivre ma commande' });
 
+    const accountArea = page.getByRole('navigation', { name: 'Mon espace' });
+    this.myAccountMenuLink = accountArea.getByRole('link', { name: 'Mon compte' });
+    this.myOrdersMenuLink = accountArea.getByRole('link', { name: 'Mes commandes' });
+    // 2 liens « Mes favoris » quand on est connecté : l'icône cœur et la ligne du menu
+    this.myFavoritesLinks = accountArea.getByRole('link', { name: 'Mes favoris' });
+    this.adminMenuLink = accountArea.getByRole('link', { name: 'Administration' });
+    this.logoutButton = accountArea.getByRole('button', { name: 'Se déconnecter' });
+
     this.searchInput = page.getByRole('searchbox', { name: 'Rechercher un produit' });
     this.searchButton = page.getByRole('button', { name: 'Lancer la recherche' });
     // la liste des suggestions apparaît après un court délai : Playwright attend tout seul
     this.suggestionsList = page.getByRole('listbox', { name: 'Suggestions' });
     this.suggestions = this.suggestionsList.getByRole('option');
     this.seeAllResultsLink = this.suggestionsList.getByRole('link', { name: 'Voir les' });
+  }
+
+  async hoverAccount() {
+    await this.accountLink.hover();
+  }
+
+  // le bouton « Se déconnecter » est dans le menu qui s'ouvre au survol de « Bonjour ... »
+  async logout() {
+    await this.accountLink.hover();
+    await this.logoutButton.click();
   }
 
   // fill() tape le texte d'un coup, ce qui déclenche les suggestions
