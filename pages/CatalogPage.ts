@@ -16,8 +16,6 @@ export class CatalogPage {
   readonly sortSelect: Locator;
   // filtres
   readonly filtersForm: Locator;
-  readonly filtersButton: Locator;
-  readonly closeFiltersButton: Locator;
   readonly minPriceInput: Locator;
   readonly maxPriceInput: Locator;
   readonly inStockCheckbox: Locator;
@@ -50,10 +48,6 @@ export class CatalogPage {
     this.sortSelect = page.getByLabel('Trier par');
 
     this.filtersForm = page.getByRole('form', { name: 'Filtres' });
-    // sur un petit écran, les filtres sont dans un panneau qui s'ouvre sur le côté
-    // exact: true car « Fermer les filtres » et « Appliquer les filtres » contiennent aussi « filtres »
-    this.filtersButton = page.getByRole('button', { name: 'Filtres', exact: true });
-    this.closeFiltersButton = page.getByRole('button', { name: 'Fermer les filtres' });
     this.minPriceInput = page.getByLabel('Minimum (€)');
     this.maxPriceInput = page.getByLabel('Maximum (€)');
     this.inStockCheckbox = page.getByLabel('Uniquement en stock');
@@ -125,14 +119,6 @@ export class CatalogPage {
 
   async chooseRating(label: string) {
     await this.filtersForm.getByRole('radio', { name: label }).check();
-  }
-
-  async openFilters() {
-    await this.filtersButton.click();
-  }
-
-  async closeFilters() {
-    await this.closeFiltersButton.click();
   }
 
   async applyFilters() {
