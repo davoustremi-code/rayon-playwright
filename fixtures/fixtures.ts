@@ -10,6 +10,7 @@ import { AccountPage } from '../pages/AccountPage';
 import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { ConfirmationPage } from '../pages/ConfirmationPage';
+import { SearchPage } from '../pages/SearchPage';
 
 type Fixtures = {
   cookieBanner: CookieBanner;
@@ -23,6 +24,7 @@ type Fixtures = {
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
   confirmationPage: ConfirmationPage;
+  searchPage: SearchPage;
 };
 
 const test = base.extend<Fixtures>({
@@ -58,6 +60,9 @@ const test = base.extend<Fixtures>({
   },
   confirmationPage: async ({ page }, use) => {
     await use(new ConfirmationPage(page));
+  },
+  searchPage: async ({ page }, use) => {
+    await use(new SearchPage(page));
   },
 });
 

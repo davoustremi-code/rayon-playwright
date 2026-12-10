@@ -15,6 +15,12 @@ export class Header {
   readonly logoLink: Locator;
   readonly favoritesLink: Locator;
   readonly trackOrderLink: Locator;
+  // barre de recherche et suggestions
+  readonly searchInput: Locator;
+  readonly searchButton: Locator;
+  readonly suggestionsList: Locator;
+  readonly suggestions: Locator;
+  readonly seeAllResultsLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -35,6 +41,32 @@ export class Header {
     this.favoritesLink = page.getByRole('banner').getByRole('link', { name: 'Mes favoris' });
     // le bandeau tout en haut s'appelle « Liens utiles » (le pied de page a aussi un lien « Suivre ma commande »)
     this.trackOrderLink = page.getByRole('navigation', { name: 'Liens utiles' }).getByRole('link', { name: 'Suivre ma commande' });
+
+    this.searchInput = page.getByRole('searchbox', { name: 'Rechercher un produit' });
+    this.searchButton = page.getByRole('button', { name: 'Lancer la recherche' });
+    // la liste des suggestions apparaît après un court délai : Playwright attend tout seul
+    this.suggestionsList = page.getByRole('listbox', { name: 'Suggestions' });
+    this.suggestions = this.suggestionsList.getByRole('option');
+    this.seeAllResultsLink = this.suggestionsList.getByRole('link', { name: 'Voir les' });
+  }
+
+  // fill() tape le texte d'un coup, ce qui déclenche les suggestions
+  async typeSearch(text: string) {
+    await this.searchInput.fill(text);
+  }
+
+  // taper le texte puis valider avec Entrée
+  async search(text: string) {
+    await this.searchInput.fill(text);
+    await this.searchInput.press('Enter');
+  }
+
+  async clickSuggestion(productName: string) {
+    await this.suggestions.filter({ hasText: productName }).click();
+  }
+
+  async clickSeeAllResults() {
+    await this.seeAllResultsLink.click();
   }
 
   async goToRayon(rayonName: string) {
