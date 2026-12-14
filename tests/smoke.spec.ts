@@ -122,10 +122,26 @@ test.describe('Smoke - interface', () => {
     });
   });
 
-  test('ACHAT - Achat complet par un nouveau client @smoke @P1', async ({ page, registerPage, productPage, header, cartPage, checkoutPage, confirmationPage }) => {
+  test('ACHAT - Achat complet par un nouveau client @smoke @P1', async ({ page, registerPage, productPage, header, cartPage, checkoutPage, confirmationPage, loginPage, adminProductPage, accountPage }) => {
     const user = createUser();
     const address = createAddress();
     const card = createCard();
+
+    await test.step("0. Remettre 32 « Vase en grès Terra » en stock depuis l'admin", async () => {
+      await loginPage.goto();
+      await loginPage.fillEmail(process.env.ADMIN_EMAIL!);
+      await loginPage.fillPassword(process.env.ADMIN_PASSWORD!);
+      await loginPage.clickLogin();
+      // on attend que la connexion soit finie avant d'ouvrir l'admin
+      await expect(header.accountLink).toBeVisible();
+      await adminProductPage.goto(35);
+      await adminProductPage.updateStock('32');
+      await expect(adminProductPage.successMessage).toBeVisible();
+      // on se déconnecte pour créer ensuite le compte du nouveau client
+      await accountPage.goto();
+      await accountPage.logout();
+      await expect(header.loginLink).toBeVisible();
+    });
 
     await test.step('1. Créer un compte client', async () => {
       await registerPage.goto();
