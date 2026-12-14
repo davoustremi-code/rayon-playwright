@@ -38,6 +38,12 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // lancé une seule fois avant les navigateurs : remet en stock les produits achetés par les tests
+    {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+
     // tests API : pas besoin de navigateur, on les lance une seule fois
     {
       name: 'api',
@@ -48,18 +54,21 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       testIgnore: /api\//,
+      dependencies: ['setup'],
     },
 
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
       testIgnore: /api\//,
+      dependencies: ['setup'],
     },
 
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
       testIgnore: /api\//,
+      dependencies: ['setup'],
     },
 
     /* Test against mobile viewports. */
