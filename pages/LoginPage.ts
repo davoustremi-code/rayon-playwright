@@ -8,6 +8,9 @@ export class LoginPage {
   readonly errorMessage: Locator;
   readonly title: Locator;
   readonly redirectMessage: Locator;
+  readonly rememberMeCheckbox: Locator;
+  readonly createAccountLink: Locator;
+  readonly forgotPasswordLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -20,6 +23,9 @@ export class LoginPage {
     // un bouton, car l'en-tête contient un lien « Se connecter »
     this.loginButton = page.getByRole('button', { name: 'Se connecter' });
     this.errorMessage = page.getByRole('alert');
+    this.rememberMeCheckbox = page.getByLabel('Rester connecté');
+    this.createAccountLink = page.getByRole('main').getByRole('link', { name: 'Créer mon compte' });
+    this.forgotPasswordLink = page.getByRole('link', { name: 'Mot de passe oublié ?' });
   }
 
   async goto() {
@@ -36,6 +42,18 @@ export class LoginPage {
 
   async clickLogin() {
     await this.loginButton.click();
+  }
+
+  async checkRememberMe() {
+    await this.rememberMeCheckbox.check();
+  }
+
+  async goToCreateAccount() {
+    await this.createAccountLink.click();
+  }
+
+  async goToForgotPassword() {
+    await this.forgotPasswordLink.click();
   }
 
   // remplit le formulaire et se connecte (utilisé dans beaucoup de tests)
