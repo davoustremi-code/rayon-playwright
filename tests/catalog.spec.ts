@@ -162,7 +162,7 @@ test.describe('Catalogue', () => {
       });
     });
 
-    test('CAT-13 - Le filtre est conservé quand on change le tri @P2', async ({ catalogPage }) => {
+    test('CAT-13 - Le filtre est conservé quand on change le tri @P2', async ({ page, catalogPage }) => {
       await test.step('1. Ouvrir le rayon Mode', async () => {
         await catalogPage.goto('mode');
       });
@@ -173,6 +173,8 @@ test.describe('Catalogue', () => {
       });
 
       await test.step('3. Choisir « Prix croissant »', async () => {
+        // on attend que la page soit bien chargée, sinon le choix du tri ne fait rien
+        await page.waitForLoadState();
         await catalogPage.sortBy('Prix croissant');
       });
 
