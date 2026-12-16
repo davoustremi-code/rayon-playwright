@@ -2,7 +2,11 @@ import { Page, Locator } from '@playwright/test';
 
 export class CheckoutPage {
   readonly page: Page;
+  readonly title: Locator;
+  readonly steps: Locator;
+  readonly currentStep: Locator;
   // Étape 1 : adresse
+  readonly addressTitle: Locator;
   readonly streetInput: Locator;
   readonly zipCodeInput: Locator;
   readonly cityInput: Locator;
@@ -20,11 +24,18 @@ export class CheckoutPage {
   readonly payButton: Locator;
   readonly paymentError: Locator;
   // Récapitulatif à droite
+  readonly orderSummary: Locator;
   readonly summary: Locator;
   readonly total: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.title = page.getByRole('heading', { level: 1 });
+    this.steps = page.getByTestId('checkout-steps');
+    // l'étape en cours est la seule marquée aria-current dans la liste des étapes
+    this.currentStep = this.steps.locator('[aria-current="step"]');
+
+    this.addressTitle = page.getByRole('heading', { name: 'Adresse de livraison' });
     // exact: true car « Complément d'adresse » contient aussi « adresse »
     this.streetInput = page.getByLabel('Adresse', { exact: true });
     this.zipCodeInput = page.getByLabel('Code postal');
@@ -43,6 +54,8 @@ export class CheckoutPage {
     this.payButton = page.getByRole('button', { name: /Payer/ });
     this.paymentError = page.getByTestId('payment-error');
 
+    // tout l'encadré « Ma commande » (produits + totaux) ; summary = seulement les totaux
+    this.orderSummary = page.getByRole('complementary', { name: 'Ma commande' });
     this.summary = page.getByTestId('checkout-summary');
     this.total = page.getByTestId('checkout-total');
   }

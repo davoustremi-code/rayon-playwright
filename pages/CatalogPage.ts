@@ -142,4 +142,9 @@ export class CatalogPage {
   getProductCard(name: string) {
     return this.productCards.filter({ hasText: name });
   }
+
+  // bouton « Ajouter » d'une carte : son nom complet est « Ajouter Vase en grès Terra au panier »
+  async addToCartFromCard(name: string) {
+    await this.page.getByRole('button', { name: 'Ajouter ' + name + ' au panier' }).click();
+  }
 }

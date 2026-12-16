@@ -1,0 +1,25 @@
+# Anomalies trouvées sur Rayon
+
+Liste des anomalies rencontrées pendant l'automatisation. Les tests concernés vérifient le comportement attendu : ils restent rouges tant que l'anomalie n'est pas corrigée.
+
+| ID du cas | Page | Anomalie | Gravité | Statut | Test |
+|---|---|---|---|---|---|
+| PAN-07 | Panier | Quand on supprime un produit **sans options** (ex. Vase en grès Terra), la ligne disparaît bien mais le message « « Vase en grès Terra » a été retiré du panier. » ne s'affiche pas. D'après le code du site, un produit à options (ex. Smartphone Orbe A54) n'est pas touché (pas vérifié par un test). | Mineure | Nouvelle | `tests/cart.spec.ts` (rouge) |
+| PRO-14 | Panier | Le code BIENVENUE10 est annoncé « Première commande ? … Valable une fois », mais il est accepté pour un client qui a déjà passé 3 commandes. | Majeure | Connue (CAS-DE-TEST.md) | `tests/cart.spec.ts` (rouge) |
+| PDP-19 | Fiche produit | Dans le formulaire d'avis, Playwright n'arrive pas à cliquer sur l'étoile « 1 étoile » (les autres étoiles fonctionnent). Peut-être un élément invisible posé dessus. | À confirmer | À vérifier à la main | contourné (le test met 2 étoiles) |
+
+## Détail
+
+### PAN-07 – Message de suppression absent pour un produit sans options
+
+- **Étapes** : ajouter « Vase en grès Terra » et « Lampe de bureau Arco LED » au panier, ouvrir le panier, cliquer sur « Supprimer » sur la ligne du vase.
+- **Attendu** : le message « « Vase en grès Terra » a été retiré du panier. » s'affiche.
+- **Obtenu** : la ligne est supprimée, aucun message ne s'affiche.
+- **Piste** : la ligne d'un produit sans options a pour clé le numéro du produit (ex. « 31 »). Le site compare cette clé au texte envoyé par le formulaire avec une comparaison stricte, qui ne trouve pas la ligne, donc le message n'est jamais créé.
+
+### PRO-14 – BIENVENUE10 accepté plusieurs fois
+
+- **Étapes** : se connecter avec le compte client (3 commandes déjà passées), ajouter un produit, appliquer BIENVENUE10.
+- **Attendu** : le code est refusé.
+- **Obtenu** : le code est accepté (-10 %).
+- **Piste** : le site ne vérifie ni les commandes déjà passées ni si le code a déjà été utilisé.
