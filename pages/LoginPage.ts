@@ -37,4 +37,11 @@ export class LoginPage {
   async clickLogin() {
     await this.loginButton.click();
   }
+
+  // remplit le formulaire et se connecte (utilisé dans beaucoup de tests)
+  async login(email: string, password: string) {
+    await this.emailInput.fill(email);
+    await this.passwordInput.fill(password);
+    await this.loginButton.click();
+  }
 }
