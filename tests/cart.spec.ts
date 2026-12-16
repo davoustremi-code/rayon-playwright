@@ -229,6 +229,8 @@ test.describe('Panier', () => {
           dialogMessage = dialog.message();
           await dialog.dismiss();
         });
+        // on attend que la page soit bien chargée, sinon la fenêtre de confirmation ne s'ouvre pas
+        await page.waitForLoadState();
         await cartPage.clickClearCart();
       });
 
@@ -477,6 +479,8 @@ test.describe('Panier', () => {
       });
 
       await test.step('2. Diminuer la quantité à 3', async () => {
+        // on attend que la page soit bien chargée, sinon le clic sur « - » ne fait rien
+        await page.waitForLoadState();
         await cartPage.decreaseQuantity('Coussin velours Moss');
       });
 

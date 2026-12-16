@@ -103,6 +103,8 @@ test.describe('Espace client', () => {
           page.once('dialog', async (dialog) => {
             await dialog.dismiss();
           });
+          // on attend que la page soit bien chargée, sinon la fenêtre de confirmation ne s'ouvre pas
+          await page.waitForLoadState();
           await accountPage.clickCancelOrder();
         });
 
@@ -415,6 +417,8 @@ test.describe('Espace client', () => {
               dialogMessage = dialog.message();
               await dialog.accept();
             });
+            // on attend que la page soit bien chargée, sinon la fenêtre de confirmation ne s'ouvre pas
+            await page.waitForLoadState();
             await accountPage.clickDeleteAddress('Domicile');
           });
 
@@ -523,6 +527,8 @@ test.describe('Espace client', () => {
             dialogMessage = dialog.message();
             await dialog.accept();
           });
+          // on attend que la page soit bien chargée, sinon la fenêtre de confirmation ne s'ouvre pas
+          await page.waitForLoadState();
           await accountPage.clickCancelOrder();
         });
 
@@ -564,6 +570,8 @@ test.describe('Espace client', () => {
           page.once('dialog', async (dialog) => {
             await dialog.accept();
           });
+          // on attend que la page soit bien chargée, sinon la fenêtre de confirmation ne s'ouvre pas
+          await page.waitForLoadState();
           await accountPage.clickCancelOrder();
           await expect(accountPage.orderStatus).toHaveText('Annulée');
         });
@@ -615,6 +623,8 @@ test.describe('Espace client', () => {
           page.once('dialog', async (dialog) => {
             await dialog.accept();
           });
+          // on attend que la page soit bien chargée, sinon la fenêtre de confirmation ne s'ouvre pas
+          await page.waitForLoadState();
           await accountPage.clickCancelOrder();
           await expect(accountPage.orderStatus).toHaveText('Annulée');
         });

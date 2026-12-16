@@ -543,8 +543,10 @@ test.describe('Commande', () => {
         });
       });
 
-      test('PAY-12 - Mise en forme automatique de la carte @P3', async ({ checkoutPage }) => {
+      test('PAY-12 - Mise en forme automatique de la carte @P3', async ({ page, checkoutPage }) => {
         await test.step('1. Taper 4242424242424242 dans « Numéro de carte »', async () => {
+          // on attend que la page soit bien chargée, sinon les espaces ne s'ajoutent pas
+          await page.waitForLoadState();
           await checkoutPage.fillCardNumber('4242424242424242');
         });
 
