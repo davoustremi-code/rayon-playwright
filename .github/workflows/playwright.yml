@@ -27,6 +27,11 @@ jobs:
           WRONG_LOGIN_EMAIL: ${{ secrets.WRONG_LOGIN_EMAIL }}
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          BLOCKED_EMAIL: ${{ secrets.BLOCKED_EMAIL }}
+          BLOCKED_PASSWORD: ${{ secrets.BLOCKED_PASSWORD }}
+          MARIE_EMAIL: ${{ secrets.MARIE_EMAIL }}
+          MARIE_PASSWORD: ${{ secrets.MARIE_PASSWORD }}
+          RAYON_TOKEN: ${{ secrets.RAYON_TOKEN }}
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
