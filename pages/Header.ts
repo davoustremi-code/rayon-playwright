@@ -15,6 +15,7 @@ export class Header {
   readonly logoLink: Locator;
   readonly favoritesLink: Locator;
   readonly trackOrderLink: Locator;
+  readonly helpLink: Locator;
   // menu du compte (au survol de « Bonjour ... » quand on est connecté)
   readonly myAccountMenuLink: Locator;
   readonly myOrdersMenuLink: Locator;
@@ -47,6 +48,7 @@ export class Header {
     this.favoritesLink = page.getByRole('banner').getByRole('link', { name: 'Mes favoris' });
     // le bandeau tout en haut s'appelle « Liens utiles » (le pied de page a aussi un lien « Suivre ma commande »)
     this.trackOrderLink = page.getByRole('navigation', { name: 'Liens utiles' }).getByRole('link', { name: 'Suivre ma commande' });
+    this.helpLink = page.getByRole('navigation', { name: 'Liens utiles' }).getByRole('link', { name: 'Aide' });
 
     const accountArea = page.getByRole('navigation', { name: 'Mon espace' });
     this.myAccountMenuLink = accountArea.getByRole('link', { name: 'Mon compte' });
@@ -107,6 +109,10 @@ export class Header {
 
   async goToLogin() {
     await this.loginLink.click();
+  }
+
+  async goToHelp() {
+    await this.helpLink.click();
   }
 
   async goToFavorites() {

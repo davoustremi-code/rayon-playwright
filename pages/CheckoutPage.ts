@@ -39,6 +39,7 @@ export class CheckoutPage {
   readonly cardExpiryInput: Locator;
   readonly cardCvcInput: Locator;
   readonly termsCheckbox: Locator;
+  readonly termsLink: Locator;
   readonly payButton: Locator;
   readonly paymentError: Locator;
   // boutons « Retour » des étapes Livraison et Paiement
@@ -89,6 +90,9 @@ export class CheckoutPage {
     this.cardExpiryInput = page.getByLabel("Date d'expiration");
     this.cardCvcInput = page.getByLabel('Code de sécurité');
     this.termsCheckbox = page.getByRole('checkbox', { name: /conditions générales de vente/ });
+    // le lien dans le texte de la case : il ouvre les CGV dans un nouvel onglet
+    // exact: true car le pied de page a un lien « Conditions générales de vente » (avec une majuscule)
+    this.termsLink = page.getByRole('link', { name: 'conditions générales de vente', exact: true });
     this.payButton = page.getByRole('button', { name: /Payer/ });
     this.paymentError = page.getByTestId('payment-error');
 
@@ -205,6 +209,10 @@ export class CheckoutPage {
     await this.cardNumberInput.fill(cardNumber);
     await this.cardExpiryInput.fill(expiry);
     await this.cardCvcInput.fill(cvc);
+  }
+
+  async clickTermsLink() {
+    await this.termsLink.click();
   }
 
   async acceptTerms() {
