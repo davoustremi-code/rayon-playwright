@@ -11,6 +11,7 @@ export class LoginPage {
   readonly rememberMeCheckbox: Locator;
   readonly createAccountLink: Locator;
   readonly forgotPasswordLink: Locator;
+  readonly successMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -23,6 +24,8 @@ export class LoginPage {
     // un bouton, car l'en-tête contient un lien « Se connecter »
     this.loginButton = page.getByRole('button', { name: 'Se connecter' });
     this.errorMessage = page.getByRole('alert');
+    // message vert, par exemple après un changement de mot de passe
+    this.successMessage = page.getByRole('status');
     this.rememberMeCheckbox = page.getByLabel('Rester connecté');
     this.createAccountLink = page.getByRole('main').getByRole('link', { name: 'Créer mon compte' });
     this.forgotPasswordLink = page.getByRole('link', { name: 'Mot de passe oublié ?' });

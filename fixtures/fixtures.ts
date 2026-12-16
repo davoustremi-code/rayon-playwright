@@ -11,6 +11,7 @@ import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { ConfirmationPage } from '../pages/ConfirmationPage';
 import { SearchPage } from '../pages/SearchPage';
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { AdminProductPage } from '../pages/AdminProductPage';
 
 type Fixtures = {
@@ -26,6 +27,7 @@ type Fixtures = {
   checkoutPage: CheckoutPage;
   confirmationPage: ConfirmationPage;
   searchPage: SearchPage;
+  forgotPasswordPage: ForgotPasswordPage;
   adminProductPage: AdminProductPage;
 };
 
@@ -65,6 +67,9 @@ const test = base.extend<Fixtures>({
   },
   searchPage: async ({ page }, use) => {
     await use(new SearchPage(page));
+  },
+  forgotPasswordPage: async ({ page }, use) => {
+    await use(new ForgotPasswordPage(page));
   },
   adminProductPage: async ({ page }, use) => {
     await use(new AdminProductPage(page));
