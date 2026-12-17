@@ -28,6 +28,12 @@ export class Header {
   readonly suggestionsList: Locator;
   readonly suggestions: Locator;
   readonly seeAllResultsLink: Locator;
+  readonly searchForm: Locator;
+  // affichage mobile et clavier
+  readonly skipLink: Locator;
+  readonly openMenuButton: Locator;
+  readonly closeMenuButton: Locator;
+  readonly mobileMenu: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -64,6 +70,27 @@ export class Header {
     this.suggestionsList = page.getByRole('listbox', { name: 'Suggestions' });
     this.suggestions = this.suggestionsList.getByRole('option');
     this.seeAllResultsLink = this.suggestionsList.getByRole('link', { name: 'Voir les' });
+    this.searchForm = page.getByRole('search');
+
+    // lien caché tout en haut de la page : il apparaît seulement quand on arrive dessus avec Tab
+    this.skipLink = page.getByRole('link', { name: 'Aller au contenu' });
+    // le bouton « burger » et le menu qui s'ouvre sur le côté, visibles seulement sur un petit écran
+    this.openMenuButton = page.getByRole('button', { name: 'Ouvrir le menu' });
+    this.closeMenuButton = page.getByRole('button', { name: 'Fermer le menu' });
+    this.mobileMenu = page.getByRole('dialog', { name: 'Menu' });
+  }
+
+  async openMobileMenu() {
+    await this.openMenuButton.click();
+  }
+
+  // dans le menu mobile, chaque rayon se déplie quand on clique sur son nom
+  async openMobileRayon(rayonName: string) {
+    await this.mobileMenu.getByText(rayonName, { exact: true }).click();
+  }
+
+  async clickMobileMenuLink(name: string) {
+    await this.mobileMenu.getByRole('link', { name: name, exact: true }).click();
   }
 
   async hoverAccount() {
