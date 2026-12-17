@@ -15,6 +15,7 @@ import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { ContactPage } from '../pages/ContactPage';
 import { Footer } from '../pages/Footer';
 import { InfoPage } from '../pages/InfoPage';
+import { AdminPage } from '../pages/AdminPage';
 import { AdminProductPage } from '../pages/AdminProductPage';
 
 type Fixtures = {
@@ -34,6 +35,7 @@ type Fixtures = {
   contactPage: ContactPage;
   footer: Footer;
   infoPage: InfoPage;
+  adminPage: AdminPage;
   adminProductPage: AdminProductPage;
 };
 
@@ -85,6 +87,9 @@ const test = base.extend<Fixtures>({
   },
   infoPage: async ({ page }, use) => {
     await use(new InfoPage(page));
+  },
+  adminPage: async ({ page }, use) => {
+    await use(new AdminPage(page));
   },
   adminProductPage: async ({ page }, use) => {
     await use(new AdminProductPage(page));

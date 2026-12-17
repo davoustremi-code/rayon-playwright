@@ -18,6 +18,11 @@ export class ConfirmationPage {
     this.followOrderButton = this.mainContent.getByRole('link', { name: 'Suivre ma commande' });
   }
 
+  // la confirmation d'une commande à partir de sa référence (ex. RY-2026-0001)
+  async goto(reference: string) {
+    await this.page.goto('/confirmation.php?ref=' + reference);
+  }
+
   async clickFollowOrder() {
     await this.followOrderButton.click();
   }
