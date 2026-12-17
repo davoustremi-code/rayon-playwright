@@ -7,6 +7,7 @@ Liste des anomalies rencontrées pendant l'automatisation. Les tests concernés 
 | PAN-07 | Panier | Quand on supprime un produit **sans options** (ex. Vase en grès Terra), la ligne disparaît bien mais le message « « Vase en grès Terra » a été retiré du panier. » ne s'affiche pas. D'après le code du site, un produit à options (ex. Smartphone Orbe A54) n'est pas touché (pas vérifié par un test). | Mineure | Nouvelle | `tests/cart.spec.ts` (rouge) |
 | PRO-14 | Panier | Le code BIENVENUE10 est annoncé « Première commande ? … Valable une fois », mais il est accepté pour un client qui a déjà passé 3 commandes. | Majeure | Connue (CAS-DE-TEST.md) | `tests/cart.spec.ts` (rouge) |
 | PDP-19 | Fiche produit | Dans le formulaire d'avis, Playwright n'arrive pas à cliquer sur l'étoile « 1 étoile » (les autres étoiles fonctionnent). Peut-être un élément invisible posé dessus. | À confirmer | À vérifier à la main | contourné (le test met 2 étoiles) |
+| COO-08 | Cookies | Quand on rouvre « Gérer les cookies » après avoir tout accepté, les cases « Mesure d'audience » et « Publicité personnalisée » sont décochées. Si on enregistre, le choix précédent est écrasé sans qu'on s'en rende compte. | Mineure | Connue (CAS-DE-TEST.md) | `tests/cookiebanner.spec.ts` (rouge) |
 
 ## Détail
 
@@ -23,3 +24,10 @@ Liste des anomalies rencontrées pendant l'automatisation. Les tests concernés 
 - **Attendu** : le code est refusé.
 - **Obtenu** : le code est accepté (-10 %).
 - **Piste** : le site ne vérifie ni les commandes déjà passées ni si le code a déjà été utilisé.
+
+### COO-08 – La fenêtre des préférences ne reprend pas le choix enregistré
+
+- **Étapes** : ouvrir l'accueil sans cookie, cliquer sur « Tout accepter », puis sur « Gérer les cookies » dans le pied de page.
+- **Attendu** : les cases « Mesure d'audience » et « Publicité personnalisée » sont cochées.
+- **Obtenu** : les deux cases sont décochées.
+- **Piste** : la fenêtre ne relit pas le cookie rayon_consent quand elle s'ouvre.
