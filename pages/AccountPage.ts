@@ -10,10 +10,6 @@ export class AccountPage {
 
   // Tableau de bord
   readonly welcomeTitle: Locator;
-  readonly ordersStat: Locator;
-  readonly spentStat: Locator;
-  readonly favoritesStat: Locator;
-  readonly lastOrderPanel: Locator;
 
   // Mes commandes
   readonly orderDetailLinks: Locator;
@@ -62,12 +58,6 @@ export class AccountPage {
     this.successMessage = page.getByRole('status');
 
     this.welcomeTitle = page.getByRole('heading', { level: 2, name: 'Bonjour' });
-    // chaque chiffre du tableau de bord est dans un bloc avec son texte (« commandes », « d'achats », « favoris ») :
-    // locator('..') remonte au bloc parent, qui contient le chiffre
-    this.ordersStat = page.getByText('commandes', { exact: true }).locator('..');
-    this.spentStat = page.getByText("d'achats", { exact: true }).locator('..');
-    this.favoritesStat = page.getByText('favoris', { exact: true }).locator('..');
-    this.lastOrderPanel = page.getByRole('heading', { name: 'Ma dernière commande' }).locator('..');
 
     // un lien « Détail » par commande, nommé « Voir la commande RY-... »
     this.orderDetailLinks = page.getByRole('link', { name: 'Voir la commande' });
@@ -127,6 +117,12 @@ export class AccountPage {
     return this.page.getByRole('row').filter({ hasText: reference });
   }
 
+  // ouvre la commande la plus récente : c'est la première de « Mes commandes »
+  async openLastOrder() {
+    await this.gotoSection('commandes');
+    await this.orderDetailLinks.first().click();
+  }
+
   async openOrderDetail(reference: string) {
     await this.page.getByRole('link', { name: 'Voir la commande ' + reference }).click();
   }
@@ -157,11 +153,6 @@ export class AccountPage {
   }
 
   // Mes adresses
-  // la carte d'une adresse : locator('..') remonte du nom de l'adresse à sa carte
-  getAddressTile(label: string) {
-    return this.mainContent.getByText(label, { exact: true }).locator('..');
-  }
-
   async clickAddAddress() {
     await this.addAddressLink.click();
   }
@@ -170,8 +161,10 @@ export class AccountPage {
     await this.page.getByRole('link', { name: "Modifier l'adresse " + label }).click();
   }
 
-  async clickSetDefaultAddress(label: string) {
-    await this.getAddressTile(label).getByRole('button', { name: 'Définir par défaut' }).click();
+  // le bouton « Définir par défaut » n'existe que sur les adresses qui ne sont pas déjà par défaut :
+  // avec 2 adresses, il n'y en a qu'un
+  async clickSetDefaultAddress() {
+    await this.page.getByRole('button', { name: 'Définir par défaut' }).click();
   }
 
   async clickDeleteAddress(label: string) {

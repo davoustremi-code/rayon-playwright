@@ -270,11 +270,13 @@ Scénario: Publier un avis
   Et que je saisis le titre « Très pratique » et l'avis « Bonne lumière, je recommande. » ✅
   Et que je clique sur « Publier mon avis » ✅
   Alors le message « Merci ! Votre avis est publié. » s'affiche ✅
-  Et mon avis apparaît en premier, signé avec mon prénom et l'initiale de mon nom ✅
+  Et mon avis apparaît en premier, signé avec mon prénom ✅
+  Et la signature contient l'initiale de mon nom ⬜
+  Et il est daté du jour ⬜
   Et le nombre d'avis de l'onglet augmente de 1 ✅
 ```
 
-*Remarque : le cahier prévoit le compte client (« Alex M. »). Pour ne pas modifier ce compte, le test crée un nouveau compte à chaque fois. Il ne tourne que sur Chromium.*
+*Remarque : le cahier prévoit le compte client (« Alex M. »). Pour ne pas modifier ce compte, le test crée un nouveau compte à chaque fois. Il ne tourne que sur Chromium. La date de l'avis se vérifie à la main.*
 
 #### PDP-18 – Avis refusé si les champs sont invalides (P2) ✅
 
@@ -357,5 +359,7 @@ Scénario: Un produit inexistant affiche la page d'erreur
   Étant donné que je suis un visiteur
   Quand j'ouvre l'adresse d'un produit qui n'existe pas ✅
   Alors la page « Ce rayon est vide » s'affiche ✅
-  Et le serveur répond avec le code d'erreur 404 (page introuvable) ✅
+  Et le serveur répond avec le code d'erreur 404 (page introuvable) ⬜
 ```
+
+*Remarque : le code 404 se vérifie à la main, dans l'onglet Réseau des outils de développement du navigateur (F12).*

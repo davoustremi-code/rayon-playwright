@@ -4,7 +4,7 @@
 
 Plan de test de la page de connexion et de la déconnexion de la boutique Rayon. Périmètre : connexion réussie, identifiants faux ou vides, compte bloqué, e-mail en majuscules, retour à la page demandée, menu du compte, déconnexion, option « Rester connecté » et lien vers l'inscription. Les cas viennent du module CNX de CAS-DE-TEST.md (même ID). Comptes utilisés : le compte client et le compte bloqué du fichier .env (aucune donnée n'est modifiée). Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 13 scénarios (4 P1, 5 P2, 4 P3).
 
-**Avancement :** 13 / 13 cas automatisés (P1 : 4/4, P2 : 5/5, P3 : 4/4) dans `tests/login.spec.ts` (CNX-01 est aussi dans `tests/smoke.spec.ts`)
+**Avancement :** 12 / 13 cas automatisés (P1 : 4/4, P2 : 5/5, P3 : 3/4) dans `tests/login.spec.ts` (CNX-01 est aussi dans `tests/smoke.spec.ts`)
 
 ## Test Scenarios
 
@@ -111,18 +111,18 @@ Scénario: Le lien « Créer mon compte » mène à l'inscription
   Alors la page « Créer mon compte » s'affiche ✅
 ```
 
-#### CNX-12 – L'option « Rester connecté » prolonge la session (P3) ✅
+#### CNX-12 – L'option « Rester connecté » prolonge la session (P3) ⬜
 
 **File:** `tests/login.spec.ts`
 
 ```gherkin
 Scénario: L'option « Rester connecté » prolonge la session
   Étant donné que je suis sur la page « Se connecter »
-  Quand je me connecte avec le compte client en cochant « Rester connecté » ✅
-  Alors le cookie de session du site expire environ 30 jours plus tard ✅
+  Quand je me connecte avec le compte client en cochant « Rester connecté » ⬜
+  Alors le cookie de session du site expire environ 30 jours plus tard ⬜
 ```
 
-*Remarque : sans la case, le cookie de session disparaît à la fermeture du navigateur.*
+*Remarque : sans la case, le cookie de session disparaît à la fermeture du navigateur. À vérifier à la main, dans la date d'expiration du cookie rayon_session (outils de développement du navigateur).*
 
 ### 2. Une fois connecté
 

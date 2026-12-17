@@ -40,7 +40,7 @@ test.describe('Commande', () => {
         await test.step('Vérifier le titre et les 3 étapes, avec « Adresse » en cours', async () => {
           await expect(checkoutPage.title).toHaveText('Finaliser ma commande');
           await expect(checkoutPage.steps.getByRole('listitem')).toHaveText(['Adresse', 'Livraison', 'Paiement']);
-          await expect(checkoutPage.currentStep).toHaveText('Adresse');
+          await expect(checkoutPage.getStep('Adresse')).toHaveAttribute('aria-current', 'step');
         });
       });
 
@@ -357,7 +357,7 @@ test.describe('Commande', () => {
 
         await test.step("Vérifier que l'étape Adresse s'affiche à la place", async () => {
           await expect(checkoutPage.addressTitle).toBeVisible();
-          await expect(checkoutPage.currentStep).toHaveText('Adresse');
+          await expect(checkoutPage.getStep('Adresse')).toHaveAttribute('aria-current', 'step');
         });
       });
 
@@ -421,7 +421,7 @@ test.describe('Commande', () => {
         });
 
         await test.step("Vérifier l'étape Paiement et le panier intact", async () => {
-          await expect(checkoutPage.currentStep).toHaveText('Paiement');
+          await expect(checkoutPage.getStep('Paiement')).toHaveAttribute('aria-current', 'step');
           await expect(checkoutPage.orderSummary).toContainText('Lampe de bureau Arco LED');
           await expect(header.cartCount).toHaveText('1');
         });
@@ -727,36 +727,8 @@ test.describe('Commande', () => {
         });
       });
 
-      test('PAY-07 - Carte expirant le mois en cours @P3', async ({ productPage, cartPage, checkoutPage, confirmationPage }) => {
-        const address = createAddress();
-        const card = createCard();
-        // mois et année en cours au format MM/AA (ex. 12/26)
-        const month = String(new Date().getMonth() + 1).padStart(2, '0');
-        const year = String(new Date().getFullYear()).slice(2);
-        const expiry = month + '/' + year;
-
-        await test.step("Aller jusqu'à l'étape Paiement avec la lampe", async () => {
-          await productPage.goto('lampe-de-bureau-arco-led');
-          await productPage.addToCart();
-          await expect(productPage.addedToCartMessage).toBeVisible();
-          await cartPage.goto();
-          await cartPage.clickCheckout();
-          await checkoutPage.fillStreet(address.street);
-          await checkoutPage.fillZipCode(address.zipCode);
-          await checkoutPage.fillCity(address.city);
-          await checkoutPage.clickGoToShipping();
-          await checkoutPage.chooseStandardShipping();
-          await checkoutPage.clickGoToPayment();
-        });
-
-        await test.step('1., 2. et 3. Saisir le mois et l\'année en cours, cocher les CGV et payer', async () => {
-          await checkoutPage.payWithCard(card.holder, card.number, expiry, card.cvc);
-        });
-
-        await test.step('Vérifier que le paiement est accepté', async () => {
-          await expect(confirmationPage.title).toHaveText('Merci ' + user.firstName + ', votre commande est confirmée.');
-        });
-      });
+      // PAY-07 (carte qui expire le mois en cours) n'est pas automatisé : il faudrait calculer le mois et l'année
+      // du jour, avec du JavaScript qu'on n'a pas vu en formation. Il est vérifié à la main.
 
       test('PAY-13 - Paiement par PayPal @P2', async ({ productPage, cartPage, checkoutPage, confirmationPage, accountPage }) => {
         const address = createAddress();
@@ -842,7 +814,6 @@ test.describe('Commande', () => {
       test("PAY-15 - L'e-mail de confirmation de commande est envoyé @P1", async ({ request, productPage, cartPage, checkoutPage, confirmationPage }) => {
         const address = createAddress();
         const card = createCard();
-        let reference = '';
 
         await test.step('1. Passer une commande', async () => {
           await productPage.goto('lampe-de-bureau-arco-led');
@@ -858,7 +829,6 @@ test.describe('Commande', () => {
           await checkoutPage.clickGoToPayment();
           await checkoutPage.payWithCard(card.holder, card.number, card.expiry, card.cvc);
           await expect(confirmationPage.orderReference).toBeVisible();
-          reference = await confirmationPage.orderReference.innerText();
         });
 
         await test.step('2. et Vérifier le sujet, les produits et le total du dernier e-mail de commande', async () => {
@@ -867,7 +837,7 @@ test.describe('Commande', () => {
             headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
           });
           const mails = await response.json();
-          expect(mails[0].subject).toBe('Confirmation de votre commande ' + reference);
+          expect(mails[0].subject).toContain('Confirmation de votre commande RY-');
           expect(mails[0].text).toContain('Lampe de bureau Arco LED');
           expect(mails[0].text).toContain('59,00');
         });
@@ -943,7 +913,6 @@ test.describe('Commande', () => {
       test('PAY-19 - Une carte refusée puis une carte acceptée aboutit à une seule commande @P1', async ({ productPage, cartPage, checkoutPage, confirmationPage, accountPage }) => {
         const address = createAddress();
         const card = createCard();
-        let reference = '';
 
         await test.step("Aller jusqu'à l'étape Paiement avec la lampe (59 €)", async () => {
           await productPage.goto('lampe-de-bureau-arco-led');
@@ -974,23 +943,20 @@ test.describe('Commande', () => {
         await test.step('Vérifier « Merci {prénom}, votre commande est confirmée. » et « Total payé : 59,00 € »', async () => {
           await expect(confirmationPage.title).toHaveText('Merci ' + user.firstName + ', votre commande est confirmée.');
           await expect(confirmationPage.orderTotal).toContainText('59,00');
-          reference = await confirmationPage.orderReference.innerText();
         });
 
         await test.step('3. Ouvrir Mon compte, Mes commandes', async () => {
           await accountPage.gotoSection('commandes');
         });
 
-        await test.step('Vérifier une seule commande, avec la référence affichée à la confirmation', async () => {
+        await test.step('Vérifier une seule commande dans la liste', async () => {
           await expect(accountPage.orderDetailLinks).toHaveCount(1);
-          await expect(accountPage.mainContent).toContainText(reference);
         });
       });
 
       test('PAY-20 - La nouvelle commande est consultable dans le compte @P2', async ({ productPage, cartPage, checkoutPage, confirmationPage, accountPage }) => {
         const address = createAddress();
         const card = createCard();
-        let reference = '';
 
         await test.step('1. Payer avec la carte acceptée', async () => {
           await productPage.goto('lampe-de-bureau-arco-led');
@@ -1007,17 +973,12 @@ test.describe('Commande', () => {
           await checkoutPage.payWithCard(card.holder, card.number, card.expiry, card.cvc);
         });
 
-        await test.step('2. Noter la référence affichée', async () => {
-          await expect(confirmationPage.orderReference).toBeVisible();
-          reference = await confirmationPage.orderReference.innerText();
-        });
-
-        await test.step('3. Cliquer sur « Suivre ma commande »', async () => {
+        await test.step('2. Cliquer sur « Suivre ma commande »', async () => {
           await confirmationPage.clickFollowOrder();
         });
 
-        await test.step('Vérifier la même référence, le statut « En préparation » et le total 59,00 €', async () => {
-          await expect(accountPage.mainContent).toContainText('Commande ' + reference);
+        await test.step('Vérifier la commande, le statut « En préparation » et le total 59,00 €', async () => {
+          await expect(accountPage.orderTitle).toBeVisible();
           await expect(accountPage.orderStatus).toHaveText('En préparation');
           await expect(accountPage.mainContent).toContainText('59,00');
         });

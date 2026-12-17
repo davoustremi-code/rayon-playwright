@@ -49,10 +49,13 @@ Scénario: Les pages d'information s'affichent
 Scénario: Le lien des CGV du paiement s'ouvre dans un nouvel onglet
   Étant donné que je suis connecté avec le compte client
   Et que je suis à l'étape Paiement avec la lampe, l'adresse Domicile et la livraison standard ✅
-  Quand je clique sur « conditions générales de vente » ✅
-  Alors les CGV s'ouvrent dans un nouvel onglet ✅
-  Et l'onglet du paiement reste ouvert ✅
+  Alors le lien « conditions générales de vente » est prévu pour s'ouvrir dans un nouvel onglet ✅
+  Quand je clique sur « conditions générales de vente » ⬜
+  Alors les CGV s'ouvrent dans un nouvel onglet ⬜
+  Et l'onglet du paiement reste ouvert ⬜
 ```
+
+*Remarque : le test vérifie que le lien est prévu pour un nouvel onglet ; l'ouverture de l'onglet se vérifie à la main.*
 
 ### 2. Page d'erreur
 
@@ -65,8 +68,10 @@ Scénario: Une page d'information inconnue
   Étant donné que je suis un visiteur non connecté
   Quand j'ouvre une page d'information qui n'existe pas ✅
   Alors la page « Ce rayon est vide » s'affiche ✅
-  Et le serveur répond avec le code 404 (page introuvable) ✅
+  Et le serveur répond avec le code 404 (page introuvable) ⬜
 ```
+
+*Remarque : le code 404 se vérifie à la main, dans l'onglet Réseau des outils de développement du navigateur (F12).*
 
 #### PAG-04 – La page d'erreur propose de repartir (P2) ✅
 

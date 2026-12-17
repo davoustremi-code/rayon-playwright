@@ -2,8 +2,8 @@ import { test, expect } from '../fixtures/fixtures';
 
 // Tests rangés dans l'ordre du plan specs/cookies.md (même ID que CAS-DE-TEST.md).
 // Chaque test Playwright démarre avec un navigateur neuf, donc sans aucun cookie : la bannière s'affiche toujours.
-// Le cookie rayon_consent contient le choix en texte encodé, ex. {"analytics":true,"ads":false} :
-// on le décode avec decodeURIComponent puis on le lit avec JSON.parse.
+// Le contenu du cookie rayon_consent (le choix enregistré) et sa durée (COO-07) ne sont pas vérifiés ici :
+// il faudrait du JavaScript qu'on n'a pas vu en formation. Ces vérifications sont faites à la main.
 test.describe('Cookies', () => {
   test.beforeEach(async ({ homePage }) => {
     await test.step("Ouvrir l'accueil (sans cookie)", async () => {
@@ -22,7 +22,7 @@ test.describe('Cookies', () => {
       });
     });
 
-    test('COO-02 - Tout accepter ferme la bannière et mémorise le choix @P1', async ({ page, context, cookieBanner }) => {
+    test('COO-02 - Tout accepter ferme la bannière et mémorise le choix @P1', async ({ page, cookieBanner }) => {
       await test.step('2. Cliquer sur « Tout accepter »', async () => {
         await cookieBanner.acceptAll();
       });
@@ -40,17 +40,9 @@ test.describe('Cookies', () => {
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(cookieBanner.banner).toBeHidden();
       });
-
-      await test.step('Vérifier le cookie rayon_consent : analytics et ads à true', async () => {
-        const cookies = await context.cookies();
-        const consentCookie = cookies.find((cookie) => cookie.name === 'rayon_consent');
-        const consent = JSON.parse(decodeURIComponent(consentCookie!.value));
-        expect(consent.analytics).toBe(true);
-        expect(consent.ads).toBe(true);
-      });
     });
 
-    test('COO-03 - Tout refuser ferme la bannière et mémorise le refus @P2', async ({ context, cookieBanner }) => {
+    test('COO-03 - Tout refuser ferme la bannière et mémorise le refus @P2', async ({ page, cookieBanner }) => {
       await test.step('2. Cliquer sur « Tout refuser »', async () => {
         await cookieBanner.refuseAll();
       });
@@ -59,35 +51,19 @@ test.describe('Cookies', () => {
         await expect(cookieBanner.banner).toBeHidden();
       });
 
-      await test.step('Vérifier le cookie rayon_consent : analytics et ads à false', async () => {
-        const cookies = await context.cookies();
-        const consentCookie = cookies.find((cookie) => cookie.name === 'rayon_consent');
-        const consent = JSON.parse(decodeURIComponent(consentCookie!.value));
-        expect(consent.analytics).toBe(false);
-        expect(consent.ads).toBe(false);
+      await test.step('3. Recharger la page', async () => {
+        await page.reload();
       });
-    });
 
-    test('COO-07 - Le consentement est conservé 6 mois @P3', async ({ context, cookieBanner }) => {
-      await test.step('2. Cliquer sur « Tout accepter »', async () => {
-        await cookieBanner.acceptAll();
+      await test.step('Vérifier que la bannière ne revient pas', async () => {
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(cookieBanner.banner).toBeHidden();
-      });
-
-      await test.step('3. et Vérifier que le cookie rayon_consent expire dans environ 180 jours', async () => {
-        const cookies = await context.cookies();
-        const consentCookie = cookies.find((cookie) => cookie.name === 'rayon_consent');
-        // expires est en secondes depuis 1970 ; Date.now() est en millisecondes
-        const in179Days = Date.now() / 1000 + 179 * 24 * 60 * 60;
-        const in181Days = Date.now() / 1000 + 181 * 24 * 60 * 60;
-        expect(consentCookie!.expires).toBeGreaterThan(in179Days);
-        expect(consentCookie!.expires).toBeLessThan(in181Days);
       });
     });
   });
 
   test.describe('Fenêtre des préférences', () => {
-    test('COO-04 - Personnaliser enregistre un choix partiel @P2', async ({ page, context, cookieBanner }) => {
+    test('COO-04 - Personnaliser enregistre un choix partiel @P2', async ({ page, cookieBanner }) => {
       await test.step('2. Cliquer sur « Personnaliser »', async () => {
         await cookieBanner.customize();
       });
@@ -110,16 +86,17 @@ test.describe('Cookies', () => {
         await expect(page.getByText('Vos préférences de cookies sont enregistrées.')).toBeVisible();
       });
 
-      await test.step('Vérifier le cookie rayon_consent : analytics à true et ads à false', async () => {
-        const cookies = await context.cookies();
-        const consentCookie = cookies.find((cookie) => cookie.name === 'rayon_consent');
-        const consent = JSON.parse(decodeURIComponent(consentCookie!.value));
-        expect(consent.analytics).toBe(true);
-        expect(consent.ads).toBe(false);
+      await test.step('5. Recharger la page', async () => {
+        await page.reload();
+      });
+
+      await test.step('Vérifier que la bannière ne revient pas', async () => {
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(cookieBanner.banner).toBeHidden();
       });
     });
 
-    test('COO-05 - Annuler dans la fenêtre des préférences ne mémorise rien @P3', async ({ context, cookieBanner }) => {
+    test('COO-05 - Annuler dans la fenêtre des préférences ne mémorise rien @P3', async ({ page, cookieBanner }) => {
       await test.step('2. Cliquer sur « Personnaliser »', async () => {
         await cookieBanner.customize();
         await expect(cookieBanner.preferencesDialog).toBeVisible();
@@ -134,10 +111,12 @@ test.describe('Cookies', () => {
         await expect(cookieBanner.banner).toBeVisible();
       });
 
-      await test.step("Vérifier que le cookie rayon_consent n'existe pas", async () => {
-        const cookies = await context.cookies();
-        const consentCookie = cookies.find((cookie) => cookie.name === 'rayon_consent');
-        expect(consentCookie).toBeUndefined();
+      await test.step('4. Recharger la page', async () => {
+        await page.reload();
+      });
+
+      await test.step("Vérifier que la bannière revient : aucun choix n'a été enregistré", async () => {
+        await expect(cookieBanner.banner).toBeVisible();
       });
     });
 

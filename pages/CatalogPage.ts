@@ -16,8 +16,6 @@ export class CatalogPage {
   readonly sortSelect: Locator;
   // filtres
   readonly filtersForm: Locator;
-  readonly filtersButton: Locator;
-  readonly closeFiltersButton: Locator;
   readonly minPriceInput: Locator;
   readonly maxPriceInput: Locator;
   readonly inStockCheckbox: Locator;
@@ -27,7 +25,6 @@ export class CatalogPage {
   readonly noResultTitle: Locator;
   // pagination
   readonly pagination: Locator;
-  readonly currentPage: Locator;
   readonly previousPageLink: Locator;
   readonly nextPageLink: Locator;
   // page d'erreur 404
@@ -50,10 +47,6 @@ export class CatalogPage {
     this.sortSelect = page.getByLabel('Trier par');
 
     this.filtersForm = page.getByRole('form', { name: 'Filtres' });
-    // sur un petit écran, les filtres sont dans un panneau qui s'ouvre sur le côté
-    // exact: true car « Fermer les filtres » et « Appliquer les filtres » contiennent aussi « filtres »
-    this.filtersButton = page.getByRole('button', { name: 'Filtres', exact: true });
-    this.closeFiltersButton = page.getByRole('button', { name: 'Fermer les filtres' });
     this.minPriceInput = page.getByLabel('Minimum (€)');
     this.maxPriceInput = page.getByLabel('Maximum (€)');
     this.inStockCheckbox = page.getByLabel('Uniquement en stock');
@@ -65,17 +58,14 @@ export class CatalogPage {
     this.noResultTitle = page.getByRole('heading', { name: 'Aucun produit ne correspond' });
 
     this.pagination = page.getByRole('navigation', { name: 'Pagination' });
-    // la page en cours n'est pas un lien : c'est le seul élément marqué aria-current dans la pagination
-    this.currentPage = this.pagination.locator('[aria-current="page"]');
     this.previousPageLink = this.pagination.getByRole('link', { name: 'Page précédente' });
     this.nextPageLink = this.pagination.getByRole('link', { name: 'Page suivante' });
 
     this.errorTitle = page.getByRole('heading', { name: 'Ce rayon est vide' });
   }
 
-  // on renvoie la réponse du serveur pour pouvoir vérifier le code 404 (CAT-20)
   async goto(rayon: string) {
-    return await this.page.goto('/rayon.php?c=' + rayon);
+    await this.page.goto('/rayon.php?c=' + rayon);
   }
 
   async gotoPage(rayon: string, pageNumber: number) {
@@ -84,6 +74,11 @@ export class CatalogPage {
 
   async goToSubCategory(name: string) {
     await this.subCategories.getByRole('link', { name: name, exact: true }).click();
+  }
+
+  // un numéro de la pagination ; la page en cours a l'attribut aria-current="page"
+  getPageNumber(pageNumber: string) {
+    return this.pagination.getByText(pageNumber, { exact: true });
   }
 
   async goToPageNumber(pageNumber: number) {
@@ -125,14 +120,6 @@ export class CatalogPage {
 
   async chooseRating(label: string) {
     await this.filtersForm.getByRole('radio', { name: label }).check();
-  }
-
-  async openFilters() {
-    await this.filtersButton.click();
-  }
-
-  async closeFilters() {
-    await this.closeFiltersButton.click();
   }
 
   async applyFilters() {
