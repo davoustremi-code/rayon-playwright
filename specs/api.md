@@ -4,7 +4,7 @@
 
 Plan de test de l'API de la boutique Rayon (les adresses en /api/ qui renvoient du JSON). Périmètre : produits et catégories, suggestions de recherche, connexion / déconnexion / création de compte, panier et codes promo, commandes, favoris, newsletter, outils de test (remise à zéro, boîte mail) et méthodes HTTP refusées. Les cas viennent du module API de CAS-DE-TEST.md (même ID). Les appels sont faits sans navigateur, sauf API-30 qui vérifie le résultat dans le site. Chaque test a ses propres cookies : un nouveau panier vide et aucune connexion au départ. Les cas qui créent des données (compte, favoris, newsletter) utilisent un nouveau compte ou un nouvel e-mail généré avec Faker, pour ne pas toucher aux données d'Alex. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 32 scénarios (6 P1, 14 P2, 12 P3).
 
-**Avancement :** 31 / 32 cas automatisés (P1 : 6/6, P2 : 13/14, P3 : 12/12) dans `tests/api/`. 30 sont verts ; API-21 est rouge à cause d'une anomalie (voir `specs/anomalies.md`). API-30 et la 2e partie de API-27 (remise à zéro avec le jeton) se font à la main.
+**Avancement :** 31 / 32 cas automatisés (P1 : 6/6, P2 : 13/14, P3 : 12/12) dans `tests/api/`. Les 31 sont verts (API-21 depuis la correction de l'anomalie sur le site, voir `specs/anomalies.md`). API-30 et la 2e partie de API-27 (remise à zéro avec le jeton) se font à la main.
 
 ## Test Scenarios
 
@@ -274,7 +274,7 @@ Scénario: Ajouter un produit avec une quantité de 0
   Et l'erreur est « La quantité doit être au moins de 1. » ✅
 ```
 
-#### API-21 – Modifier une quantité au-delà du stock (P2) ❌
+#### API-21 – Modifier une quantité au-delà du stock (P2) ✅
 
 **File:** `tests/api/cart.spec.ts`
 
@@ -283,11 +283,11 @@ Scénario: Demander plus d'articles qu'il n'y en a en stock
   Étant donné que j'ai ajouté 1 « Balance de cuisine Précis » au panier (2 en stock) ✅
   Quand je change la quantité à 5 (PATCH /api/cart.php) ✅
   Alors la réponse a le code 422 ✅
-  Et l'erreur est « Stock insuffisant : quantité ramenée à 2. » ❌
-  Et le panier contient 2 articles ❌
+  Et l'erreur est « Stock insuffisant : quantité ramenée à 2. » ✅
+  Et le panier contient 2 articles ✅
 ```
 
-*Remarque : anomalie, le site répond « quantité ramenée à 1 » et laisse 1 article (voir `specs/anomalies.md`). Même cause que PAN-07.*
+*Remarque : anomalie, le site répondait « quantité ramenée à 1 » et laissait 1 article (même cause que PAN-07). Corrigé sur le site le 16/12/2026, voir `specs/anomalies.md`.*
 
 #### API-22 – Retirer une ligne et vider le panier (P3) ✅
 

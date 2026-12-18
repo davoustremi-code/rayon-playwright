@@ -65,8 +65,8 @@ test.describe('API - Panier', () => {
     });
   });
 
-  // Anomalie trouvée : pour un produit sans options, le site ramène la quantité à 1 au lieu de 2
-  // (même cause que PAN-07). Le test vérifie le comportement attendu : il reste rouge tant que ce n'est pas corrigé.
+  // Anomalie trouvée pendant l'automatisation (quantité ramenée à 1 au lieu de 2, même cause que PAN-07),
+  // corrigée sur le site le 16/12/2026 : voir specs/anomalies.md
   test('API-21 - Modifier une quantité au-delà du stock @P2', async ({ request }) => {
     let key = '';
 

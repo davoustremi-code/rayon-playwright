@@ -4,7 +4,7 @@
 
 Plan de test de la bannière de cookies et de la fenêtre « Vos préférences de cookies » de la boutique Rayon. Périmètre : affichage à la première visite, « Tout accepter », « Tout refuser », choix personnalisé, bouton « Annuler », lien « Gérer les cookies » du pied de page, durée de conservation du choix (6 mois). Les cas viennent du module COO de CAS-DE-TEST.md (même ID). Le choix est vérifié en rechargeant la page : la bannière ne doit pas revenir. Le contenu du cookie rayon_consent et sa durée se vérifient à la main. Aucune donnée du site n'est modifiée. Hypothèse de départ : nouveau navigateur, sans aucun cookie. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 8 scénarios (2 P1, 2 P2, 4 P3).
 
-**Avancement :** 7 / 8 cas automatisés (P1 : 2/2, P2 : 2/2, P3 : 3/4) dans `tests/cookiebanner.spec.ts`. 6 sont verts ; COO-07 se fait à la main ; COO-08 est rouge à cause d'une anomalie connue (voir `specs/anomalies.md`).
+**Avancement :** 7 / 8 cas automatisés (P1 : 2/2, P2 : 2/2, P3 : 3/4) dans `tests/cookiebanner.spec.ts`. Les 7 sont verts (COO-08 depuis la correction de l'anomalie sur le site, voir `specs/anomalies.md`) ; COO-07 se fait à la main.
 
 ## Test Scenarios
 
@@ -120,7 +120,7 @@ Scénario: Le lien « Gérer les cookies » rouvre les préférences
   Alors la fenêtre « Vos préférences de cookies » s'ouvre ✅
 ```
 
-#### COO-08 – La fenêtre des préférences reflète le choix enregistré (P3) ❌
+#### COO-08 – La fenêtre des préférences reflète le choix enregistré (P3) ✅
 
 **File:** `tests/cookiebanner.spec.ts`
 
@@ -129,7 +129,7 @@ Scénario: La fenêtre des préférences reflète le choix enregistré
   Étant donné que j'ai cliqué sur « Tout accepter »
   Quand je clique sur « Gérer les cookies » dans le pied de page ✅
   Alors la fenêtre « Vos préférences de cookies » s'ouvre ✅
-  Et les cases « Mesure d'audience » et « Publicité personnalisée » sont cochées ❌
+  Et les cases « Mesure d'audience » et « Publicité personnalisée » sont cochées ✅
 ```
 
-*Remarque : anomalie connue. La fenêtre s'ouvre toujours avec les cases décochées. Si l'utilisateur enregistre, son choix précédent est écrasé sans qu'il s'en rende compte.*
+*Remarque : anomalie connue, corrigée sur le site le 16/12/2026. La fenêtre s'ouvrait toujours avec les cases décochées : si l'utilisateur enregistrait, son choix précédent était écrasé sans qu'il s'en rende compte.*

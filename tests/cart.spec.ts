@@ -180,8 +180,8 @@ test.describe('Panier', () => {
       });
     });
 
-    // Anomalie trouvée : pour un produit sans options, le message « ... a été retiré du panier. » ne s'affiche pas
-    // (la ligne est bien supprimée). Le test vérifie le comportement attendu : il reste rouge tant que ce n'est pas corrigé.
+    // Anomalie trouvée pendant l'automatisation (le message ne s'affichait pas pour un produit sans options),
+    // corrigée sur le site le 16/12/2026 : voir specs/anomalies.md
     test('PAN-07 - Supprimer une ligne @P1', async ({ page, productPage, header, cartPage }) => {
       await test.step('1. Ajouter « Vase en grès Terra » et « Lampe de bureau Arco LED »', async () => {
         await productPage.goto('vase-en-gres-terra');
@@ -675,8 +675,8 @@ test.describe('Panier', () => {
       });
     });
 
-    // Anomalie connue (KO attendu) : le site accepte BIENVENUE10 même après plusieurs commandes.
-    // Le test vérifie le comportement attendu : il reste rouge tant que l'anomalie n'est pas corrigée.
+    // Anomalie connue (le site acceptait BIENVENUE10 même après plusieurs commandes),
+    // corrigée sur le site le 16/12/2026 : voir specs/anomalies.md
     test('PRO-14 - BIENVENUE10 est refusé à un client qui a déjà commandé @P2', async ({ page, loginPage, productPage, header, cartPage }) => {
       await test.step('Se connecter avec le compte client (3 commandes déjà passées)', async () => {
         await loginPage.goto();
