@@ -6,7 +6,7 @@ La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (c
 - **307 cas** : 281 cas d'origine, dont 9 corrigés, et 26 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
-- Deux cas décrivent une anomalie connue du site et sont attendus en échec (**KO**) : COO-08 et PRO-14.
+- Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
 
 ## Conventions
 
@@ -51,10 +51,10 @@ La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (c
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
 | **Total** | **307** | **62** | **127** | **118** | **26** | **9** |
 
-## Anomalies connues (cas attendus en KO)
+## Anomalies connues (corrigées le 16/12/2026)
 
-- **COO-08 – La fenêtre des préférences reflète le choix enregistré** : Anomalie ergonomique connue : la fenêtre s'ouvre toujours avec les cases décochées (app.js ne relit pas le cookie rayon_consent). Enregistrer écrase alors le choix précédent sans que l'utilisateur s'en rende compte.
-- **PRO-14 – BIENVENUE10 est refusé à un client qui a déjà commandé** : Anomalie métier : la règle « première commande / valable une fois » est annoncée mais jamais contrôlée (cart.php ne vérifie ni les commandes passées ni l'usage du code). Le code est accepté à chaque commande.
+- **COO-08 – La fenêtre des préférences reflète le choix enregistré** : Anomalie ergonomique connue : la fenêtre s'ouvrait toujours avec les cases décochées (app.js ne relisait pas le cookie rayon_consent). Enregistrer écrasait alors le choix précédent sans que l'utilisateur s'en rende compte.
+- **PRO-14 – BIENVENUE10 est refusé à un client qui a déjà commandé** : Anomalie métier : la règle « première commande / valable une fois » était annoncée mais jamais contrôlée (cart.php ne vérifiait ni les commandes passées ni l'usage du code). Le code était accepté à chaque commande.
 
 ---
 
@@ -502,7 +502,7 @@ Le cookie expire environ 180 jours après la date du jour.
 
 ### COO-08 – La fenêtre des préférences reflète le choix enregistré
 
-`P3` · Ergonomie · UI · Modifie les données : Non · **Nouveau** · **KO attendu**
+`P3` · Ergonomie · UI · Modifie les données : Non · **Nouveau**
 
 **Préconditions** : Nouveau contexte de navigateur, sans cookie
 
@@ -518,7 +518,7 @@ Le cookie expire environ 180 jours après la date du jour.
 
 La fenêtre « Vos préférences de cookies » s'ouvre avec les cases « Mesure d'audience » et « Publicité personnalisée » cochées.
 
-> **Remarque** : Anomalie ergonomique connue : la fenêtre s'ouvre toujours avec les cases décochées (app.js ne relit pas le cookie rayon_consent). Enregistrer écrase alors le choix précédent sans que l'utilisateur s'en rende compte.
+> **Remarque** : Anomalie ergonomique connue, corrigée le 16/12/2026 : la fenêtre s'ouvrait toujours avec les cases décochées (app.js ne relisait pas le cookie rayon_consent). Enregistrer écrasait alors le choix précédent sans que l'utilisateur s'en rende compte.
 
 ---
 
@@ -2203,7 +2203,7 @@ Total TTC : 45,00 €.
 
 ### PRO-14 – BIENVENUE10 est refusé à un client qui a déjà commandé
 
-`P2` · Non passant · UI · Modifie les données : Non · **Nouveau** · **KO attendu**
+`P2` · Non passant · UI · Modifie les données : Non · **Nouveau**
 
 **Préconditions** : Connecté avec le compte client (3 commandes déjà passées)
 
@@ -2220,7 +2220,7 @@ Total TTC : 45,00 €.
 Le code est refusé : aucune réduction n'est appliquée.  
 (Règle annoncée sur l'accueil « Première commande ? … Valable une fois » et dans l'e-mail de bienvenue « sur votre première commande ».)
 
-> **Remarque** : Anomalie métier : la règle « première commande / valable une fois » est annoncée mais jamais contrôlée (cart.php ne vérifie ni les commandes passées ni l'usage du code). Le code est accepté à chaque commande.
+> **Remarque** : Anomalie métier, corrigée le 16/12/2026 : la règle « première commande / valable une fois » était annoncée mais jamais contrôlée (cart.php ne vérifiait ni les commandes passées ni l'usage du code). Le code était accepté à chaque commande.
 
 ---
 

@@ -4,7 +4,7 @@
 
 Plan de test de la page panier de la boutique Rayon. Périmètre : panier vide, ajout rapide, contenu d'une ligne, calcul des totaux, modification de quantité, suppression, vidage, options différentes, seuil de livraison offerte (50 €), conservation pendant la navigation, accès à la commande, et codes promo (BIENVENUE10, RAYON20, LIVRAISON, codes refusés). Les cas viennent des modules PAN et PRO de CAS-DE-TEST.md (même ID). Hypothèse de départ : visiteur non connecté, cookies acceptés, panier vide. Le panier est lié au navigateur : chaque test part d'un panier vide et ne modifie pas les données du site. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 29 scénarios (12 P1, 14 P2, 3 P3).
 
-**Avancement :** 29 / 29 cas automatisés (P1 : 12/12, P2 : 14/14, P3 : 3/3), dont 2 en échec à cause d'une anomalie du site (PAN-07, PRO-14) dans `tests/cart.spec.ts`
+**Avancement :** 29 / 29 cas automatisés (P1 : 12/12, P2 : 14/14, P3 : 3/3) dans `tests/cart.spec.ts`. Tous sont verts depuis la correction des anomalies PAN-07 et PRO-14 sur le site.
 
 ## Test Scenarios
 
@@ -110,7 +110,7 @@ Scénario: La quantité du panier est bornée par le stock
   Alors le bouton « Augmenter la quantité » de la ligne est désactivé ✅
 ```
 
-#### PAN-07 – Supprimer une ligne (P1) ❌ anomalie
+#### PAN-07 – Supprimer une ligne (P1) ✅
 
 **File:** `tests/cart.spec.ts`
 
@@ -119,12 +119,12 @@ Scénario: Supprimer une ligne
   Étant donné que j'ai ajouté « Vase en grès Terra » et « Lampe de bureau Arco LED » au panier
   Et que j'ai ouvert le panier ✅
   Quand je clique sur « Supprimer » sur la ligne du vase ✅
-  Alors le message « « Vase en grès Terra » a été retiré du panier. » s'affiche ❌
-  Et il reste une seule ligne ⬜ (pas encore vérifié : le test s'arrête sur le message)
-  Et le compteur du panier indique 1 ⬜ (pas encore vérifié : le test s'arrête sur le message)
+  Alors le message « « Vase en grès Terra » a été retiré du panier. » s'affiche ✅
+  Et il reste une seule ligne ✅
+  Et le compteur du panier indique 1 ✅
 ```
 
-*Remarque : anomalie trouvée pendant l'automatisation. La ligne est bien supprimée, mais le message « « Vase en grès Terra » a été retiré du panier. » ne s'affiche pas. Cela arrive pour les produits sans options (le vase, la lampe…). Le test reste rouge tant que ce n'est pas corrigé. Détail dans specs/anomalies.md.*
+*Remarque : anomalie trouvée pendant l'automatisation. La ligne était bien supprimée, mais le message « « Vase en grès Terra » a été retiré du panier. » ne s'affichait pas. Cela arrivait pour les produits sans options (le vase, la lampe…). Corrigé sur le site le 16/12/2026. Détail dans specs/anomalies.md.*
 
 #### PAN-08 – Vider le panier après confirmation (P2) ✅
 
@@ -377,7 +377,7 @@ Scénario: Le code est retiré quand le panier est vidé
   Et le champ « Code promo » est vide et disponible ✅
 ```
 
-#### PRO-14 – BIENVENUE10 est refusé à un client qui a déjà commandé (P2) ❌ anomalie
+#### PRO-14 – BIENVENUE10 est refusé à un client qui a déjà commandé (P2) ✅
 
 **File:** `tests/cart.spec.ts`
 
@@ -386,8 +386,8 @@ Scénario: BIENVENUE10 est refusé à un client qui a déjà commandé
   Étant donné que je suis connecté avec le compte client, qui a déjà passé 3 commandes
   Et que j'ai un produit dans le panier ✅
   Quand j'applique le code BIENVENUE10 ✅
-  Alors le code est refusé ❌
-  Et aucune réduction n'est appliquée ❌
+  Alors le code est refusé ✅
+  Et aucune réduction n'est appliquée ✅
 ```
 
-*Remarque : anomalie connue (KO attendu). Le site annonce « Première commande ? … Valable une fois » sur l'accueil et « sur votre première commande » dans l'e-mail de bienvenue, mais ne le vérifie jamais : le code est accepté à chaque commande. Le test est écrit avec le comportement attendu, il reste donc rouge tant que l'anomalie n'est pas corrigée.*
+*Remarque : anomalie connue, corrigée sur le site le 16/12/2026. Le site annonce « Première commande ? … Valable une fois » sur l'accueil et « sur votre première commande » dans l'e-mail de bienvenue, mais ne le vérifiait jamais : le code était accepté à chaque commande. Détail dans specs/anomalies.md.*

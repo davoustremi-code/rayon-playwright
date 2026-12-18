@@ -281,7 +281,7 @@ Scénario: Le récapitulatif reprend le panier et le code promo
   Et le lien « Modifier le panier » est présent ✅
 ```
 
-*Remarque : fait avec un compte neuf, car BIENVENUE10 est réservé à une première commande et Alex a déjà commandé (voir l'anomalie PRO-14).*
+*Remarque : fait avec un compte neuf, car BIENVENUE10 est réservé à une première commande et Alex a déjà commandé (voir PRO-14).*
 
 ### 3. Paiement refusé ou incomplet
 

@@ -135,8 +135,8 @@ test.describe('Cookies', () => {
       });
     });
 
-    // Anomalie connue (KO attendu) : la fenêtre s'ouvre toujours avec les cases décochées.
-    // Le test vérifie le comportement attendu : il reste rouge tant que l'anomalie n'est pas corrigée.
+    // Anomalie connue (la fenêtre s'ouvrait toujours avec les cases décochées),
+    // corrigée sur le site le 16/12/2026 : voir specs/anomalies.md
     test('COO-08 - La fenêtre des préférences reflète le choix enregistré @P3', async ({ cookieBanner, footer }) => {
       await test.step('2. Cliquer sur « Tout accepter »', async () => {
         await cookieBanner.acceptAll();
