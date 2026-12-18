@@ -141,6 +141,7 @@ test.describe('Smoke - interface', () => {
 
     await test.step('2. Ajouter « Vase en grès Terra » (39 €) au panier', async () => {
       await productPage.goto('vase-en-gres-terra');
+      await expect(productPage.stockStatus, 'Le « Vase en grès Terra » est en rupture de stock : le test ne peut pas continuer').not.toHaveText('Rupture de stock');
       await productPage.addToCart();
       await expect(productPage.addedToCartMessage).toBeVisible();
       await expect(header.cartCount).toHaveText('1');
