@@ -1,6 +1,6 @@
 # Cas de test – boutique Rayon
 
-Référentiel des cas de test du site Rayon (https://lesjoliestrouvailles.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
+Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (colonnes Statut, Fichier spec et Commentaire).
 
 - **307 cas** : 281 cas d'origine, dont 9 corrigés, et 26 nouveaux.
