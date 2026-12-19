@@ -1,0 +1,54 @@
+name: Diagnostic certificat WebKit
+# Depuis le passage sur rayonshop, WebKit refuse le certificat du site dans la CI (Unacceptable TLS certificate).
+# Le NAS envoie 2 versions du certificat : RSA (YR1, chaîne courte) et ECC (YE2, chaîne plus longue).
+# Ce workflow regarde laquelle pose problème sous Ubuntu.
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  diagnostic:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      URL: ${{ secrets.URL_CONNEXION_SITE_TEST }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm ci
+    - name: Install WebKit et gnutls
+      run: |
+        npx playwright install --with-deps webkit
+        sudo apt-get install -y gnutls-bin
+
+    # WebKit sous Linux vérifie les certificats avec GnuTLS : on teste les 2 versions avec gnutls-cli
+    - name: Certificat ECC vu par GnuTLS
+      run: |
+        HOST=${URL#https://}
+        gnutls-cli "$HOST" --port 443 --priority "NORMAL:-SIGN-ALL:+SIGN-ECDSA-SECP256R1-SHA256" < /dev/null 2>&1 | grep -E "Certificate\[|subject|Status|Error|Fatal" || true
+
+    - name: Certificat RSA vu par GnuTLS
+      run: |
+        HOST=${URL#https://}
+        gnutls-cli "$HOST" --port 443 --priority "NORMAL:-SIGN-ALL:+SIGN-RSA-PSS-RSAE-SHA256:+SIGN-RSA-SHA256" < /dev/null 2>&1 | grep -E "Certificate\[|subject|Status|Error|Fatal" || true
+
+    # le même test que dans les specs : WebKit ouvre l'accueil
+    - name: WebKit ouvre le site
+      run: |
+        node -e "
+        const { webkit } = require('@playwright/test');
+        (async () => {
+          const browser = await webkit.launch();
+          const page = await browser.newPage();
+          try {
+            await page.goto(process.env.URL);
+            console.log('WebKit OK : ' + await page.title());
+          } catch (e) {
+            console.log('WebKit KO : ' + e.message.split('\n')[0]);
+          }
+          await browser.close();
+        })();
+        "
