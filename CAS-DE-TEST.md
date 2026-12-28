@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (colonnes Statut, Fichier spec et Commentaire).
 
-- **307 cas** : 281 cas d'origine, dont 9 corrigés, et 26 nouveaux.
+- **308 cas** : 281 cas d'origine, dont 9 corrigés, et 27 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -45,11 +45,11 @@ La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (c
 | [CPT – Espace client](#cpt--espace-client) | 25 | 2 | 12 | 11 | 2 | 2 |
 | [CTC – Contact et newsletter](#ctc--contact-et-newsletter) | 10 | 0 | 5 | 5 | 1 | 0 |
 | [PAG – Pages d'information](#pag--pages-dinformation) | 5 | 0 | 1 | 4 | 0 | 1 |
-| [ADM – Back-office](#adm--back-office) | 19 | 3 | 8 | 8 | 2 | 3 |
+| [ADM – Back-office](#adm--back-office) | 20 | 3 | 9 | 8 | 3 | 3 |
 | [API – API REST](#api--api-rest) | 32 | 6 | 14 | 12 | 2 | 0 |
 | [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **307** | **62** | **127** | **118** | **26** | **9** |
+| **Total** | **308** | **62** | **128** | **118** | **27** | **9** |
 
 ## Anomalies connues (corrigées le 16/12/2026)
 
@@ -4843,6 +4843,28 @@ Un e-mail de sujet « Votre commande RY-2026-0003 est annulée » est envoyé au
 **Résultat attendu**
 
 Le panier ne contient plus la ceinture : le produit retiré ne peut plus être commandé.
+
+### ADM-20 – Réactiver une commande annulée retire le produit du stock
+
+`P2` · Passant · UI + API · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Un nouveau client a commandé 1 « Plaid en laine Alpage »
+
+**Données de test** : Produit : Plaid en laine Alpage
+
+**Étapes**
+
+1. Lire le stock du plaid avec /api/products.php?id=37
+2. Se connecter avec le compte admin et ouvrir la commande
+3. Choisir « Annulée », cliquer sur « Mettre à jour » et relire le stock
+4. Choisir « En préparation », cliquer sur « Mettre à jour » et relire le stock
+
+**Résultat attendu**
+
+Après l'annulation, le stock augmente de 1.  
+Après le retour à « En préparation », le stock redescend de 1.
+
+> **Remarque** : Anomalie corrigée le 28/12/2026 : le stock n'était pas retiré quand l'admin réactivait une commande annulée.
 
 ---
 

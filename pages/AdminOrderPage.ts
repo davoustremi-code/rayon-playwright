@@ -31,6 +31,14 @@ export class AdminOrderPage {
     await this.statusSelect.selectOption('Expédiée');
   }
 
+  async choosePreparingStatus() {
+    await this.statusSelect.selectOption('En préparation');
+  }
+
+  async chooseCancelledStatus() {
+    await this.statusSelect.selectOption('Annulée');
+  }
+
   async clickUpdate() {
     await this.updateButton.click();
   }
