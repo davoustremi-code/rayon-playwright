@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test du formulaire de contact et de l'inscription à la newsletter (pied de page) de la boutique Rayon. Périmètre : envoi d'un message, e-mail d'accusé de réception, pré-remplissage pour un client connecté, messages d'erreur, numéro de commande obligatoire selon le sujet, longueur et compteur du message, inscription à la newsletter (réussie, adresse déjà inscrite, adresse invalide). Les cas viennent du module CTC de CAS-DE-TEST.md (même ID). Données : noms et e-mails générés avec Faker (e-mail unique en @rayon.test) ; le compte client du fichier .env pour le cas connecté. Les e-mails sont lus avec l'API de test du site. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 10 scénarios (0 P1, 5 P2, 5 P3).
+Plan de test du formulaire de contact et de l'inscription à la newsletter (pied de page) de la boutique Rayon. Périmètre : envoi d'un message, e-mail d'accusé de réception, pré-remplissage pour un client connecté, messages d'erreur, numéro de commande obligatoire selon le sujet, longueur et compteur du message, inscription à la newsletter (réussie, adresse déjà inscrite, adresse invalide). Les cas viennent du module CTC de CAS-DE-TEST.md (même ID). Données : noms et e-mails générés avec Faker (e-mail unique en @rayon.test) ; le compte client du fichier .env pour le cas connecté. Les e-mails sont lus avec l'API de test du site. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 13 scénarios (0 P1, 7 P2, 6 P3).
 
-**Avancement :** 10 / 10 cas automatisés (P2 : 5/5, P3 : 5/5) dans `tests/contact.spec.ts`
+**Avancement :** 13 / 13 cas automatisés (P2 : 7/7, P3 : 6/6) dans `tests/contact.spec.ts`
 
 ## Test Scenarios
 
@@ -103,6 +103,18 @@ Scénario: « Retour ou remboursement » avec un numéro valide est envoyé
   Alors le message « Merci, votre message a bien été envoyé. Nous vous répondons sous 48 h ouvrées… » s'affiche ✅
 ```
 
+#### CTC-11 – Contact avec un domaine qui ne reçoit pas d'e-mails (P2) ✅
+
+**File:** `tests/contact.spec.ts`
+
+```gherkin
+Scénario: Contact avec un domaine qui ne reçoit pas d'e-mails
+  Étant donné que je suis un visiteur non connecté
+  Quand je remplis le formulaire de contact avec l'e-mail « alex@gmail.fr » ✅
+  Et que je clique sur « Envoyer le message » ✅
+  Alors le message « Saisissez une adresse e-mail valide. » s'affiche ✅
+```
+
 ### 2. Newsletter
 
 #### CTC-07 – S'inscrire à la newsletter (P2) ✅
@@ -141,4 +153,28 @@ Scénario: Newsletter avec une adresse invalide
   Et que je clique sur « S'inscrire » ✅
   Alors le message « Saisissez une adresse e-mail valide. » s'affiche ✅
   Et le champ est signalé en erreur ✅
+```
+
+#### CTC-12 – Newsletter avec un domaine qui ne reçoit pas d'e-mails (P2) ✅
+
+**File:** `tests/contact.spec.ts`
+
+```gherkin
+Scénario: Newsletter avec un domaine qui ne reçoit pas d'e-mails
+  Étant donné que je suis un visiteur non connecté
+  Quand je saisis « alex@gmail.fr » dans le champ newsletter ✅
+  Et que je clique sur « S'inscrire » ✅
+  Alors le message « Saisissez une adresse e-mail valide. » s'affiche ✅
+```
+
+#### CTC-13 – Newsletter avec un domaine qui n'existe pas (P3) ✅
+
+**File:** `tests/contact.spec.ts`
+
+```gherkin
+Scénario: Newsletter avec un domaine qui n'existe pas
+  Étant donné que je suis un visiteur non connecté
+  Quand je saisis « alex@gmail.con » dans le champ newsletter ✅
+  Et que je clique sur « S'inscrire » ✅
+  Alors le message « Saisissez une adresse e-mail valide. » s'affiche ✅
 ```

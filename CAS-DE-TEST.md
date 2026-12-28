@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (colonnes Statut, Fichier spec et Commentaire).
 
-- **308 cas** : 281 cas d'origine, dont 9 corrigés, et 27 nouveaux.
+- **313 cas** : 281 cas d'origine, dont 9 corrigés, et 32 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -37,19 +37,19 @@ La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (c
 | [PDP – Fiche produit](#pdp--fiche-produit) | 25 | 4 | 11 | 10 | 1 | 1 |
 | [PAN – Panier](#pan--panier) | 15 | 8 | 6 | 1 | 0 | 0 |
 | [PRO – Codes promo](#pro--codes-promo) | 14 | 4 | 8 | 2 | 2 | 0 |
-| [INS – Inscription](#ins--inscription) | 18 | 4 | 7 | 7 | 2 | 0 |
+| [INS – Inscription](#ins--inscription) | 19 | 4 | 8 | 7 | 3 | 0 |
 | [CNX – Connexion](#cnx--connexion) | 13 | 4 | 5 | 4 | 0 | 0 |
 | [MDP – Mot de passe oublié](#mdp--mot-de-passe-oublie) | 12 | 3 | 3 | 6 | 1 | 0 |
 | [CMD – Tunnel de commande](#cmd--tunnel-de-commande) | 19 | 4 | 10 | 5 | 1 | 0 |
 | [PAY – Paiement](#pay--paiement) | 20 | 7 | 6 | 7 | 2 | 1 |
 | [CPT – Espace client](#cpt--espace-client) | 25 | 2 | 12 | 11 | 2 | 2 |
-| [CTC – Contact et newsletter](#ctc--contact-et-newsletter) | 10 | 0 | 5 | 5 | 1 | 0 |
+| [CTC – Contact et newsletter](#ctc--contact-et-newsletter) | 13 | 0 | 7 | 6 | 4 | 0 |
 | [PAG – Pages d'information](#pag--pages-dinformation) | 5 | 0 | 1 | 4 | 0 | 1 |
 | [ADM – Back-office](#adm--back-office) | 20 | 3 | 9 | 8 | 3 | 3 |
-| [API – API REST](#api--api-rest) | 32 | 6 | 14 | 12 | 2 | 0 |
+| [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **308** | **62** | **128** | **118** | **27** | **9** |
+| **Total** | **313** | **62** | **131** | **120** | **32** | **9** |
 
 ## Anomalies connues (corrigées le 16/12/2026)
 
@@ -2550,6 +2550,23 @@ Le compte est créé : la page Mon compte s'affiche avec le message « Bienvenue
 Après l'inscription, l'étape « Adresse » du tunnel de commande s'affiche.  
 Le panier contient toujours le produit.
 
+### INS-19 – E-mail avec un domaine qui ne reçoit pas d'e-mails
+
+`P2` · Non passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Visiteur non connecté
+
+**Données de test** : E-mail : alex@gmail.fr (le domaine existe mais refuse tous les e-mails)
+
+**Étapes**
+
+1. Remplir le formulaire avec l'e-mail « alex@gmail.fr »
+2. Valider
+
+**Résultat attendu**
+
+Le message « Cette adresse e-mail n'est pas valide. » s'affiche et le compte n'est pas créé.
+
 ---
 
 ## CNX – Connexion
@@ -4385,6 +4402,58 @@ Message : au moins 20 caractères
 
 Le message « Merci, votre message a bien été envoyé. Nous vous répondons sous 48 h ouvrées… » s'affiche.
 
+### CTC-11 – Contact avec un domaine qui ne reçoit pas d'e-mails
+
+`P2` · Non passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Visiteur non connecté
+
+**Données de test** : Nom Faker, e-mail : alex@gmail.fr (le domaine existe mais refuse tous les e-mails)
+
+**Étapes**
+
+1. Ouvrir « Contact »
+2. Remplir le formulaire avec l'e-mail « alex@gmail.fr »
+3. Cliquer sur « Envoyer le message »
+
+**Résultat attendu**
+
+Le message « Saisissez une adresse e-mail valide. » s'affiche.
+
+### CTC-12 – Newsletter avec un domaine qui ne reçoit pas d'e-mails
+
+`P2` · Non passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Visiteur non connecté
+
+**Données de test** : alex@gmail.fr (le domaine existe mais refuse tous les e-mails)
+
+**Étapes**
+
+1. Saisir « alex@gmail.fr » dans le champ newsletter
+2. Cliquer sur « S'inscrire »
+
+**Résultat attendu**
+
+Le message « Saisissez une adresse e-mail valide. » s'affiche.
+
+### CTC-13 – Newsletter avec un domaine qui n'existe pas
+
+`P3` · Non passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Visiteur non connecté
+
+**Données de test** : alex@gmail.con (le domaine n'existe pas)
+
+**Étapes**
+
+1. Saisir « alex@gmail.con » dans le champ newsletter
+2. Cliquer sur « S'inscrire »
+
+**Résultat attendu**
+
+Le message « Saisissez une adresse e-mail valide. » s'affiche.
+
 ---
 
 ## PAG – Pages d'information
@@ -5428,6 +5497,22 @@ me : code 401 et error = « Authentification requise. »
 Code 200.  
 reference = « RY-2026-0001 », status = « livree », total = 647.  
 items contient 2 lignes : Smartphone Orbe A54 (quantity 1) et Enceinte connectée Pulse Home (quantity 2).
+
+### API-33 – Création de compte par l'API avec un domaine qui ne reçoit pas d'e-mails
+
+`P3` · Non passant · API · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : –
+
+**Données de test** : E-mail : alex@gmail.fr (le domaine existe mais refuse tous les e-mails)
+
+**Étapes**
+
+1. POST /api/register.php avec « alex@gmail.fr »
+
+**Résultat attendu**
+
+Code 422 et fields.email = « Adresse e-mail invalide. »
 
 ---
 
