@@ -114,5 +114,83 @@ test.describe('Back-office', () => {
         await expect(accountPage.cancelOrderButton).toHaveCount(0);
       });
     });
+
+    test('ADM-20 - Réactiver une commande annulée retire le produit du stock @P2', async ({ browserName, request, registerPage, loginPage, header, productPage, cartPage, checkoutPage, confirmationPage, adminOrderPage }) => {
+      // on compare le stock avant / après : un seul navigateur, et un produit qu'aucun autre test n'achète
+      test.skip(browserName !== 'chromium', 'le stock du plaid est comparé avant / après : une seule fois, sur Chromium');
+      const user = createUser();
+      const address = createAddress();
+      const card = createCard();
+      let reference = '';
+      let stockAfterOrder = 0;
+
+      await test.step('Créer un nouveau compte client', async () => {
+        await registerPage.goto();
+        await registerPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await test.step('Commander 1 « Plaid en laine Alpage »', async () => {
+        await productPage.goto('plaid-en-laine-alpage');
+        await productPage.addToCart();
+        await expect(productPage.addedToCartMessage).toBeVisible();
+        await cartPage.goto();
+        await cartPage.clickCheckout();
+        await checkoutPage.fillStreet(address.street);
+        await checkoutPage.fillZipCode(address.zipCode);
+        await checkoutPage.fillCity(address.city);
+        await checkoutPage.clickGoToShipping();
+        await checkoutPage.chooseStandardShipping();
+        await checkoutPage.clickGoToPayment();
+        await checkoutPage.payWithCard(card.holder, card.number, card.expiry, card.cvc);
+        await expect(confirmationPage.orderReference).toBeVisible();
+        reference = await confirmationPage.orderReference.innerText();
+      });
+
+      await test.step("1. Lire le stock du plaid avec l'API", async () => {
+        const response = await request.get('/api/products.php', { params: { id: 37 } });
+        const data = await response.json();
+        stockAfterOrder = data.stock;
+      });
+
+      await test.step('2. Se connecter avec le compte admin et ouvrir la commande', async () => {
+        await header.logout();
+        await expect(header.loginLink).toBeVisible();
+        await loginPage.goto();
+        await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(header.accountLink).toBeVisible();
+        await adminOrderPage.openOrder(reference);
+      });
+
+      await test.step('3. Annuler la commande', async () => {
+        await adminOrderPage.chooseCancelledStatus();
+        await adminOrderPage.clickUpdate();
+        await expect(adminOrderPage.successMessage).toHaveText('Statut mis à jour : Annulée.');
+      });
+
+      await test.step('Vérifier que le plaid est revenu en stock', async () => {
+        const response = await request.get('/api/products.php', { params: { id: 37 } });
+        const data = await response.json();
+        expect(data.stock).toBe(stockAfterOrder + 1);
+      });
+
+      await test.step('4. Remettre la commande « En préparation »', async () => {
+        await adminOrderPage.choosePreparingStatus();
+        await adminOrderPage.clickUpdate();
+        await expect(adminOrderPage.successMessage).toHaveText('Statut mis à jour : En préparation.');
+      });
+
+      await test.step('Vérifier que le plaid est de nouveau retiré du stock', async () => {
+        const response = await request.get('/api/products.php', { params: { id: 37 } });
+        const data = await response.json();
+        expect(data.stock).toBe(stockAfterOrder);
+      });
+
+      await test.step('Annuler à nouveau la commande pour rendre le plaid au stock', async () => {
+        await adminOrderPage.chooseCancelledStatus();
+        await adminOrderPage.clickUpdate();
+        await expect(adminOrderPage.successMessage).toHaveText('Statut mis à jour : Annulée.');
+      });
+    });
   });
 });
