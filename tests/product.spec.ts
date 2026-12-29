@@ -59,6 +59,24 @@ test.describe('Fiche produit', () => {
       });
     });
 
+    test("PDP-26 - La photo du produit s'affiche sur la fiche @P2", async ({ productPage }) => {
+      const mainImage = productPage.getMainImage('Tapis de yoga 6 mm');
+
+      await test.step('1. Ouvrir la fiche « Tapis de yoga 6 mm »', async () => {
+        await productPage.goto('tapis-de-yoga-6-mm');
+      });
+
+      await test.step("Vérifier que l'image principale est la photo du produit et qu'elle est bien chargée", async () => {
+        await expect(mainImage).toHaveAttribute('src', /tapis-de-yoga-6-mm\.webp/);
+        // naturalWidth = la vraie largeur de l'image : 800 si elle est chargée, 0 si elle est cassée
+        await expect(mainImage).toHaveJSProperty('naturalWidth', 800);
+      });
+
+      await test.step("Vérifier qu'il n'y a pas de miniatures (une seule photo par produit)", async () => {
+        await expect(productPage.thumbnails).toHaveCount(0);
+      });
+    });
+
     test("PDP-23 - L'information de livraison dépend du prix @P3", async ({ productPage }) => {
       await test.step('1. Ouvrir la fiche « Lampe de bureau Arco LED » (59 €)', async () => {
         await productPage.goto('lampe-de-bureau-arco-led');

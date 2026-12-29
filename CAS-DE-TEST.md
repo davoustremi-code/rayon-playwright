@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **315 cas** : 281 cas d'origine, dont 9 corrigés, et 34 nouveaux.
+- **316 cas** : 281 cas d'origine, dont 9 corrigés, et 35 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -34,7 +34,7 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [COO – Cookies](#coo--cookies) | 8 | 2 | 2 | 4 | 1 | 0 |
 | [REC – Recherche](#rec--recherche) | 15 | 2 | 6 | 7 | 4 | 1 |
 | [CAT – Catalogue](#cat--catalogue) | 23 | 4 | 12 | 7 | 3 | 0 |
-| [PDP – Fiche produit](#pdp--fiche-produit) | 25 | 4 | 11 | 10 | 1 | 1 |
+| [PDP – Fiche produit](#pdp--fiche-produit) | 26 | 4 | 12 | 10 | 2 | 1 |
 | [PAN – Panier](#pan--panier) | 15 | 8 | 6 | 1 | 0 | 0 |
 | [PRO – Codes promo](#pro--codes-promo) | 14 | 4 | 8 | 2 | 2 | 0 |
 | [INS – Inscription](#ins--inscription) | 19 | 4 | 8 | 7 | 3 | 0 |
@@ -49,7 +49,7 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **315** | **62** | **133** | **120** | **34** | **9** |
+| **Total** | **316** | **62** | **134** | **120** | **35** | **9** |
 
 ## Anomalies connues (corrigées le 16/12/2026)
 
@@ -1684,6 +1684,23 @@ La page « Ce rayon est vide » s'affiche avec le code HTTP 404.
 
 Le premier ajout réussit et le compteur du panier affiche 1.  
 Le second affiche le message d'erreur « Vous pouvez encore ajouter 1 exemplaire(s) de ce produit. » et le compteur reste à 1.
+
+### PDP-26 – La photo du produit s'affiche sur la fiche
+
+`P2` · Passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Visiteur non connecté
+
+**Données de test** : Produit : Tapis de yoga 6 mm (produit avec une photo)
+
+**Étapes**
+
+1. Ouvrir la fiche « Tapis de yoga 6 mm »
+
+**Résultat attendu**
+
+L'image principale est la photo du produit et elle est bien chargée.  
+Il n'y a pas de miniatures, car il n'y a qu'une seule photo par produit.
 
 ---
 
