@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et ADM-20 (réactiver une commande annulée). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 20 scénarios (3 P1, 9 P2, 8 P3).
+Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 4 cas P2 (ADM-03, ADM-04, ADM-13 et ADM-20). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 20 scénarios (3 P1, 9 P2, 8 P3).
 
-**Avancement :** 4 / 20 cas automatisés (P1 : 3/3, P2 : 1/9, P3 : 0/8) dans `tests/admin.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
+**Avancement :** 7 / 20 cas automatisés (P1 : 3/3, P2 : 4/9, P3 : 0/8) dans `tests/admin.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
 
 ## Test Scenarios
 
@@ -28,7 +28,37 @@ Scénario: Un client ne peut pas accéder au back-office
   Et le code HTTP est 403 ✅
 ```
 
-### 2. Commandes
+### 2. Tableau de bord
+
+#### ADM-03 – Tableau de bord de l'administration (P2) ✅
+
+**File:** `tests/admin.spec.ts`
+
+```gherkin
+Scénario: Afficher le tableau de bord de l'administration
+  Étant donné que je suis connecté avec le compte admin ✅
+  Quand je survole « Bonjour Sophie » et que je clique sur « Administration » ✅
+  Alors le bandeau « Mode administrateur » est visible ✅
+  Et le chiffre d'affaires, les commandes, les commandes à expédier et les clients sont affichés ✅
+  Et les tableaux « Dernières commandes » et « Stock faible ou épuisé » sont affichés ✅
+```
+
+*Remarque : la valeur des chiffres n'est pas vérifiée, elle change à chaque commande passée par les autres tests.*
+
+### 3. Commandes
+
+#### ADM-04 – Filtrer les commandes par statut (P2) ✅
+
+**File:** `tests/admin.spec.ts`
+
+```gherkin
+Scénario: Filtrer les commandes par statut
+  Étant donné que je suis connecté avec le compte admin ✅
+  Quand j'ouvre « Commandes » ✅
+  Et que je choisis le statut « Livrée » et que je clique sur « Filtrer » ✅
+  Alors seules des commandes « Livrée » sont affichées ✅
+  Et la commande RY-2026-0001 est dans la liste ✅
+```
 
 #### ADM-06 – Expédier une commande en prévenant le client (P1) ✅
 
@@ -64,3 +94,25 @@ Scénario: Réactiver une commande annulée retire le produit du stock
 ```
 
 *Remarque : le site ne retirait pas le stock, c'est corrigé depuis le 28/12/2026. À la fin, le test annule la commande pour rendre le plaid au stock. Il est lancé seulement sur Chromium.*
+
+### 4. Clients
+
+#### ADM-13 – Bloquer puis débloquer un client (P2) ✅
+
+**File:** `tests/admin.spec.ts`
+
+```gherkin
+Scénario: Bloquer puis débloquer un client
+  Étant donné qu'un nouveau client a créé son compte ✅
+  Et que je suis connecté avec le compte admin ✅
+  Quand j'ouvre « Clients » et que je clique sur « Bloquer » sur sa ligne ✅
+  Alors le message « Statut du compte modifié. » s'affiche et le client est « Bloqué » ✅
+  Quand j'essaie de me connecter avec ce client ✅
+  Alors le message « Ce compte est bloqué. Contactez le service client. » s'affiche ✅
+  Quand je clique sur « Débloquer » avec le compte admin ✅
+  Alors le client peut de nouveau se connecter ✅
+```
+
+*Remarque : le cahier utilise le compte de Marie, mais il peut servir à un autre test au même moment. Le test crée donc son propre client.*
+
+*Remarque : la page « Clients » affichait tous les comptes d'un coup et le test dépassait le temps limite. C'est corrigé sur le site depuis le 29/12/2026 : elle affiche les 100 derniers comptes, avec une recherche.*

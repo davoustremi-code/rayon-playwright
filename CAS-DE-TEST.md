@@ -1,7 +1,7 @@
 # Cas de test – boutique Rayon
 
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
-La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (colonnes Statut, Fichier spec et Commentaire).
+Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
 - **315 cas** : 281 cas d'origine, dont 9 corrigés, et 34 nouveaux.
 - Dernière vérification : 1er décembre 2026.
@@ -4635,7 +4635,7 @@ La page affiche « Accès réservé aux administrateurs. » avec le code HTTP 40
 **Résultat attendu**
 
 Le bandeau « Mode administrateur » est visible.  
-Les chiffres indiquent 1 354,80 € de chiffre d'affaires, 5 commandes, 1 à expédier et 3 clients.  
+Le chiffre d'affaires, le nombre de commandes, les commandes à expédier et le nombre de clients sont affichés (leur valeur change à chaque commande passée par les tests).  
 Les tableaux « Dernières commandes » et « Stock faible ou épuisé » sont affichés.
 
 ### ADM-04 – Filtrer les commandes par statut
@@ -4654,7 +4654,7 @@ Les tableaux « Dernières commandes » et « Stock faible ou épuisé » sont a
 
 **Résultat attendu**
 
-2 commandes sont listées : RY-2026-0001 et RY-2026-0004.
+Seules des commandes « Livrée » sont listées, dont RY-2026-0001.
 
 ### ADM-05 – Rechercher les commandes d'un client
 
@@ -4823,22 +4823,22 @@ La recherche ne trouve plus le sac cabas et son ancienne adresse affiche la page
 
 `P2` · Passant · UI · Modifie les données : Oui
 
-**Préconditions** : Connecté avec le compte admin
+**Préconditions** : Un nouveau client a créé son compte (généré avec Faker), puis connexion avec le compte admin
 
 **Données de test** : –
 
 **Étapes**
 
 1. Ouvrir « Clients »
-2. Cliquer sur « Bloquer » sur la ligne de Marie
-3. Essayer de se connecter avec Marie dans un autre navigateur
+2. Cliquer sur « Bloquer » sur la ligne du client
+3. Essayer de se connecter avec ce client
 4. Cliquer sur « Débloquer »
 
 **Résultat attendu**
 
-Le message « Statut du compte modifié. » s'affiche et Marie apparaît « Bloqué ».  
+Le message « Statut du compte modifié. » s'affiche et le client apparaît « Bloqué ».  
 Sa connexion est refusée avec « Ce compte est bloqué. Contactez le service client. »  
-Après le déblocage, elle peut se connecter.
+Après le déblocage, il peut se connecter.
 
 ### ADM-14 – L'administrateur ne peut pas se bloquer lui-même
 

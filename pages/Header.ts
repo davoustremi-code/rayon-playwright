@@ -84,6 +84,11 @@ export class Header {
     await this.myOrdersMenuLink.click();
   }
 
+  // seulement avec le compte admin
+  async clickAdmin() {
+    await this.adminMenuLink.click();
+  }
+
   async clickThemeButton() {
     await this.themeButton.click();
   }

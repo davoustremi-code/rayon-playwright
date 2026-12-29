@@ -19,7 +19,7 @@ test.describe('Back-office', () => {
         await loginPage.login(process.env.LOGIN_EMAIL!, process.env.LOGIN_PASSWORD!);
         await expect(header.accountLink).toHaveText('Bonjour Alex');
       });
-
+        
       await test.step("1. et Vérifier l'adresse admin/ : code 403 et accès refusé", async () => {
         // page.goto() renvoie la réponse du site, c'est là qu'on lit le code HTTP
         const response = await page.goto('/admin/');
@@ -29,7 +29,65 @@ test.describe('Back-office', () => {
     });
   });
 
+  test.describe('Tableau de bord', () => {
+    test("ADM-03 - Tableau de bord de l'administration @P2", async ({ loginPage, header, adminPage }) => {
+      await test.step('Se connecter avec le compte admin', async () => {
+        await loginPage.goto();
+        await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(header.accountLink).toBeVisible();
+      });
+
+      await test.step('1. et 2. Survoler « Bonjour ... » et cliquer sur « Administration »', async () => {
+        await header.hoverAccount();
+        await header.clickAdmin();
+      });
+
+      await test.step('Vérifier le titre et le bandeau « Mode administrateur »', async () => {
+        await expect(adminPage.title).toHaveText('Tableau de bord');
+        await expect(adminPage.adminBanner).toBeVisible();
+      });
+
+      // on ne vérifie pas la valeur des chiffres : elle change à chaque commande passée par les autres tests
+      await test.step('Vérifier que les 4 chiffres sont affichés', async () => {
+        await expect(adminPage.revenueLabel).toBeVisible();
+        await expect(adminPage.ordersLabel).toBeVisible();
+        await expect(adminPage.toShipLabel).toBeVisible();
+        await expect(adminPage.clientsLabel).toBeVisible();
+      });
+
+      await test.step('Vérifier les tableaux « Dernières commandes » et « Stock faible ou épuisé »', async () => {
+        await expect(adminPage.lastOrdersTitle).toBeVisible();
+        await expect(adminPage.lowStockTitle).toBeVisible();
+      });
+    });
+  });
+
   test.describe('Commandes', () => {
+    test('ADM-04 - Filtrer les commandes par statut @P2', async ({ loginPage, header, adminOrdersPage }) => {
+      await test.step('Se connecter avec le compte admin', async () => {
+        await loginPage.goto();
+        await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(header.accountLink).toBeVisible();
+      });
+
+      await test.step('1. Ouvrir « Commandes »', async () => {
+        await adminOrdersPage.goto();
+        await expect(adminOrdersPage.title).toHaveText('Commandes');
+      });
+
+      await test.step('2. et 3. Choisir le statut « Livrée » et cliquer sur « Filtrer »', async () => {
+        await adminOrdersPage.chooseDeliveredStatus();
+        await adminOrdersPage.clickFilter();
+      });
+
+      await test.step('Vérifier que seules les commandes « Livrée » sont affichées', async () => {
+        // d'abord : plus aucune ligne avec un autre statut (Playwright attend que la page filtrée soit chargée)
+        await expect(adminOrdersPage.orderRows.filter({ hasNotText: 'Livrée' })).toHaveCount(0);
+        // ensuite : la liste n'est pas vide, on retrouve une commande livrée des données de démonstration
+        await expect(adminOrdersPage.orderRows.filter({ hasText: 'RY-2026-0001' })).toBeVisible();
+      });
+    });
+
     // Le cahier utilise RY-2026-0003, mais c'est une commande d'Alex qui sert à d'autres tests (CPT-01, CPT-02) :
     // ici un nouveau client passe sa propre commande.
     test('ADM-06 - Expédier une commande en prévenant le client @P1', async ({ browserName, request, registerPage, loginPage, header, productPage, cartPage, checkoutPage, confirmationPage, adminOrderPage, accountPage }) => {
@@ -190,6 +248,68 @@ test.describe('Back-office', () => {
         await adminOrderPage.chooseCancelledStatus();
         await adminOrderPage.clickUpdate();
         await expect(adminOrderPage.successMessage).toHaveText('Statut mis à jour : Annulée.');
+      });
+    });
+  });
+
+  test.describe('Clients', () => {
+    // Le cahier utilise le compte de Marie, mais d'autres tests peuvent s'en servir au même moment :
+    // ici on bloque un nouveau client créé pour le test.
+    test('ADM-13 - Bloquer puis débloquer un client @P2', async ({ registerPage, loginPage, header, adminClientsPage }) => {
+      const user = createUser();
+
+      await test.step('Créer un nouveau compte client puis se déconnecter', async () => {
+        await registerPage.goto();
+        await registerPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+        await header.logout();
+        await expect(header.loginLink).toBeVisible();
+      });
+
+      await test.step('1. Se connecter avec le compte admin et ouvrir « Clients »', async () => {
+        await loginPage.goto();
+        await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(header.accountLink).toBeVisible();
+        await adminClientsPage.goto();
+        await expect(adminClientsPage.title).toHaveText('Clients');
+        await expect(adminClientsPage.getClientRow(user.email)).toContainText('Actif');
+      });
+
+      await test.step('2. Cliquer sur « Bloquer » sur la ligne du client', async () => {
+        await adminClientsPage.blockClient(user.email);
+      });
+
+      await test.step('Vérifier le message et le statut « Bloqué »', async () => {
+        await expect(adminClientsPage.successMessage).toBeVisible();
+        await expect(adminClientsPage.getClientRow(user.email)).toContainText('Bloqué');
+      });
+
+      await test.step('3. Essayer de se connecter avec le client bloqué', async () => {
+        await header.logout();
+        await expect(header.loginLink).toBeVisible();
+        await loginPage.goto();
+        await loginPage.login(user.email, user.password);
+      });
+
+      await test.step('Vérifier que la connexion est refusée', async () => {
+        await expect(loginPage.errorMessage).toHaveText('Ce compte est bloqué. Contactez le service client.');
+      });
+
+      await test.step('4. Se reconnecter en admin et cliquer sur « Débloquer »', async () => {
+        await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(header.accountLink).toBeVisible();
+        await adminClientsPage.goto();
+        await adminClientsPage.unblockClient(user.email);
+        await expect(adminClientsPage.successMessage).toBeVisible();
+        await expect(adminClientsPage.getClientRow(user.email)).toContainText('Actif');
+      });
+
+      await test.step('Vérifier que le client peut de nouveau se connecter', async () => {
+        await header.logout();
+        await expect(header.loginLink).toBeVisible();
+        await loginPage.goto();
+        await loginPage.login(user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
       });
     });
   });
