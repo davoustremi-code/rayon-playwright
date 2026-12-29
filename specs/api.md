@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de l'API de la boutique Rayon (les adresses en /api/ qui renvoient du JSON). Périmètre : produits et catégories, suggestions de recherche, connexion / déconnexion / création de compte, panier et codes promo, commandes, favoris, newsletter, outils de test (remise à zéro, boîte mail) et méthodes HTTP refusées. Les cas viennent du module API de CAS-DE-TEST.md (même ID). Les appels sont faits sans navigateur, sauf API-30 qui vérifie le résultat dans le site. Chaque test a ses propres cookies : un nouveau panier vide et aucune connexion au départ. Les cas qui créent des données (compte, favoris, newsletter) utilisent un nouveau compte ou un nouvel e-mail généré avec Faker, pour ne pas toucher aux données d'Alex. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 32 scénarios (6 P1, 14 P2, 12 P3).
+Plan de test de l'API de la boutique Rayon (les adresses en /api/ qui renvoient du JSON). Périmètre : produits et catégories, suggestions de recherche, connexion / déconnexion / création de compte, panier et codes promo, commandes, favoris, newsletter, outils de test (remise à zéro, boîte mail) et méthodes HTTP refusées. Les cas viennent du module API de CAS-DE-TEST.md (même ID). Les appels sont faits sans navigateur, sauf API-30 qui vérifie le résultat dans le site. Chaque test a ses propres cookies : un nouveau panier vide et aucune connexion au départ. Les cas qui créent des données (compte, favoris, newsletter) utilisent un nouveau compte ou un nouvel e-mail généré avec Faker, pour ne pas toucher aux données d'Alex. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 33 scénarios (6 P1, 14 P2, 13 P3).
 
-**Avancement :** 31 / 32 cas automatisés (P1 : 6/6, P2 : 13/14, P3 : 12/12) dans `tests/api/`. Les 31 sont verts (API-21 depuis la correction de l'anomalie sur le site, voir `specs/anomalies.md`). API-30 et la 2e partie de API-27 (remise à zéro avec le jeton) se font à la main.
+**Avancement :** 32 / 33 cas automatisés (P1 : 6/6, P2 : 13/14, P3 : 13/13) dans `tests/api/`. Les 32 sont verts (API-21 depuis la correction de l'anomalie sur le site, voir `specs/anomalies.md`). API-30 et la 2e partie de API-27 (remise à zéro avec le jeton) se font à la main.
 
 ## Test Scenarios
 
@@ -202,6 +202,17 @@ Scénario: Créer un compte par l'API
 ```
 
 *Remarque : le client est généré avec Faker, un nouveau compte est donc créé à chaque lancement.*
+
+#### API-33 – Création de compte par l'API avec un domaine qui ne reçoit pas d'e-mails (P3) ✅
+
+**File:** `tests/api/auth.spec.ts`
+
+```gherkin
+Scénario: Création de compte par l'API avec un domaine qui ne reçoit pas d'e-mails
+  Quand je crée un compte avec l'e-mail « alex@gmail.fr » (POST /api/register.php) ✅
+  Alors le code de réponse est 422 ✅
+  Et l'erreur sur l'e-mail est « Adresse e-mail invalide. » ✅
+```
 
 ### 4. Panier et codes promo
 

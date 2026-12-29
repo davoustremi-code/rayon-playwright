@@ -100,4 +100,17 @@ test.describe('API - Connexion et comptes', () => {
       expect(body.fields).toHaveProperty('password');
     });
   });
+
+  test("API-33 - Création de compte par l'API avec un domaine qui ne reçoit pas d'e-mails @P3", async ({ request }) => {
+    const user = createUser();
+
+    await test.step('1. et Vérifier POST /api/register.php avec « alex@gmail.fr » : code 422 et une erreur sur email', async () => {
+      const response = await request.post('/api/register.php', {
+        data: { firstName: user.firstName, lastName: user.lastName, email: 'alex@gmail.fr', password: user.password },
+      });
+      const body = await response.json();
+      expect(response.status()).toBe(422);
+      expect(body.fields.email).toBe('Adresse e-mail invalide.');
+    });
+  });
 });

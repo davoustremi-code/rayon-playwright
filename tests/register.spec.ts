@@ -221,6 +221,25 @@ test.describe('Inscription', () => {
       });
     });
 
+    // gmail.fr existe mais refuse tous les e-mails
+    test("INS-19 - E-mail avec un domaine qui ne reçoit pas d'e-mails @P2", async ({ page, registerPage }) => {
+      const user = createUser();
+
+      await test.step('1. Remplir le formulaire avec l\'e-mail « alex@gmail.fr »', async () => {
+        await registerPage.goto();
+        await registerPage.fillRegisterFields(user.firstName, user.lastName, 'alex@gmail.fr', user.password);
+        await registerPage.acceptTerms();
+      });
+
+      await test.step('2. Valider', async () => {
+        await registerPage.clickCreateAccount();
+      });
+
+      await test.step("Vérifier le message « Cette adresse e-mail n'est pas valide. »", async () => {
+        await expect(page.getByText("Cette adresse e-mail n'est pas valide.")).toBeVisible();
+      });
+    });
+
     test('INS-07 - Mot de passe de 7 caractères refusé @P2', async ({ page, registerPage }) => {
       const user = createUser();
 

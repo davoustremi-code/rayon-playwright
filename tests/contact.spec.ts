@@ -166,6 +166,24 @@ test.describe('Contact et newsletter', () => {
         await expect(contactPage.successMessage).toContainText('Merci, votre message a bien été envoyé. Nous vous répondons sous 48 h ouvrées.');
       });
     });
+
+    test("CTC-11 - Contact avec un domaine qui ne reçoit pas d'e-mails @P2", async ({ page, contactPage }) => {
+      const name = faker.person.fullName();
+
+      await test.step('1. et 2. Ouvrir « Contact » et remplir le formulaire avec « alex@gmail.fr »', async () => {
+        await contactPage.goto();
+        // gmail.fr existe mais refuse tous les e-mails
+        await contactPage.fillContactForm(name, 'alex@gmail.fr', 'Question sur un produit', 'Bonjour, ce produit existe-t-il en bleu ?');
+      });
+
+      await test.step('3. Cliquer sur « Envoyer le message »', async () => {
+        await contactPage.clickSend();
+      });
+
+      await test.step('Vérifier « Saisissez une adresse e-mail valide. »', async () => {
+        await expect(page.getByText('Saisissez une adresse e-mail valide.')).toBeVisible();
+      });
+    });
   });
 
   test.describe('Newsletter', () => {
@@ -217,6 +235,27 @@ test.describe('Contact et newsletter', () => {
       await test.step('Vérifier « Saisissez une adresse e-mail valide. » et le champ en erreur', async () => {
         await expect(page.getByRole('contentinfo').getByText('Saisissez une adresse e-mail valide.')).toBeVisible();
         await expect(footer.newsletterInput).toHaveAttribute('aria-invalid', 'true');
+      });
+    });
+
+    test("CTC-12 - Newsletter avec un domaine qui ne reçoit pas d'e-mails @P2", async ({ page, footer }) => {
+      await test.step('1. et 2. Saisir « alex@gmail.fr » et cliquer sur « S\'inscrire »', async () => {
+        // gmail.fr existe mais refuse tous les e-mails
+        await footer.subscribeNewsletter('alex@gmail.fr');
+      });
+
+      await test.step('Vérifier « Saisissez une adresse e-mail valide. »', async () => {
+        await expect(page.getByRole('contentinfo').getByText('Saisissez une adresse e-mail valide.')).toBeVisible();
+      });
+    });
+
+    test("CTC-13 - Newsletter avec un domaine qui n'existe pas @P3", async ({ page, footer }) => {
+      await test.step('1. et 2. Saisir « alex@gmail.con » et cliquer sur « S\'inscrire »', async () => {
+        await footer.subscribeNewsletter('alex@gmail.con');
+      });
+
+      await test.step('Vérifier « Saisissez une adresse e-mail valide. »', async () => {
+        await expect(page.getByRole('contentinfo').getByText('Saisissez une adresse e-mail valide.')).toBeVisible();
       });
     });
   });

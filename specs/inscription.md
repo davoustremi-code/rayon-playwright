@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la création de compte sur la boutique Rayon. Périmètre : création réussie, e-mail de bienvenue, messages d'erreur du formulaire (champs vides, e-mail déjà utilisé ou invalide, règles du mot de passe, conditions, âge minimum), aide à la saisie du mot de passe, newsletter et inscription pendant le tunnel de commande. Les cas viennent du module INS de CAS-DE-TEST.md (même ID). Données : chaque compte est un nouveau client généré avec Faker (e-mail unique en @rayon.test), le compte client du fichier .env sert seulement pour le cas « e-mail déjà utilisé ». Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 18 scénarios (4 P1, 7 P2, 7 P3).
+Plan de test de la création de compte sur la boutique Rayon. Périmètre : création réussie, e-mail de bienvenue, messages d'erreur du formulaire (champs vides, e-mail déjà utilisé ou invalide, règles du mot de passe, conditions, âge minimum), aide à la saisie du mot de passe, newsletter et inscription pendant le tunnel de commande. Les cas viennent du module INS de CAS-DE-TEST.md (même ID). Données : chaque compte est un nouveau client généré avec Faker (e-mail unique en @rayon.test), le compte client du fichier .env sert seulement pour le cas « e-mail déjà utilisé ». Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 19 scénarios (4 P1, 8 P2, 7 P3).
 
-**Avancement :** 17 / 18 cas automatisés (P1 : 4/4, P2 : 7/7, P3 : 6/7) dans `tests/register.spec.ts`. INS-17 se fait à la main.
+**Avancement :** 18 / 19 cas automatisés (P1 : 4/4, P2 : 8/8, P3 : 6/7) dans `tests/register.spec.ts`. INS-17 se fait à la main.
 
 ## Test Scenarios
 
@@ -145,6 +145,18 @@ Scénario: E-mail déjà utilisé écrit en majuscules
 Scénario: E-mail au format invalide
   Étant donné que je suis sur la page « Créer mon compte »
   Quand je remplis le formulaire avec l'e-mail « alex@ » ✅
+  Et que je valide ✅
+  Alors le message « Cette adresse e-mail n'est pas valide. » s'affiche ✅
+```
+
+#### INS-19 – E-mail avec un domaine qui ne reçoit pas d'e-mails (P2) ✅
+
+**File:** `tests/register.spec.ts`
+
+```gherkin
+Scénario: E-mail avec un domaine qui ne reçoit pas d'e-mails
+  Étant donné que je suis sur la page « Créer mon compte »
+  Quand je remplis le formulaire avec l'e-mail « alex@gmail.fr » ✅
   Et que je valide ✅
   Alors le message « Cette adresse e-mail n'est pas valide. » s'affiche ✅
 ```
