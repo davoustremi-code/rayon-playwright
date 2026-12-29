@@ -20,6 +20,7 @@ import { AdminProductPage } from '../pages/AdminProductPage';
 import { AdminOrderPage } from '../pages/AdminOrderPage';
 import { AdminOrdersPage } from '../pages/AdminOrdersPage';
 import { AdminClientsPage } from '../pages/AdminClientsPage';
+import { AdminProductsPage } from '../pages/AdminProductsPage';
 
 type Fixtures = {
   cookieBanner: CookieBanner;
@@ -43,6 +44,7 @@ type Fixtures = {
   adminOrderPage: AdminOrderPage;
   adminOrdersPage: AdminOrdersPage;
   adminClientsPage: AdminClientsPage;
+  adminProductsPage: AdminProductsPage;
 };
 
 const test = base.extend<Fixtures>({
@@ -108,6 +110,9 @@ const test = base.extend<Fixtures>({
   },
   adminClientsPage: async ({ page }, use) => {
     await use(new AdminClientsPage(page));
+  },
+  adminProductsPage: async ({ page }, use) => {
+    await use(new AdminProductsPage(page));
   },
 });
 

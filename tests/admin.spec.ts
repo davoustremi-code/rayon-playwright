@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures/fixtures';
-import { createUser, createAddress, createCard } from '../utils/testData';
+import { createUser, createAddress, createCard, createProduct } from '../utils/testData';
 
 // Tests rangés dans l'ordre du plan specs/back-office.md (même ID que CAS-DE-TEST.md).
 // ADM-01 (visiteur non connecté) est déjà vérifié dans SEC-01 (security.spec.ts).
@@ -173,6 +173,85 @@ test.describe('Back-office', () => {
       });
     });
 
+    // Le cahier utilisait RY-2026-0003 et la glacière, mais d'autres tests s'en servent :
+    // ici un nouveau client commande un hamac, qu'aucun autre test n'achète.
+    test("ADM-18 - Annuler une commande depuis l'admin remet le stock et prévient le client @P2", async ({ browserName, request, registerPage, loginPage, header, productPage, cartPage, checkoutPage, confirmationPage, adminOrderPage }) => {
+      test.skip(browserName !== 'chromium', 'le stock du hamac est comparé avant / après : une seule fois, sur Chromium');
+      const user = createUser();
+      const address = createAddress();
+      const card = createCard();
+      let reference = '';
+      let stockAfterOrder = 0;
+
+      await test.step('Créer un nouveau compte client', async () => {
+        await registerPage.goto();
+        await registerPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await test.step('Commander 1 « Hamac double coton »', async () => {
+        await productPage.goto('hamac-double-coton');
+        await productPage.addToCart();
+        await expect(productPage.addedToCartMessage).toBeVisible();
+        await cartPage.goto();
+        await cartPage.clickCheckout();
+        await checkoutPage.fillStreet(address.street);
+        await checkoutPage.fillZipCode(address.zipCode);
+        await checkoutPage.fillCity(address.city);
+        await checkoutPage.clickGoToShipping();
+        await checkoutPage.chooseStandardShipping();
+        await checkoutPage.clickGoToPayment();
+        await checkoutPage.payWithCard(card.holder, card.number, card.expiry, card.cvc);
+        await expect(confirmationPage.orderReference).toBeVisible();
+        reference = await confirmationPage.orderReference.innerText();
+      });
+
+      await test.step("1. Lire le stock du hamac avec l'API", async () => {
+        const response = await request.get('/api/products.php', { params: { id: 139 } });
+        const data = await response.json();
+        stockAfterOrder = data.stock;
+      });
+
+      await test.step('2. Se connecter avec le compte admin et ouvrir la commande', async () => {
+        await header.logout();
+        await expect(header.loginLink).toBeVisible();
+        await loginPage.goto();
+        await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(header.accountLink).toBeVisible();
+        await adminOrderPage.openOrder(reference);
+        await expect(adminOrderPage.title).toContainText(reference);
+      });
+
+      await test.step('3. Choisir « Annulée » en laissant cochée « Prévenir le client par e-mail »', async () => {
+        await adminOrderPage.chooseCancelledStatus();
+        await expect(adminOrderPage.notifyCheckbox).toBeChecked();
+      });
+
+      await test.step('4. Cliquer sur « Mettre à jour »', async () => {
+        await adminOrderPage.clickUpdate();
+      });
+
+      await test.step('Vérifier le message « Statut mis à jour : Annulée. »', async () => {
+        await expect(adminOrderPage.successMessage).toHaveText('Statut mis à jour : Annulée.');
+      });
+
+      await test.step('Vérifier que le hamac est revenu en stock', async () => {
+        const response = await request.get('/api/products.php', { params: { id: 139 } });
+        const data = await response.json();
+        expect(data.stock).toBe(stockAfterOrder + 1);
+      });
+
+      await test.step("Vérifier que le client a reçu l'e-mail « Votre commande ... est annulée »", async () => {
+        const response = await request.get('/api/mails.php', {
+          params: { to: user.email, type: 'statut_commande' },
+          headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
+        });
+        const mails = await response.json();
+        expect(mails).toHaveLength(1);
+        expect(mails[0].subject).toBe('Votre commande ' + reference + ' est annulée');
+      });
+    });
+
     test('ADM-20 - Réactiver une commande annulée retire le produit du stock @P2', async ({ browserName, request, registerPage, loginPage, header, productPage, cartPage, checkoutPage, confirmationPage, adminOrderPage }) => {
       // on compare le stock avant / après : un seul navigateur, et un produit qu'aucun autre test n'achète
       test.skip(browserName !== 'chromium', 'le stock du plaid est comparé avant / après : une seule fois, sur Chromium');
@@ -248,6 +327,65 @@ test.describe('Back-office', () => {
         await adminOrderPage.chooseCancelledStatus();
         await adminOrderPage.clickUpdate();
         await expect(adminOrderPage.successMessage).toHaveText('Statut mis à jour : Annulée.');
+      });
+    });
+  });
+
+  test.describe('Produits', () => {
+    // Le produit est créé hors ligne : en ligne, il ferait passer le catalogue à 140 produits
+    // et les tests qui attendent 139 produits échoueraient.
+    test('ADM-08 - Créer un produit @P2', async ({ browserName, loginPage, header, adminProductsPage, adminProductPage, searchPage }) => {
+      test.skip(browserName !== 'chromium', 'le test crée un produit dans le back-office : une seule fois, sur Chromium');
+      const product = createProduct();
+
+      await test.step('Se connecter avec le compte admin', async () => {
+        await loginPage.goto();
+        await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(header.accountLink).toBeVisible();
+      });
+
+      await test.step('1. Ouvrir « Produits » puis « Nouveau produit »', async () => {
+        await adminProductsPage.goto();
+        await expect(adminProductsPage.title).toHaveText('Produits');
+        await adminProductsPage.clickNewProduct();
+        await expect(adminProductPage.title).toHaveText('Nouveau produit');
+      });
+
+      await test.step('2. Remplir le formulaire et décocher « En ligne »', async () => {
+        await adminProductPage.fillProductForm(product.name, product.brand, product.subCategory, product.price, product.stock, product.shortDescription);
+        await adminProductPage.uncheckOnline();
+        // important : le produit ne doit jamais apparaître dans la boutique
+        await expect(adminProductPage.onlineCheckbox).not.toBeChecked();
+      });
+
+      await test.step('3. Enregistrer', async () => {
+        await adminProductPage.clickSave();
+      });
+
+      await test.step('Vérifier le message « Produit créé. »', async () => {
+        await expect(adminProductPage.createdMessage).toBeVisible();
+      });
+
+      await test.step('4. Rechercher le produit dans la liste du back-office', async () => {
+        await adminProductsPage.goto();
+        await adminProductsPage.searchProduct(product.name);
+      });
+
+      await test.step("Vérifier le sous-rayon, le prix, le stock et qu'il n'est pas en ligne", async () => {
+        const productRow = adminProductsPage.getProductRow(product.name);
+        await expect(productRow).toContainText('Luminaires');
+        await expect(productRow).toContainText('42,00');
+        await expect(productRow.getByRole('cell', { name: '5', exact: true })).toBeVisible();
+        await expect(productRow.getByRole('cell', { name: 'Non', exact: true })).toBeVisible();
+      });
+
+      await test.step('5. Rechercher le produit dans la boutique', async () => {
+        await header.search(product.name);
+      });
+
+      await test.step("Vérifier que la boutique ne l'affiche pas", async () => {
+        await expect(searchPage.title).toHaveText('Résultats pour « ' + product.name + ' »');
+        await expect(searchPage.noResultTitle).toBeVisible();
       });
     });
   });

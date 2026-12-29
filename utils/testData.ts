@@ -32,3 +32,15 @@ export function createCard() {
     cvc: faker.string.numeric(3),
   };
 }
+
+export function createProduct() {
+  return {
+    // nom unique pour retrouver le produit dans l'admin
+    name: 'Lampe test ' + faker.string.alphanumeric(10).toLowerCase(),
+    brand: 'Lumen',
+    subCategory: 'Maison & déco > Luminaires',
+    price: '42',
+    stock: '5',
+    shortDescription: 'Produit de test',
+  };
+}

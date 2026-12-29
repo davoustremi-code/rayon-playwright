@@ -51,10 +51,11 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
 | **Total** | **316** | **62** | **134** | **120** | **35** | **9** |
 
-## Anomalies connues (corrigées le 16/12/2026)
+## Anomalies connues (corrigées)
 
 - **COO-08 – La fenêtre des préférences reflète le choix enregistré** : Anomalie ergonomique connue : la fenêtre s'ouvrait toujours avec les cases décochées (app.js ne relisait pas le cookie rayon_consent). Enregistrer écrasait alors le choix précédent sans que l'utilisateur s'en rende compte.
 - **PRO-14 – BIENVENUE10 est refusé à un client qui a déjà commandé** : Anomalie métier : la règle « première commande / valable une fois » était annoncée mais jamais contrôlée (cart.php ne vérifiait ni les commandes passées ni l'usage du code). Le code était accepté à chaque commande.
+- **ADM-08 – Créer un produit** : Anomalie majeure : enregistrer un nouveau produit donnait une erreur 500 et une page vide, le produit n'était pas créé (admin/produit.php utilisait la fonction iconv, qui ne marche pas sur le NAS). Corrigée le 30/12/2026.
 
 ---
 
@@ -4737,26 +4738,28 @@ Le statut devient « Livrée » et aucun nouvel e-mail n'est envoyé au client.
 
 **Préconditions** : Connecté avec le compte admin
 
-**Données de test** : Nom : Lampe test Playwright  
-Marque : Lumen  
-Sous-rayon : Maison & déco > Luminaires  
-Prix : 42  
-Stock : 5  
+**Données de test** : Nom : « Lampe test » suivi d'un code unique (généré avec Faker)  
+Marque : Lumen  
+Sous-rayon : Maison & déco > Luminaires  
+Prix : 42  
+Stock : 5  
 Accroche : Produit de test
 
 **Étapes**
 
 1. Ouvrir « Produits » puis « Nouveau produit »
-2. Remplir le formulaire en cochant « En ligne »
+2. Remplir le formulaire en décochant « En ligne »
 3. Enregistrer
-4. Rechercher le produit dans la boutique
+4. Rechercher le produit dans la liste du back-office
+5. Rechercher le produit dans la boutique
 
 **Résultat attendu**
 
-Le message « Produit créé. » s'affiche.  
-Le produit est trouvé par la recherche et sa fiche affiche le prix saisi.
+Le message « Produit créé. » s'affiche.  
+Le produit est dans la liste du back-office avec le prix 42,00 €, le stock 5 et « En ligne : Non ».  
+La boutique ne le trouve pas : « Aucun produit ne correspond » s'affiche.
 
-> **Remarque** : Attention : créer un produit fait passer le catalogue à 140 produits et Luminaires à 6. NAV-03, NAV-05, NAV-16 et API-02 échouent jusqu'à la prochaine remise à zéro : exécuter ce cas en fin de campagne.
+> **Remarque** : Le produit est créé hors ligne. En ligne, il ferait passer le catalogue à 140 produits et Luminaires à 6, et NAV-03, NAV-05, NAV-16 et API-02 échoueraient. La mise en ligne d'un produit sera vérifiée avec ADM-11 et ADM-12. Le site ne permet pas de supprimer un produit : chaque lancement en laisse un, hors ligne.
 
 ### ADM-09 – Créer un produit avec un formulaire vide
 
@@ -4932,14 +4935,14 @@ La page de connexion affiche « Données remises à zéro : 139 produits, 4 comp
 
 `P2` · Passant · UI + API · Modifie les données : Oui · **Nouveau**
 
-**Préconditions** : Connecté avec le compte admin
+**Préconditions** : Un nouveau client (généré avec Faker) a commandé 1 « Hamac double coton », puis connexion avec le compte admin
 
-**Données de test** : Commande : RY-2026-0003 (contient 1 « Glacière rigide 25 L »)
+**Données de test** : Produit : Hamac double coton (59 €)
 
 **Étapes**
 
-1. Lire le stock de la « Glacière rigide 25 L » avec /api/products.php?id=91
-2. Ouvrir RY-2026-0003 dans Commandes
+1. Lire le stock du « Hamac double coton » avec /api/products.php?id=139
+2. Ouvrir la commande du client dans Commandes
 3. Choisir « Annulée » en laissant cochée « Prévenir le client par e-mail »
 4. Cliquer sur « Mettre à jour »
 5. Relire le stock et les e-mails du client de type statut_commande
@@ -4947,8 +4950,10 @@ La page de connexion affiche « Données remises à zéro : 139 produits, 4 comp
 **Résultat attendu**
 
 Le message « Statut mis à jour : Annulée. » s'affiche.  
-Le stock de la glacière passe de 18 à 19.  
-Un e-mail de sujet « Votre commande RY-2026-0003 est annulée » est envoyé au client.
+Le stock du hamac augmente de 1.  
+Un e-mail de sujet « Votre commande RY-... est annulée » est envoyé au client.
+
+> **Remarque** : Commande changée (RY-2026-0003 → commande d'un nouveau client) : RY-2026-0003 doit rester « En préparation » pour CPT-01 et CPT-02, et la glacière sert à d'autres tests.
 
 ### ADM-19 – Un produit retiré disparaît du panier d'un client
 
