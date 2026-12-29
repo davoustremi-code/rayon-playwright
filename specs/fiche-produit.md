@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la fiche d'un produit de la boutique Rayon. Périmètre : informations affichées, fil d'Ariane, galerie d'images, choix des options, quantité, stock, ajout au panier, onglets (description, caractéristiques, avis), dépôt d'un avis, produits du même rayon, lien de la marque, information de livraison et produit inexistant. Les cas viennent du module PDP de CAS-DE-TEST.md (même ID), plus NAV-11 (fil d'Ariane). Hypothèse de départ : visiteur non connecté, cookies acceptés, sauf mention contraire. Les cas qui publient un avis (PDP-17, PDP-19) se font avec un nouveau compte créé pour le test, et seulement sur Chromium pour ne pas publier 3 avis en même temps. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 26 scénarios (4 P1, 12 P2, 10 P3).
+Plan de test de la fiche d'un produit de la boutique Rayon. Périmètre : informations affichées, fil d'Ariane, galerie d'images, choix des options, quantité, stock, ajout au panier, onglets (description, caractéristiques, avis), dépôt d'un avis, produits du même rayon, lien de la marque, information de livraison et produit inexistant. Les cas viennent du module PDP de CAS-DE-TEST.md (même ID), plus NAV-11 (fil d'Ariane). Hypothèse de départ : visiteur non connecté, cookies acceptés, sauf mention contraire. Les cas qui publient un avis (PDP-17, PDP-19) se font avec un nouveau compte créé pour le test, et seulement sur Chromium pour ne pas publier 3 avis en même temps. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 27 scénarios (4 P1, 13 P2, 10 P3).
 
-**Avancement :** 26 / 26 cas automatisés (P1 : 4/4, P2 : 12/12, P3 : 10/10) dans `tests/product.spec.ts` (PDP-01 est dans `tests/smoke.spec.ts`)
+**Avancement :** 27 / 27 cas automatisés (P1 : 4/4, P2 : 13/13, P3 : 10/10) dans `tests/product.spec.ts` (PDP-01 est dans `tests/smoke.spec.ts`)
 
 ## Test Scenarios
 
@@ -56,6 +56,18 @@ Scénario: La galerie change l'image principale
   Quand je clique sur la 2e petite image ✅
   Alors l'image principale change ✅
   Et la 2e petite image est indiquée comme sélectionnée ✅
+```
+
+#### PDP-26 – La photo du produit s'affiche sur la fiche (P2) ✅
+
+**File:** `tests/product.spec.ts`
+
+```gherkin
+Scénario: La photo du produit s'affiche sur la fiche
+  Étant donné que je suis un visiteur
+  Quand j'ouvre la fiche du produit « Tapis de yoga 6 mm » ✅
+  Alors l'image principale est la photo du produit et elle est bien chargée ✅
+  Et il n'y a pas de petites images à côté ✅
 ```
 
 #### PDP-23 – L'information de livraison dépend du prix (P3) ✅
