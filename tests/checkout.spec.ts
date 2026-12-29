@@ -730,7 +730,7 @@ test.describe('Commande', () => {
       // PAY-07 (carte qui expire le mois en cours) n'est pas automatisé : il faudrait calculer le mois et l'année
       // du jour, avec du JavaScript qu'on n'a pas vu en formation. Il est vérifié à la main.
 
-      test('PAY-13 - Paiement par PayPal @P2', async ({ productPage, cartPage, checkoutPage, confirmationPage, accountPage }) => {
+      test('PAY-13 - Paiement par PayPal @P2', async ({ page, productPage, cartPage, checkoutPage, confirmationPage, accountPage }) => {
         const address = createAddress();
 
         await test.step("Aller jusqu'à l'étape Paiement avec la lampe", async () => {
@@ -748,6 +748,8 @@ test.describe('Commande', () => {
         });
 
         await test.step('1. Cocher « PayPal »', async () => {
+          // on attend que la page soit bien chargée, sinon le formulaire de carte reste affiché
+          await page.waitForLoadState();
           await checkoutPage.choosePaypal();
         });
 
