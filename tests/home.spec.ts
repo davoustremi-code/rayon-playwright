@@ -76,6 +76,34 @@ test.describe('Accueil', () => {
         await expect(loginPage.title).toHaveText('Se connecter');
       });
     });
+
+    test('3.9 - Le mode sombre reste après un rechargement @P2', async ({ page, header }) => {
+      await test.step('1. Cliquer sur la lune', async () => {
+        await header.clickThemeButton();
+      });
+
+      await test.step('Vérifier que le site est en mode sombre', async () => {
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        await expect(header.themeButton).toHaveAttribute('aria-label', 'Passer en mode clair');
+      });
+
+      await test.step('2. Recharger la page', async () => {
+        await page.reload();
+      });
+
+      await test.step('Vérifier que le site est toujours en mode sombre', async () => {
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      });
+
+      await test.step('3. Cliquer sur le soleil', async () => {
+        await header.clickThemeButton();
+      });
+
+      await test.step('Vérifier que le site est revenu en mode clair', async () => {
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+        await expect(header.themeButton).toHaveAttribute('aria-label', 'Passer en mode sombre');
+      });
+    });
   });
 
   test.describe('Menu principal', () => {

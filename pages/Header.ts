@@ -22,6 +22,8 @@ export class Header {
   readonly myFavoritesLinks: Locator;
   readonly adminMenuLink: Locator;
   readonly logoutButton: Locator;
+  // bouton lune / soleil pour changer de mode
+  readonly themeButton: Locator;
   // barre de recherche et suggestions
   readonly searchInput: Locator;
   readonly searchButton: Locator;
@@ -57,6 +59,7 @@ export class Header {
     this.myFavoritesLinks = accountArea.getByRole('link', { name: 'Mes favoris' });
     this.adminMenuLink = accountArea.getByRole('link', { name: 'Administration' });
     this.logoutButton = accountArea.getByRole('button', { name: 'Se déconnecter' });
+    this.themeButton = page.getByTestId('theme-toggle');
 
     this.searchInput = page.getByRole('searchbox', { name: 'Rechercher un produit' });
     this.searchButton = page.getByRole('button', { name: 'Lancer la recherche' });
@@ -68,6 +71,21 @@ export class Header {
 
   async hoverAccount() {
     await this.accountLink.hover();
+  }
+
+  // descend la souris petit à petit jusqu'à « Mes commandes », comme un vrai client
+  // (un hover() saute directement sur le lien et ne voit pas si le sous-menu se ferme en route)
+  async moveMouseToMyOrders() {
+    const box = await this.myOrdersMenuLink.boundingBox();
+    await this.page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2, { steps: 50 });
+  }
+
+  async clickMyOrders() {
+    await this.myOrdersMenuLink.click();
+  }
+
+  async clickThemeButton() {
+    await this.themeButton.click();
   }
 
   // le bouton « Se déconnecter » est dans le menu qui s'ouvre au survol de « Bonjour ... »

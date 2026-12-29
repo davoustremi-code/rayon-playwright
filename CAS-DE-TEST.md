@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (colonnes Statut, Fichier spec et Commentaire).
 
-- **313 cas** : 281 cas d'origine, dont 9 corrigés, et 32 nouveaux.
+- **315 cas** : 281 cas d'origine, dont 9 corrigés, et 34 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -30,7 +30,7 @@ La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (c
 
 | Module | Cas | P1 | P2 | P3 | Nouveaux | Corrigés |
 |---|---:|---:|---:|---:|---:|---:|
-| [NAV – Navigation et accueil](#nav--navigation-et-accueil) | 17 | 3 | 5 | 9 | 2 | 0 |
+| [NAV – Navigation et accueil](#nav--navigation-et-accueil) | 18 | 3 | 6 | 9 | 3 | 0 |
 | [COO – Cookies](#coo--cookies) | 8 | 2 | 2 | 4 | 1 | 0 |
 | [REC – Recherche](#rec--recherche) | 15 | 2 | 6 | 7 | 4 | 1 |
 | [CAT – Catalogue](#cat--catalogue) | 23 | 4 | 12 | 7 | 3 | 0 |
@@ -42,14 +42,14 @@ La source de vérité pour le suivi reste l'Excel `Cahier-de-test-Rayon.xlsx` (c
 | [MDP – Mot de passe oublié](#mdp--mot-de-passe-oublie) | 12 | 3 | 3 | 6 | 1 | 0 |
 | [CMD – Tunnel de commande](#cmd--tunnel-de-commande) | 19 | 4 | 10 | 5 | 1 | 0 |
 | [PAY – Paiement](#pay--paiement) | 20 | 7 | 6 | 7 | 2 | 1 |
-| [CPT – Espace client](#cpt--espace-client) | 25 | 2 | 12 | 11 | 2 | 2 |
+| [CPT – Espace client](#cpt--espace-client) | 26 | 2 | 13 | 11 | 3 | 2 |
 | [CTC – Contact et newsletter](#ctc--contact-et-newsletter) | 13 | 0 | 7 | 6 | 4 | 0 |
 | [PAG – Pages d'information](#pag--pages-dinformation) | 5 | 0 | 1 | 4 | 0 | 1 |
 | [ADM – Back-office](#adm--back-office) | 20 | 3 | 9 | 8 | 3 | 3 |
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **313** | **62** | **131** | **120** | **32** | **9** |
+| **Total** | **315** | **62** | **133** | **120** | **34** | **9** |
 
 ## Anomalies connues (corrigées le 16/12/2026)
 
@@ -368,6 +368,25 @@ La pagination propose 12 pages.
 
 La page « Tout le catalogue » s'affiche.  
 La liste « Trier par » indique « Meilleures notes ».
+
+### NAV-18 – Le mode sombre reste après un rechargement
+
+`P2` · Passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Visiteur non connecté, site en mode clair
+
+**Données de test** : –
+
+**Étapes**
+
+1. Cliquer sur la lune dans l'en-tête
+2. Recharger la page
+3. Cliquer sur le soleil
+
+**Résultat attendu**
+
+Le site passe en mode sombre et y reste après le rechargement.  
+Un clic sur le soleil le remet en mode clair.
 
 ---
 
@@ -4214,6 +4233,25 @@ Le bouton « Annuler la commande » n'est pas affiché.
 **Résultat attendu**
 
 Les chiffres indiquent 2 commandes et 206,00 € d'achats : la commande annulée RY-2026-0005 (1 899,00 €) n'est pas comptée.
+
+### CPT-26 – Le sous-menu du compte reste ouvert quand la souris descend
+
+`P2` · Passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Connecté avec le compte client
+
+**Données de test** : Compte client
+
+**Étapes**
+
+1. Survoler « Bonjour Alex »
+2. Descendre la souris petit à petit jusqu'à « Mes commandes »
+3. Cliquer sur « Mes commandes »
+
+**Résultat attendu**
+
+Le sous-menu reste ouvert pendant toute la descente.  
+Les 3 commandes du client s'affichent.
 
 ---
 

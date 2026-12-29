@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre : bandeau d'annonces, en-tête (logo, recherche, Mon espace), menu principal et sous-menus, hero, tuiles d'accès rapide, sections produits (La sélection du moment, Les plus fortes baisses, Nouveautés, Les mieux notés), bandeau code promo, engagements et pied de page. Pour les liens qui quittent l'accueil, on vérifie seulement le titre principal de la page cible. Hors périmètre : création de compte, commande, inscription réelle à la newsletter, application du code BIENVENUE10. Les cas déjà couverts dans CAS-DE-TEST.md par les modules COO (cookies), REC (recherche), PAN (panier), CPT (favoris), CTC (newsletter) et RES (responsive et accessibilité) ne sont pas repris ici. Hypothèse de départ : navigateur neuf, sans session, cookies acceptés par le seed (sauf le cas 1.6 qui part d'un contexte vierge sans passer par le seed). Priorités (mêmes règles que CAS-DE-TEST.md) : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 54 scénarios (3 P1, 18 P2, 33 P3).
+Plan de test de la page d'accueil (/) de la boutique en ligne Rayon. Périmètre : bandeau d'annonces, en-tête (logo, recherche, Mon espace), menu principal et sous-menus, hero, tuiles d'accès rapide, sections produits (La sélection du moment, Les plus fortes baisses, Nouveautés, Les mieux notés), bandeau code promo, engagements et pied de page. Pour les liens qui quittent l'accueil, on vérifie seulement le titre principal de la page cible. Hors périmètre : création de compte, commande, inscription réelle à la newsletter, application du code BIENVENUE10. Les cas déjà couverts dans CAS-DE-TEST.md par les modules COO (cookies), REC (recherche), PAN (panier), CPT (favoris), CTC (newsletter) et RES (responsive et accessibilité) ne sont pas repris ici. Hypothèse de départ : navigateur neuf, sans session, cookies acceptés par le seed (sauf le cas 1.6 qui part d'un contexte vierge sans passer par le seed). Priorités (mêmes règles que CAS-DE-TEST.md) : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 55 scénarios (3 P1, 19 P2, 33 P3).
 
-**Avancement :** 21 / 54 cas automatisés (P1 : 3/3, P2 : 18/18, P3 : 0/33) dans `tests/home.spec.ts`
+**Avancement :** 22 / 55 cas automatisés (P1 : 3/3, P2 : 19/19, P3 : 0/33) dans `tests/home.spec.ts`
 
 ## Test Scenarios
 
@@ -135,6 +135,23 @@ Scénario: Lien « Mes favoris » pour un visiteur non connecté
   Alors je suis renvoyé vers la page « Se connecter » ✅
   Et le message « Connectez-vous pour accéder à cette page. » est affiché ✅
 ```
+
+#### 3.9. 3.9 Le mode sombre reste après un rechargement (P2) ✅
+
+**File:** `tests/home.spec.ts`
+
+```gherkin
+Scénario: Le mode sombre reste après un rechargement
+  Étant donné que je suis sur la page d'accueil en mode clair
+  Quand je clique sur la lune dans l'en-tête ✅
+  Alors le site passe en mode sombre ✅
+  Quand je recharge la page ✅
+  Alors le site est toujours en mode sombre ✅
+  Quand je clique sur le soleil ✅
+  Alors le site revient en mode clair ✅
+```
+
+*Remarque : même cas que NAV-18 dans CAS-DE-TEST.md.*
 
 ### 4. 4. Menu principal et sous-menus
 
