@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la page « Mon compte » de la boutique Rayon. Périmètre : tableau de bord, liste et détail des commandes, annulation d'une commande, informations personnelles, changement de mot de passe, adresses et favoris. Les cas viennent du module CPT de CAS-DE-TEST.md (même ID). Données : les cas qui regardent seulement utilisent le compte client (Alex) ou le compte de Marie du fichier .env ; tous les cas qui modifient quelque chose (informations, mot de passe, adresses, favoris, annulation) utilisent un nouveau client créé avec Faker, pour qu'Alex garde toujours ses 3 commandes, ses 2 adresses et ses 3 favoris. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 25 scénarios (2 P1, 12 P2, 11 P3).
+Plan de test de la page « Mon compte » de la boutique Rayon. Périmètre : tableau de bord, liste et détail des commandes, annulation d'une commande, informations personnelles, changement de mot de passe, adresses et favoris. Les cas viennent du module CPT de CAS-DE-TEST.md (même ID). Données : les cas qui regardent seulement utilisent le compte client (Alex) ou le compte de Marie du fichier .env ; tous les cas qui modifient quelque chose (informations, mot de passe, adresses, favoris, annulation) utilisent un nouveau client créé avec Faker, pour qu'Alex garde toujours ses 3 commandes, ses 2 adresses et ses 3 favoris. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 26 scénarios (2 P1, 13 P2, 11 P3).
 
-**Avancement :** 25 / 25 cas automatisés (P1 : 2/2, P2 : 12/12, P3 : 11/11) dans `tests/account.spec.ts`
+**Avancement :** 26 / 26 cas automatisés (P1 : 2/2, P2 : 13/13, P3 : 11/11) dans `tests/account.spec.ts`
 
 ## Test Scenarios
 
@@ -147,6 +147,20 @@ Scénario: Compte sans favori ni commande
   Alors « Aucun favori » s'affiche avec « Touchez le cœur d'un produit pour le retrouver ici. » ✅
   Quand j'ouvre « Mes commandes » ✅
   Alors « Aucune commande pour le moment » s'affiche avec le bouton « Commencer mes achats » ✅
+```
+
+#### CPT-26 – Le sous-menu du compte reste ouvert quand la souris descend (P2) ✅
+
+**File:** `tests/account.spec.ts`
+
+```gherkin
+Scénario: Le sous-menu du compte reste ouvert quand la souris descend
+  Étant donné que je suis connecté avec le compte client
+  Quand je survole « Bonjour Alex » ✅
+  Et que je descends la souris petit à petit jusqu'à « Mes commandes » ✅
+  Alors le sous-menu est toujours ouvert ✅
+  Quand je clique sur « Mes commandes » ✅
+  Alors mes 3 commandes sont affichées ✅
 ```
 
 ### 2. Mes informations

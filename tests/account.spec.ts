@@ -130,6 +130,29 @@ test.describe('Espace client', () => {
           await expect(accountPage.cancelOrderButton).toHaveCount(0);
         });
       });
+
+      test('CPT-26 - Le sous-menu du compte reste ouvert quand la souris descend @P2', async ({ header, accountPage }) => {
+        await test.step('1. Survoler « Bonjour Alex »', async () => {
+          await header.hoverAccount();
+          await expect(header.myOrdersMenuLink).toBeVisible();
+        });
+
+        await test.step("2. Descendre la souris petit à petit jusqu'à « Mes commandes »", async () => {
+          await header.moveMouseToMyOrders();
+        });
+
+        await test.step('Vérifier que le sous-menu est toujours ouvert', async () => {
+          await expect(header.myOrdersMenuLink).toBeVisible();
+        });
+
+        await test.step('3. Cliquer sur « Mes commandes »', async () => {
+          await header.clickMyOrders();
+        });
+
+        await test.step('Vérifier que les 3 commandes sont affichées', async () => {
+          await expect(accountPage.orderDetailLinks).toHaveCount(3);
+        });
+      });
     });
 
     test.describe('Mes informations', () => {
