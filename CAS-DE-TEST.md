@@ -4759,7 +4759,7 @@ Le message « Produit créé. » s'affiche.
 Le produit est dans la liste du back-office avec le prix 42,00 €, le stock 5 et « En ligne : Non ».  
 La boutique ne le trouve pas : « Aucun produit ne correspond » s'affiche.
 
-> **Remarque** : Le produit est créé hors ligne. En ligne, il ferait passer le catalogue à 140 produits et Luminaires à 6, et NAV-03, NAV-05, NAV-16 et API-02 échoueraient. La mise en ligne d'un produit sera vérifiée avec ADM-11 et ADM-12. Le site ne permet pas de supprimer un produit : chaque lancement en laisse un, hors ligne.
+> **Remarque** : Le produit est créé hors ligne. En ligne, il ferait passer le catalogue à 140 produits et Luminaires à 6, et NAV-03, NAV-05, NAV-16 et API-02 échoueraient. La mise en ligne d'un produit est vérifiée avec ADM-11 et ADM-12. Le site ne permet pas de supprimer un produit : chaque lancement en laisse un, hors ligne.
 
 ### ADM-09 – Créer un produit avec un formulaire vide
 
@@ -4802,21 +4802,23 @@ Le message « Le prix barré doit être supérieur au prix. » s'affiche.
 
 **Préconditions** : Connecté avec le compte admin
 
-**Données de test** : Produit : Sérum vitamine C  
-Stock : 0
+**Données de test** : Produit : Produit réservé aux tests (hors ligne par défaut)  
+Stock : 5 puis 0
 
 **Étapes**
 
-1. Modifier « Sérum vitamine C » avec un stock de 0
-2. Enregistrer
-3. Ouvrir sa fiche dans la boutique
+1. Mettre « Produit réservé aux tests » en ligne avec un stock de 5
+2. Ouvrir sa fiche dans la boutique
+3. Modifier le produit avec un stock de 0 et enregistrer
+4. Ouvrir de nouveau sa fiche dans la boutique
 
 **Résultat attendu**
 
-Le message « Produit enregistré. » s'affiche.  
-La fiche affiche « Rupture de stock » et le bouton « Indisponible ».
+Avec un stock de 5, la fiche affiche « En stock » et le bouton « Ajouter au panier ».  
+Le message « Produit enregistré. » s'affiche.  
+Avec un stock de 0, la fiche affiche « Rupture de stock » et le bouton « Indisponible ».
 
-> **Remarque** : Produit changé (Lampe Arco → Sérum vitamine C) : la lampe est utilisée par une vingtaine de cas, dont plusieurs P1.
+> **Remarque** : Produit changé (Sérum vitamine C → Produit réservé aux tests) : le sérum est utilisé par les tests de la page d'accueil. Le produit est remis hors ligne à la fin. Ce cas est lancé après tous les autres, car la boutique passe à 140 produits quand il est en ligne.
 
 ### ADM-12 – Retirer un produit de la boutique
 
@@ -4824,20 +4826,22 @@ La fiche affiche « Rupture de stock » et le bouton « Indisponible ».
 
 **Préconditions** : Connecté avec le compte admin
 
-**Données de test** : Produit : Sac cabas en toile
+**Données de test** : Produit : Produit réservé aux tests (hors ligne par défaut)
 
 **Étapes**
 
-1. Ouvrir « Sac cabas en toile » dans Produits
-2. Cliquer sur « Retirer de la boutique » et accepter
-3. Rechercher « cabas » dans la boutique
+1. Mettre « Produit réservé aux tests » en ligne
+2. Le rechercher dans la boutique
+3. Dans l'admin, cliquer sur « Retirer de la boutique » et accepter
+4. Le rechercher de nouveau dans la boutique
+5. Ouvrir son ancienne adresse
 
 **Résultat attendu**
 
 Le message « Produit retiré de la boutique (désactivé). » s'affiche.  
-La recherche ne trouve plus le sac cabas et son ancienne adresse affiche la page d'erreur 404.
+La recherche trouve le produit avant le retrait, mais plus après, et son ancienne adresse affiche la page d'erreur 404.
 
-> **Remarque** : Produit changé (Vase en grès Terra → Sac cabas en toile) : le vase est utilisé par PAN-02, PAN-04, PAN-07, PDP-23, CPT-21 et API-25.
+> **Remarque** : Produit changé (Sac cabas en toile → Produit réservé aux tests) : le sac est utilisé par les promotions de la page d'accueil. Ce cas est lancé après tous les autres, comme ADM-11.
 
 ### ADM-13 – Bloquer puis débloquer un client
 

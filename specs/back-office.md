@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 6 cas P2 (ADM-03, ADM-04, ADM-08, ADM-13, ADM-18 et ADM-20). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 20 scénarios (3 P1, 9 P2, 8 P3).
+Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 8 cas P2 (ADM-03, ADM-04, ADM-08, ADM-11, ADM-12, ADM-13, ADM-18 et ADM-20). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 20 scénarios (3 P1, 9 P2, 8 P3).
 
-**Avancement :** 9 / 20 cas automatisés (P1 : 3/3, P2 : 6/9, P3 : 0/8) dans `tests/admin.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
+**Avancement :** 11 / 20 cas automatisés (P1 : 3/3, P2 : 8/9, P3 : 0/8) dans `tests/admin.spec.ts` et `tests/adminproduct.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
 
 ## Test Scenarios
 
@@ -131,9 +131,42 @@ Scénario: Créer un produit
   Alors aucun produit n'est trouvé ✅
 ```
 
-*Remarque : le produit est créé hors ligne pour ne pas changer le nombre de produits de la boutique (139). La mise en ligne d'un produit sera vérifiée avec ADM-11 et ADM-12. Le site ne permet pas de supprimer un produit : chaque lancement en laisse un, hors ligne. Il est lancé seulement sur Chromium.*
+*Remarque : le produit est créé hors ligne pour ne pas changer le nombre de produits de la boutique (139). La mise en ligne d'un produit est vérifiée avec ADM-11 et ADM-12. Le site ne permet pas de supprimer un produit : chaque lancement en laisse un, hors ligne. Il est lancé seulement sur Chromium.*
 
 *Remarque : la création d'un produit donnait une erreur 500, c'est corrigé sur le site depuis le 30/12/2026.*
+
+#### ADM-11 – Mettre un produit en rupture de stock (P2) ✅
+
+**File:** `tests/adminproduct.spec.ts`
+
+```gherkin
+Scénario: Mettre un produit en rupture de stock
+  Étant donné que je suis connecté avec le compte admin ✅
+  Et que « Produit réservé aux tests » est en ligne avec un stock de 5 ✅
+  Quand j'ouvre sa fiche dans la boutique ✅
+  Alors elle affiche « En stock » et le bouton « Ajouter au panier » ✅
+  Quand je modifie son stock à 0 dans l'admin ✅
+  Alors le message « Produit enregistré. » s'affiche ✅
+  Et sa fiche affiche « Rupture de stock » et le bouton « Indisponible » ✅
+```
+
+#### ADM-12 – Retirer un produit de la boutique (P2) ✅
+
+**File:** `tests/adminproduct.spec.ts`
+
+```gherkin
+Scénario: Retirer un produit de la boutique
+  Étant donné que je suis connecté avec le compte admin ✅
+  Et que « Produit réservé aux tests » est en ligne ✅
+  Quand je le recherche dans la boutique ✅
+  Alors la recherche le trouve ✅
+  Quand je clique sur « Retirer de la boutique » et que j'accepte la confirmation ✅
+  Alors le message « Produit retiré de la boutique (désactivé). » s'affiche ✅
+  Et la recherche ne le trouve plus ✅
+  Et son ancienne adresse affiche la page d'erreur 404 ✅
+```
+
+*Remarque : ADM-11 et ADM-12 utilisent « Produit réservé aux tests », créé dans l'admin et hors ligne par défaut. Ils sont lancés après tous les autres tests, sur Chromium (projet `admin-produit`), car la boutique passe à 140 produits pendant quelques secondes. Si un autre test échoue, ils ne sont pas lancés. Pour les lancer seuls : `npx playwright test --project=admin-produit --no-deps`.*
 
 ### 5. Clients
 

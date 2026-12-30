@@ -8,6 +8,7 @@ export class AdminProductsPage {
   readonly searchInput: Locator;
   readonly filterButton: Locator;
   readonly newProductLink: Locator;
+  readonly removedMessage: Locator;
 
   // 2. Constructeur : on définit les locators
   constructor(page: Page) {
@@ -17,6 +18,8 @@ export class AdminProductsPage {
     this.searchInput = page.getByPlaceholder('Nom, référence, marque');
     this.filterButton = page.getByRole('button', { name: 'Filtrer' });
     this.newProductLink = page.getByRole('link', { name: 'Nouveau produit' });
+    // message affiché dans la liste après « Retirer de la boutique »
+    this.removedMessage = page.getByText('Produit retiré de la boutique (désactivé).');
   }
 
   // 3. Méthodes : les actions
