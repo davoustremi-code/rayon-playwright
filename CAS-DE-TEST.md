@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **317 cas** : 281 cas d'origine, dont 9 corrigés, et 36 nouveaux.
+- **318 cas** : 281 cas d'origine, dont 9 corrigés, et 37 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -33,7 +33,7 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [NAV – Navigation et accueil](#nav--navigation-et-accueil) | 18 | 3 | 6 | 9 | 3 | 0 |
 | [COO – Cookies](#coo--cookies) | 8 | 2 | 2 | 4 | 1 | 0 |
 | [REC – Recherche](#rec--recherche) | 15 | 2 | 6 | 7 | 4 | 1 |
-| [CAT – Catalogue](#cat--catalogue) | 23 | 4 | 12 | 7 | 3 | 0 |
+| [CAT – Catalogue](#cat--catalogue) | 24 | 4 | 13 | 7 | 4 | 0 |
 | [PDP – Fiche produit](#pdp--fiche-produit) | 27 | 4 | 13 | 10 | 3 | 1 |
 | [PAN – Panier](#pan--panier) | 15 | 8 | 6 | 1 | 0 | 0 |
 | [PRO – Codes promo](#pro--codes-promo) | 14 | 4 | 8 | 2 | 2 | 0 |
@@ -49,7 +49,7 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **317** | **62** | **135** | **120** | **36** | **9** |
+| **Total** | **318** | **62** | **136** | **120** | **37** | **9** |
 
 ## Anomalies connues (corrigées)
 
@@ -1220,6 +1220,28 @@ Le bloc « Aucun produit ne correspond » s'affiche avec le bouton « Effacer le
 
 Le nombre affiché à côté de « Pas Léger » est 4.  
 Après application, le compteur indique « 4 produits » : les deux valeurs concordent.
+
+### CAT-24 – Filtre par rayon sur les nouveautés et les promos
+
+`P2` · Passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Visiteur non connecté
+
+**Données de test** : Rayon : Cuisine
+
+**Étapes**
+
+1. Ouvrir l'accueil et cliquer sur « Les nouveautés »
+2. Cocher le rayon « Cuisine » et appliquer les filtres
+3. Revenir à l'accueil et cliquer sur « Voir les promos »
+4. Choisir « Prix croissant » dans « Trier par »
+5. Cocher le rayon « Cuisine » et appliquer les filtres
+
+**Résultat attendu**
+
+Les filtres proposent les 8 rayons à la place des marques.  
+Nouveautés : le compteur indique « 16 produits », une pastille « Cuisine » apparaît et les produits restent triés par nouveauté.  
+Promotions : le compteur indique « 5 produits » et les produits restent triés par prix croissant.
 
 ---
 

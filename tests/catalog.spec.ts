@@ -247,6 +247,64 @@ test.describe('Catalogue', () => {
       });
     });
 
+    test('CAT-24 - Filtre par rayon sur les nouveautés et les promos @P2', async ({ page, homePage, catalogPage }) => {
+      await test.step('1. Cliquer sur « Les nouveautés »', async () => {
+        await homePage.goToNewProducts();
+      });
+
+      await test.step('Vérifier que les filtres proposent les rayons à la place des marques', async () => {
+        await expect(catalogPage.title).toHaveText('Nouveautés');
+        await expect(catalogPage.rayonFilter.getByRole('checkbox')).toHaveCount(8);
+        await expect(catalogPage.brandFilter).toBeHidden();
+      });
+
+      await test.step('2. Cocher le rayon « Cuisine » et appliquer les filtres', async () => {
+        await catalogPage.checkRayon('Cuisine');
+        await catalogPage.applyFilters();
+      });
+
+      await test.step('Vérifier les 16 produits de Cuisine, toujours triés par nouveauté', async () => {
+        await expect(catalogPage.productCount).toHaveText('16 produits');
+        await expect(catalogPage.getActiveFilterChip('Cuisine')).toBeVisible();
+        await expect(catalogPage.sortSelect).toHaveValue('nouveautes');
+        await expect(catalogPage.productNames.nth(0)).toHaveText('Lot de 6 verres à vin Cristal');
+        await expect(catalogPage.productNames.nth(1)).toHaveText('Carafe en verre Source');
+        await expect(catalogPage.productNames.nth(2)).toHaveText('Balance de cuisine Précis');
+      });
+
+      await test.step("3. Revenir à l'accueil et cliquer sur « Voir les promos »", async () => {
+        await homePage.goto();
+        await homePage.goToPromos();
+        await expect(catalogPage.title).toHaveText('Promotions');
+      });
+
+      await test.step('4. Choisir « Prix croissant »', async () => {
+        // on attend que la page soit bien chargée, sinon le choix du tri ne fait rien
+        await page.waitForLoadState();
+        await catalogPage.sortBy('Prix croissant');
+        // la première promo devient la moins chère : la page triée est affichée
+        await expect(catalogPage.productPrices.first()).toContainText('12,00');
+      });
+
+      await test.step('5. Cocher le rayon « Cuisine » et appliquer les filtres', async () => {
+        await catalogPage.checkRayon('Cuisine');
+        await catalogPage.applyFilters();
+      });
+
+      await test.step('Vérifier les 5 promos de Cuisine, toujours triées par prix croissant', async () => {
+        await expect(catalogPage.title).toHaveText('Promotions');
+        await expect(catalogPage.productCount).toHaveText('5 produits');
+        await expect(catalogPage.sortSelect).toHaveValue('prix-asc');
+        await expect(catalogPage.productNames).toHaveText([
+          'Balance de cuisine Précis',
+          'Service vaisselle 18 pièces Craie',
+          'Friteuse sans huile AirCrisp',
+          'Cocotte en fonte 24 cm',
+          'Machine espresso Barista One',
+        ]);
+      });
+    });
+
     test('CAT-09 - Filtre par fourchette de prix @P2', async ({ catalogPage }) => {
       await test.step('1. Ouvrir le rayon High-tech', async () => {
         await catalogPage.goto('high-tech');

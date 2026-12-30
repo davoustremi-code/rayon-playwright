@@ -179,6 +179,18 @@ test.describe('Accueil', () => {
         await expect(catalogPage.title).toHaveText('Promotions');
       });
     });
+
+    // même cas que NAV-09 dans CAS-DE-TEST.md
+    test('5.3 - Bouton « Les nouveautés » @P3', async ({ homePage, catalogPage }) => {
+      await test.step('1. Cliquer sur « Les nouveautés »', async () => {
+        await homePage.goToNewProducts();
+      });
+
+      await test.step("Vérifier que la page Nouveautés s'affiche, triée par nouveauté", async () => {
+        await expect(catalogPage.title).toHaveText('Nouveautés');
+        await expect(catalogPage.sortSelect).toHaveValue('nouveautes');
+      });
+    });
   });
 
   test.describe("Tuiles d'accès rapide", () => {
