@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **316 cas** : 281 cas d'origine, dont 9 corrigés, et 35 nouveaux.
+- **317 cas** : 281 cas d'origine, dont 9 corrigés, et 36 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -34,7 +34,7 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [COO – Cookies](#coo--cookies) | 8 | 2 | 2 | 4 | 1 | 0 |
 | [REC – Recherche](#rec--recherche) | 15 | 2 | 6 | 7 | 4 | 1 |
 | [CAT – Catalogue](#cat--catalogue) | 23 | 4 | 12 | 7 | 3 | 0 |
-| [PDP – Fiche produit](#pdp--fiche-produit) | 26 | 4 | 12 | 10 | 2 | 1 |
+| [PDP – Fiche produit](#pdp--fiche-produit) | 27 | 4 | 13 | 10 | 3 | 1 |
 | [PAN – Panier](#pan--panier) | 15 | 8 | 6 | 1 | 0 | 0 |
 | [PRO – Codes promo](#pro--codes-promo) | 14 | 4 | 8 | 2 | 2 | 0 |
 | [INS – Inscription](#ins--inscription) | 19 | 4 | 8 | 7 | 3 | 0 |
@@ -49,7 +49,7 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **316** | **62** | **134** | **120** | **35** | **9** |
+| **Total** | **317** | **62** | **135** | **120** | **36** | **9** |
 
 ## Anomalies connues (corrigées)
 
@@ -1519,7 +1519,7 @@ Après la connexion, la fiche de la lampe s'affiche à nouveau.
 
 `P2` · Passant · UI · Modifie les données : Oui
 
-**Préconditions** : Connecté avec le compte client
+**Préconditions** : Connecté avec un client qui a commandé « Lampe de bureau Arco LED »
 
 **Données de test** : Note : 4  
 Titre : Très pratique  
@@ -1536,21 +1536,23 @@ Avis : Bonne lumière, je recommande.
 **Résultat attendu**
 
 Le message « Merci ! Votre avis est publié. » s'affiche.  
-L'avis apparaît en tête de liste, signé « Alex M. », avec la date du jour.  
+L'avis apparaît en tête de liste, signé « Alex M. », avec la date du jour.  
 Le nombre d'avis de l'onglet augmente de 1.
+
+> **Remarque** : Il faut maintenant avoir commandé le produit pour donner son avis (voir PDP-27). Le test crée un nouveau client qui commande d'abord la lampe.
 
 ### PDP-18 – Avis refusé si les champs sont invalides
 
 `P2` · Non passant · UI · Modifie les données : Non · **Corrigé**
 
-**Préconditions** : Connecté avec le compte client
+**Préconditions** : Connecté avec le compte client, qui a déjà commandé « Enceinte connectée Pulse Home »
 
 **Données de test** : Titre : ok  
 Avis : court
 
 **Étapes**
 
-1. Ouvrir la fiche « Tapis de yoga 6 mm »
+1. Ouvrir la fiche « Enceinte connectée Pulse Home »
 2. Ouvrir l'onglet Avis
 3. Ne pas choisir de note
 4. Saisir les données
@@ -1563,19 +1565,19 @@ Trois messages s'affichent :
 « Le titre doit contenir au moins 3 caractères. »  
 « Votre avis doit contenir au moins 10 caractères. »
 
-> **Remarque** : Produit changé (Lampe Arco → Tapis de yoga) : sur la lampe, si PDP-17 a déjà publié un avis, le message de note est remplacé par « Vous avez déjà donné votre avis sur ce produit. » (produit.php:24) et le test devient instable.
+> **Remarque** : Produit changé (Tapis de yoga → Enceinte connectée Pulse Home) : il faut avoir commandé le produit pour voir le formulaire. Pas la lampe : sur la lampe, si PDP-17 a déjà publié un avis, le message de note est remplacé par « Vous avez déjà donné votre avis sur ce produit. » (produit.php:24) et le test devient instable.
 
 ### PDP-19 – Un seul avis par client et par produit
 
 `P3` · Non passant · UI · Modifie les données : Oui
 
-**Préconditions** : Connecté avec le compte client
+**Préconditions** : Connecté avec un client qui a commandé « Vase en grès Terra »
 
 **Données de test** : –
 
 **Étapes**
 
-1. Publier un avis sur « Lampe de bureau Arco LED »
+1. Publier un avis sur « Vase en grès Terra »
 2. Publier un second avis sur le même produit
 
 **Résultat attendu**
@@ -1586,13 +1588,13 @@ Le second avis est refusé avec le message « Vous avez déjà donné votre avis
 
 `P3` · Ergonomie · UI · Modifie les données : Non
 
-**Préconditions** : Connecté avec le compte client
+**Préconditions** : Connecté avec le compte client, qui a déjà commandé « Enceinte connectée Pulse Home »
 
 **Données de test** : Bonjour
 
 **Étapes**
 
-1. Ouvrir l'onglet Avis d'un produit
+1. Ouvrir l'onglet Avis de « Enceinte connectée Pulse Home »
 2. Taper « Bonjour » dans le champ « Votre avis »
 
 **Résultat attendu**
@@ -1702,6 +1704,26 @@ Le second affiche le message d'erreur « Vous pouvez encore ajouter 1 exemplaire
 
 L'image principale est la photo du produit et elle est bien chargée.  
 Il n'y a pas de miniatures, car il n'y a qu'une seule photo par produit.
+
+### PDP-27 – Un client qui n'a pas commandé le produit ne peut pas donner son avis
+
+`P2` · Non passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Connecté avec le compte client, qui n'a jamais commandé « Tapis de yoga 6 mm »
+
+**Données de test** : Produit : Tapis de yoga 6 mm
+
+**Étapes**
+
+1. Ouvrir la fiche « Tapis de yoga 6 mm »
+2. Ouvrir l'onglet Avis
+
+**Résultat attendu**
+
+Le texte « Seuls les clients qui ont commandé ce produit peuvent donner leur avis. » remplace le formulaire.  
+Le bouton « Publier mon avis » n'est pas affiché.
+
+> **Remarque** : Une commande annulée ou non payée ne compte pas.
 
 ---
 

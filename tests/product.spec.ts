@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures/fixtures';
-import { createUser } from '../utils/testData';
+import { createUser, createAddress, createCard } from '../utils/testData';
 
 // Tests rangés dans l'ordre du plan specs/fiche-produit.md (même ID que CAS-DE-TEST.md).
 // PDP-01 est déjà dans smoke.spec.ts.
@@ -399,15 +399,55 @@ test.describe('Fiche produit', () => {
       });
     });
 
-    test('PDP-17 - Publier un avis @P2', async ({ browserName, registerPage, header, productPage }) => {
+    test("PDP-27 - Un client qui n'a pas commandé le produit ne peut pas donner son avis @P2", async ({ loginPage, header, productPage }) => {
+      await test.step('Se connecter avec le compte client', async () => {
+        await loginPage.goto();
+        await loginPage.login(process.env.LOGIN_EMAIL!, process.env.LOGIN_PASSWORD!);
+        // on attend la fin de la connexion avant d'ouvrir une autre page
+        await expect(header.accountLink).toHaveText('Bonjour Alex');
+      });
+
+      await test.step("1. Ouvrir la fiche « Tapis de yoga 6 mm » (Alex ne l'a jamais commandé)", async () => {
+        await productPage.goto('tapis-de-yoga-6-mm');
+      });
+
+      await test.step("2. Ouvrir l'onglet Avis", async () => {
+        await productPage.openReviewsTab();
+      });
+
+      await test.step('Vérifier le message à la place du formulaire', async () => {
+        await expect(productPage.reviewsPanel).toContainText('Seuls les clients qui ont commandé ce produit peuvent donner leur avis.');
+        await expect(productPage.publishReviewButton).toHaveCount(0);
+      });
+    });
+
+    test('PDP-17 - Publier un avis @P2', async ({ browserName, registerPage, header, productPage, cartPage, checkoutPage, confirmationPage }) => {
       test.skip(browserName !== 'chromium', 'Publie un vrai avis : on le fait sur un seul navigateur');
       const user = createUser();
+      const address = createAddress();
+      const card = createCard();
       let reviewsBefore = 0;
 
       await test.step('Créer un nouveau compte client (pour ne pas modifier le compte du .env)', async () => {
         await registerPage.goto();
         await registerPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
         await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await test.step('Commander 1 « Lampe de bureau Arco LED » (il faut avoir commandé le produit pour donner son avis)', async () => {
+        await productPage.goto('lampe-de-bureau-arco-led');
+        await productPage.addToCart();
+        await expect(productPage.addedToCartMessage).toBeVisible();
+        await cartPage.goto();
+        await cartPage.clickCheckout();
+        await checkoutPage.fillStreet(address.street);
+        await checkoutPage.fillZipCode(address.zipCode);
+        await checkoutPage.fillCity(address.city);
+        await checkoutPage.clickGoToShipping();
+        await checkoutPage.chooseStandardShipping();
+        await checkoutPage.clickGoToPayment();
+        await checkoutPage.payWithCard(card.holder, card.number, card.expiry, card.cvc);
+        await expect(confirmationPage.orderReference).toBeVisible();
       });
 
       await test.step('1. Ouvrir la fiche « Lampe de bureau Arco LED »', async () => {
@@ -456,8 +496,8 @@ test.describe('Fiche produit', () => {
         await expect(header.accountLink).toHaveText('Bonjour Alex');
       });
 
-      await test.step('1. Ouvrir la fiche « Tapis de yoga 6 mm »', async () => {
-        await productPage.goto('tapis-de-yoga-6-mm');
+      await test.step('1. Ouvrir la fiche « Enceinte connectée Pulse Home » (déjà commandée par Alex)', async () => {
+        await productPage.goto('enceinte-connectee-pulse-home');
       });
 
       await test.step("2. Ouvrir l'onglet Avis", async () => {
@@ -479,14 +519,32 @@ test.describe('Fiche produit', () => {
       });
     });
 
-    test('PDP-19 - Un seul avis par client et par produit @P3', async ({ page, browserName, registerPage, header, productPage }) => {
+    test('PDP-19 - Un seul avis par client et par produit @P3', async ({ page, browserName, registerPage, header, productPage, cartPage, checkoutPage, confirmationPage }) => {
       test.skip(browserName !== 'chromium', 'Publie un vrai avis : on le fait sur un seul navigateur');
       const user = createUser();
+      const address = createAddress();
+      const card = createCard();
 
       await test.step('Créer un nouveau compte client (pour ne pas modifier le compte du .env)', async () => {
         await registerPage.goto();
         await registerPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
         await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await test.step('Commander 1 « Vase en grès Terra » (il faut avoir commandé le produit pour donner son avis)', async () => {
+        await productPage.goto('vase-en-gres-terra');
+        await productPage.addToCart();
+        await expect(productPage.addedToCartMessage).toBeVisible();
+        await cartPage.goto();
+        await cartPage.clickCheckout();
+        await checkoutPage.fillStreet(address.street);
+        await checkoutPage.fillZipCode(address.zipCode);
+        await checkoutPage.fillCity(address.city);
+        await checkoutPage.clickGoToShipping();
+        await checkoutPage.chooseStandardShipping();
+        await checkoutPage.clickGoToPayment();
+        await checkoutPage.payWithCard(card.holder, card.number, card.expiry, card.cvc);
+        await expect(confirmationPage.orderReference).toBeVisible();
       });
 
       await test.step('1. Publier un avis sur « Vase en grès Terra »', async () => {
@@ -520,8 +578,8 @@ test.describe('Fiche produit', () => {
         await expect(header.accountLink).toHaveText('Bonjour Alex');
       });
 
-      await test.step("1. Ouvrir l'onglet Avis d'un produit", async () => {
-        await productPage.goto('tapis-de-yoga-6-mm');
+      await test.step("1. Ouvrir l'onglet Avis de « Enceinte connectée Pulse Home » (déjà commandée par Alex)", async () => {
+        await productPage.goto('enceinte-connectee-pulse-home');
         await productPage.openReviewsTab();
       });
 
