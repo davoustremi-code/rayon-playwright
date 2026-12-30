@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 4 cas P2 (ADM-03, ADM-04, ADM-13 et ADM-20). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 20 scénarios (3 P1, 9 P2, 8 P3).
+Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 6 cas P2 (ADM-03, ADM-04, ADM-08, ADM-13, ADM-18 et ADM-20). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 20 scénarios (3 P1, 9 P2, 8 P3).
 
-**Avancement :** 7 / 20 cas automatisés (P1 : 3/3, P2 : 4/9, P3 : 0/8) dans `tests/admin.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
+**Avancement :** 9 / 20 cas automatisés (P1 : 3/3, P2 : 6/9, P3 : 0/8) dans `tests/admin.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
 
 ## Test Scenarios
 
@@ -79,6 +79,24 @@ Scénario: Expédier une commande en prévenant le client
 
 *Remarque : le cahier utilise RY-2026-0003, mais cette commande d'Alex doit rester « En préparation » pour CPT-01 et CPT-02. Le test crée donc sa propre commande. Il est lancé seulement sur Chromium.*
 
+#### ADM-18 – Annuler une commande depuis l'admin remet le stock et prévient le client (P2) ✅
+
+**File:** `tests/admin.spec.ts`
+
+```gherkin
+Scénario: Annuler une commande depuis l'admin remet le stock et prévient le client
+  Étant donné qu'un nouveau client a commandé 1 « Hamac double coton » ✅
+  Et que je suis connecté avec le compte admin ✅
+  Quand j'ouvre sa commande dans le back-office ✅
+  Et que je choisis « Annulée » en laissant cochée « Prévenir le client par e-mail » ✅
+  Et que je clique sur « Mettre à jour » ✅
+  Alors le message « Statut mis à jour : Annulée. » s'affiche ✅
+  Et le stock du hamac augmente de 1 ✅
+  Et le client reçoit l'e-mail « Votre commande RY-... est annulée » ✅
+```
+
+*Remarque : le cahier utilisait RY-2026-0003 et la glacière, mais d'autres tests s'en servent. Le test crée donc sa propre commande, avec un produit qu'aucun autre test n'achète. Il est lancé seulement sur Chromium.*
+
 #### ADM-20 – Réactiver une commande annulée retire le produit du stock (P2) ✅
 
 **File:** `tests/admin.spec.ts`
@@ -95,7 +113,29 @@ Scénario: Réactiver une commande annulée retire le produit du stock
 
 *Remarque : le site ne retirait pas le stock, c'est corrigé depuis le 28/12/2026. À la fin, le test annule la commande pour rendre le plaid au stock. Il est lancé seulement sur Chromium.*
 
-### 4. Clients
+### 4. Produits
+
+#### ADM-08 – Créer un produit (P2) ✅
+
+**File:** `tests/admin.spec.ts`
+
+```gherkin
+Scénario: Créer un produit
+  Étant donné que je suis connecté avec le compte admin ✅
+  Quand j'ouvre « Produits » puis « Nouveau produit » ✅
+  Et que je remplis le formulaire en décochant « En ligne » ✅
+  Et que j'enregistre ✅
+  Alors le message « Produit créé. » s'affiche ✅
+  Et le produit est dans la liste du back-office avec son prix, son stock et « En ligne : Non » ✅
+  Quand je recherche ce produit dans la boutique ✅
+  Alors aucun produit n'est trouvé ✅
+```
+
+*Remarque : le produit est créé hors ligne pour ne pas changer le nombre de produits de la boutique (139). La mise en ligne d'un produit sera vérifiée avec ADM-11 et ADM-12. Le site ne permet pas de supprimer un produit : chaque lancement en laisse un, hors ligne. Il est lancé seulement sur Chromium.*
+
+*Remarque : la création d'un produit donnait une erreur 500, c'est corrigé sur le site depuis le 30/12/2026.*
+
+### 5. Clients
 
 #### ADM-13 – Bloquer puis débloquer un client (P2) ✅
 
