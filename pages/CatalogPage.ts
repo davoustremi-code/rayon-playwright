@@ -19,6 +19,8 @@ export class CatalogPage {
   readonly minPriceInput: Locator;
   readonly maxPriceInput: Locator;
   readonly inStockCheckbox: Locator;
+  readonly rayonFilter: Locator;
+  readonly brandFilter: Locator;
   readonly applyFiltersButton: Locator;
   readonly clearFiltersLink: Locator;
   readonly activeFilterChips: Locator;
@@ -50,6 +52,9 @@ export class CatalogPage {
     this.minPriceInput = page.getByLabel('Minimum (€)');
     this.maxPriceInput = page.getByLabel('Maximum (€)');
     this.inStockCheckbox = page.getByLabel('Uniquement en stock');
+    // les pages Nouveautés et Promotions ont une liste « Rayon », les pages de rayon ont une liste « Marque »
+    this.rayonFilter = this.filtersForm.getByRole('group', { name: 'Rayon' });
+    this.brandFilter = this.filtersForm.getByRole('group', { name: 'Marque' });
     this.applyFiltersButton = page.getByRole('button', { name: 'Appliquer les filtres' });
     // le lien « Effacer les filtres » existe aussi dans le bloc « Aucun produit ne correspond »
     this.clearFiltersLink = this.filtersForm.getByRole('link', { name: 'Effacer les filtres' });
@@ -104,6 +109,15 @@ export class CatalogPage {
 
   async checkBrand(brand: string) {
     await this.getBrandCheckbox(brand).check();
+  }
+
+  // comme pour les marques, le nom de la case contient aussi le nombre de produits (ex. « Cuisine 16 »)
+  getRayonCheckbox(rayon: string) {
+    return this.rayonFilter.getByRole('checkbox', { name: rayon });
+  }
+
+  async checkRayon(rayon: string) {
+    await this.getRayonCheckbox(rayon).check();
   }
 
   async fillMinPrice(price: string) {

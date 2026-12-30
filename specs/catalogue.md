@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la page d'un rayon ou d'un sous-rayon de la boutique Rayon (exemple : High-tech, Smartphones). Périmètre : affichage du rayon, pastilles des sous-rayons, pagination, tri, filtres (prix, marque, disponibilité, note), cartes produit et cas d'erreur. Les cas viennent du module CAT de CAS-DE-TEST.md (même ID). Hypothèse de départ : visiteur non connecté, cookies acceptés, écran d'ordinateur. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 23 scénarios (4 P1, 12 P2, 7 P3).
+Plan de test de la page d'un rayon ou d'un sous-rayon de la boutique Rayon (exemple : High-tech, Smartphones). Périmètre : affichage du rayon, pastilles des sous-rayons, pagination, tri, filtres (prix, marque, disponibilité, note), cartes produit et cas d'erreur. Les cas viennent du module CAT de CAS-DE-TEST.md (même ID). Hypothèse de départ : visiteur non connecté, cookies acceptés, écran d'ordinateur. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 24 scénarios (4 P1, 13 P2, 7 P3).
 
-**Avancement :** 23 / 23 cas automatisés (P1 : 4/4, P2 : 12/12, P3 : 7/7) dans `tests/catalog.spec.ts` (CAT-01 est dans `tests/smoke.spec.ts`)
+**Avancement :** 24 / 24 cas automatisés (P1 : 4/4, P2 : 13/13, P3 : 7/7) dans `tests/catalog.spec.ts` (CAT-01 est dans `tests/smoke.spec.ts`)
 
 ## Test Scenarios
 
@@ -157,6 +157,25 @@ Scénario: Le filtre Marque affiche le nombre de produits par marque
   Alors ce nombre est 4 ✅
   Quand je coche « Pas Léger » et que j'applique les filtres ✅
   Alors le compteur indique aussi « 4 produits » ✅
+```
+
+#### CAT-24 – Filtre par rayon sur les nouveautés et les promos (P2) ✅
+
+**File:** `tests/catalog.spec.ts`
+
+```gherkin
+Scénario: Filtre par rayon sur les nouveautés et les promos
+  Étant donné que je suis sur la page d'accueil
+  Quand je clique sur « Les nouveautés » ✅
+  Alors les filtres proposent les 8 rayons à la place des marques ✅
+  Quand je coche le rayon « Cuisine » et que j'applique les filtres ✅
+  Alors le compteur indique « 16 produits » et la pastille « Cuisine » apparaît ✅
+  Et les produits sont toujours triés par nouveauté ✅
+  Quand je reviens à l'accueil et que je clique sur « Voir les promos » ✅
+  Et que je choisis « Prix croissant » dans « Trier par » ✅
+  Et que je coche le rayon « Cuisine » et que j'applique les filtres ✅
+  Alors le compteur indique « 5 produits » ✅
+  Et les produits sont toujours triés par prix croissant ✅
 ```
 
 #### CAT-09 – Filtre par fourchette de prix (P2) ✅

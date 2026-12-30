@@ -108,6 +108,10 @@ export class HomePage {
     await this.promosButton.click();
   }
 
+  async goToNewProducts() {
+    await this.newProductsButton.click();
+  }
+
   async goToHighTechTile() {
     await this.highTechTile.click();
   }
