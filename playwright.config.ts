@@ -55,30 +55,31 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: [/api\//, /adminproduct\.spec\.ts/],
+      testIgnore: [/api\//, /adminproduct\.spec\.ts/, /admintheme\.spec\.ts/],
       dependencies: ['setup'],
     },
 
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
-      testIgnore: [/api\//, /adminproduct\.spec\.ts/],
+      testIgnore: [/api\//, /adminproduct\.spec\.ts/, /admintheme\.spec\.ts/],
       dependencies: ['setup'],
     },
 
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
-      testIgnore: [/api\//, /adminproduct\.spec\.ts/],
+      testIgnore: [/api\//, /adminproduct\.spec\.ts/, /admintheme\.spec\.ts/],
       dependencies: ['setup'],
     },
 
     // lancé en dernier : ces tests mettent un produit en ligne quelques secondes,
     // et les autres tests attendent 139 produits dans la boutique
+    // (le test du thème est ici aussi : il change le décor du site pour tout le monde)
     {
       name: 'admin-produit',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: /adminproduct\.spec\.ts/,
+      testMatch: [/adminproduct\.spec\.ts/, /admintheme\.spec\.ts/],
       // un test après l'autre : ils utilisent le même produit
       fullyParallel: false,
       dependencies: ['api', 'chromium', 'firefox', 'webkit'],

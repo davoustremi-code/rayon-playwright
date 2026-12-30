@@ -6,6 +6,7 @@ export class HomePage {
   readonly promosButton: Locator;
   readonly newProductsButton: Locator;
   readonly heroText: Locator;
+  readonly christmasGarland: Locator;
   readonly quickAccessMenu: Locator;
   readonly quickAccessTiles: Locator;
   readonly quickAccessIcons: Locator;
@@ -52,6 +53,8 @@ export class HomePage {
     // exact: true car « Toutes les promos » et « Voir toutes les nouveautés » existent aussi
     this.promosButton = page.getByRole('link', { name: 'Voir les promos', exact: true });
     this.newProductsButton = page.getByRole('link', { name: 'Les nouveautés', exact: true });
+    // la guirlande sous l'en-tête, affichée seulement avec le thème de Noël
+    this.christmasGarland = page.locator('.noel-guirlande');
     this.quickAccessMenu = page.getByRole('navigation', { name: 'Accès rapide' });
     this.quickAccessTiles = this.quickAccessMenu.getByRole('link');
     // les icônes des tuiles sont des dessins (svg), pas des images

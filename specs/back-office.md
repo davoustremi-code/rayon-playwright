@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 8 cas P2 (ADM-03, ADM-04, ADM-08, ADM-11, ADM-12, ADM-13, ADM-18 et ADM-20). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 20 scénarios (3 P1, 9 P2, 8 P3).
+Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 9 cas P2 (ADM-03, ADM-04, ADM-08, ADM-11, ADM-12, ADM-13, ADM-18, ADM-20 et ADM-21). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 21 scénarios (3 P1, 10 P2, 8 P3).
 
-**Avancement :** 11 / 20 cas automatisés (P1 : 3/3, P2 : 8/9, P3 : 0/8) dans `tests/admin.spec.ts` et `tests/adminproduct.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
+**Avancement :** 12 / 21 cas automatisés (P1 : 3/3, P2 : 9/10, P3 : 0/8) dans `tests/admin.spec.ts`, `tests/adminproduct.spec.ts` et `tests/admintheme.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
 
 ## Test Scenarios
 
@@ -189,3 +189,22 @@ Scénario: Bloquer puis débloquer un client
 *Remarque : le cahier utilise le compte de Marie, mais il peut servir à un autre test au même moment. Le test crée donc son propre client.*
 
 *Remarque : la page « Clients » affichait tous les comptes d'un coup et le test dépassait le temps limite. C'est corrigé sur le site depuis le 29/12/2026 : elle affiche les 100 derniers comptes, avec une recherche.*
+
+### 6. Thème du site
+
+#### ADM-21 – Activer puis désactiver le décor de Noël (P2) ✅
+
+**File:** `tests/admintheme.spec.ts`
+
+```gherkin
+Scénario: Activer puis désactiver le décor de Noël
+  Étant donné que je suis connecté avec le compte admin ✅
+  Quand je choisis le thème « Noël » et que j'enregistre ✅
+  Alors le message « Thème enregistré. » s'affiche ✅
+  Et un visiteur voit la guirlande sur l'accueil ✅
+  Quand je choisis « Aucun » et que j'enregistre ✅
+  Alors le message « Thème enregistré. » s'affiche ✅
+  Et le visiteur ne voit plus la guirlande sur l'accueil ✅
+```
+
+*Remarque : ce test est lancé après tous les autres, avec ADM-11 et ADM-12 (projet `admin-produit`), car le décor change pour tous les visiteurs. À la fin, il remet le thème sur « Automatique », même s'il échoue.*
