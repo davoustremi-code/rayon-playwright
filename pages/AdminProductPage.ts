@@ -13,6 +13,7 @@ export class AdminProductPage {
   readonly shortDescriptionInput: Locator;
   readonly onlineCheckbox: Locator;
   readonly saveButton: Locator;
+  readonly removeButton: Locator;
   readonly successMessage: Locator;
   readonly createdMessage: Locator;
 
@@ -29,6 +30,7 @@ export class AdminProductPage {
     this.onlineCheckbox = page.getByLabel('En ligne');
     // exact: true car la bannière cookies a aussi un bouton « Enregistrer mes choix »
     this.saveButton = page.getByRole('button', { name: 'Enregistrer', exact: true });
+    this.removeButton = page.getByRole('button', { name: 'Retirer de la boutique' });
     this.successMessage = page.getByText('Produit enregistré.');
     this.createdMessage = page.getByText('Produit créé.');
   }
@@ -53,8 +55,17 @@ export class AdminProductPage {
     await this.onlineCheckbox.uncheck();
   }
 
+  async checkOnline() {
+    await this.onlineCheckbox.check();
+  }
+
   async clickSave() {
     await this.saveButton.click();
+  }
+
+  // une fenêtre de confirmation s'ouvre : il faut l'accepter dans le test
+  async clickRemove() {
+    await this.removeButton.click();
   }
 
   async updateStock(stock: string) {
