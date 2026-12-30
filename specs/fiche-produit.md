@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la fiche d'un produit de la boutique Rayon. Périmètre : informations affichées, fil d'Ariane, galerie d'images, choix des options, quantité, stock, ajout au panier, onglets (description, caractéristiques, avis), dépôt d'un avis, produits du même rayon, lien de la marque, information de livraison et produit inexistant. Les cas viennent du module PDP de CAS-DE-TEST.md (même ID), plus NAV-11 (fil d'Ariane). Hypothèse de départ : visiteur non connecté, cookies acceptés, sauf mention contraire. Les cas qui publient un avis (PDP-17, PDP-19) se font avec un nouveau compte créé pour le test, et seulement sur Chromium pour ne pas publier 3 avis en même temps. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 27 scénarios (4 P1, 13 P2, 10 P3).
+Plan de test de la fiche d'un produit de la boutique Rayon. Périmètre : informations affichées, fil d'Ariane, galerie d'images, choix des options, quantité, stock, ajout au panier, onglets (description, caractéristiques, avis), dépôt d'un avis, produits du même rayon, lien de la marque, information de livraison et produit inexistant. Les cas viennent du module PDP de CAS-DE-TEST.md (même ID), plus NAV-11 (fil d'Ariane). Hypothèse de départ : visiteur non connecté, cookies acceptés, sauf mention contraire. Les cas qui publient un avis (PDP-17, PDP-19) se font avec un nouveau compte créé pour le test, et seulement sur Chromium pour ne pas publier 3 avis en même temps. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 28 scénarios (4 P1, 14 P2, 10 P3).
 
-**Avancement :** 27 / 27 cas automatisés (P1 : 4/4, P2 : 13/13, P3 : 10/10) dans `tests/product.spec.ts` (PDP-01 est dans `tests/smoke.spec.ts`)
+**Avancement :** 28 / 28 cas automatisés (P1 : 4/4, P2 : 14/14, P3 : 10/10) dans `tests/product.spec.ts` (PDP-01 est dans `tests/smoke.spec.ts`)
 
 ## Test Scenarios
 
@@ -270,6 +270,18 @@ Scénario: Un visiteur doit se connecter pour donner son avis
   Alors la fiche du produit « Lampe de bureau Arco LED » s'affiche de nouveau ✅
 ```
 
+#### PDP-27 – Un client qui n'a pas commandé le produit ne peut pas donner son avis (P2) ✅
+
+**File:** `tests/product.spec.ts`
+
+```gherkin
+Scénario: Un client qui n'a pas commandé le produit ne peut pas donner son avis
+  Étant donné que je suis connecté avec le compte client
+  Et que je n'ai jamais commandé le produit « Tapis de yoga 6 mm »
+  Quand j'ouvre l'onglet des avis de ce produit ✅
+  Alors le texte « Seuls les clients qui ont commandé ce produit peuvent donner leur avis. » remplace le formulaire ✅
+```
+
 #### PDP-17 – Publier un avis (P2) ✅
 
 **File:** `tests/product.spec.ts`
@@ -277,6 +289,7 @@ Scénario: Un visiteur doit se connecter pour donner son avis
 ```gherkin
 Scénario: Publier un avis
   Étant donné que je suis connecté avec un nouveau compte client
+  Et que j'ai commandé 1 « Lampe de bureau Arco LED » ✅
   Et que je suis sur l'onglet des avis du produit « Lampe de bureau Arco LED » ✅
   Quand je choisis 4 étoiles ✅
   Et que je saisis le titre « Très pratique » et l'avis « Bonne lumière, je recommande. » ✅
@@ -297,7 +310,7 @@ Scénario: Publier un avis
 ```gherkin
 Scénario: Avis refusé si les champs sont invalides
   Étant donné que je suis connecté avec le compte client
-  Et que je suis sur l'onglet des avis du produit « Tapis de yoga 6 mm » ✅
+  Et que je suis sur l'onglet des avis du produit « Enceinte connectée Pulse Home », déjà commandé ✅
   Quand je ne choisis pas de note ✅
   Et que je saisis le titre « ok » et l'avis « court » ✅
   Et que je clique sur « Publier mon avis » ✅
@@ -313,6 +326,7 @@ Scénario: Avis refusé si les champs sont invalides
 ```gherkin
 Scénario: Un seul avis par client et par produit
   Étant donné que je suis connecté avec un nouveau compte client
+  Et que j'ai commandé 1 « Vase en grès Terra » ✅
   Et que j'ai déjà publié un avis sur le produit « Vase en grès Terra » ✅
   Quand je publie un second avis sur le même produit ✅
   Alors le second avis est refusé avec le message « Vous avez déjà donné votre avis sur ce produit. » ✅
@@ -329,7 +343,7 @@ Scénario: Un seul avis par client et par produit
 ```gherkin
 Scénario: Le compteur de caractères de l'avis se met à jour
   Étant donné que je suis connecté avec le compte client
-  Et que je suis sur l'onglet des avis d'un produit ✅
+  Et que je suis sur l'onglet des avis du produit « Enceinte connectée Pulse Home », déjà commandé ✅
   Alors le compteur indique « 0 / 1000 caractères » ✅
   Quand je tape « Bonjour » dans le champ « Votre avis » ✅
   Alors le compteur indique « 7 / 1000 caractères » ✅
