@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/fixtures';
 import { HomePage } from '../pages/HomePage';
 
 // Suite du plan specs/back-office.md (même ID que CAS-DE-TEST.md).
-// Ce test est dans un fichier à part car il est lancé après tous les autres (projet « admin-produit ») :
+// Ces tests sont dans un fichier à part car ils sont lancés après tous les autres (projet « admin-produit ») :
 // le décor du site change quelques secondes pour tous les visiteurs.
 test.describe('Back-office : thème du site', () => {
   test.beforeEach(async ({ homePage, cookieBanner, loginPage, header }) => {
@@ -70,6 +70,57 @@ test.describe('Back-office : thème du site', () => {
 
     await test.step("Vérifier que l'accueil s'affiche sans la guirlande", async () => {
       await expect(visitorHomePage.mainTitle).toHaveText("Tout ce qu'il faut, rayon par rayon.");
+      await expect(visitorHomePage.christmasGarland).toBeHidden();
+    });
+
+    await visitorPage.close();
+  });
+
+  test('ADM-22 - Choisir le thème Saint-Valentin puis Pâques @P2', async ({ browser, adminThemePage }) => {
+    // une deuxième fenêtre, sans connexion : ce que voit un visiteur
+    const visitorPage = await browser.newPage();
+    const visitorHomePage = new HomePage(visitorPage);
+
+    await test.step('1. Ouvrir « Thème du site », choisir « Saint-Valentin » et enregistrer', async () => {
+      await adminThemePage.goto();
+      await expect(adminThemePage.title).toHaveText('Thème du site');
+      await adminThemePage.saveValentine();
+    });
+
+    await test.step('Vérifier le message « Thème enregistré. » et le thème affiché', async () => {
+      await expect(adminThemePage.currentTheme).toHaveText('Saint-Valentin');
+      await expect(adminThemePage.successMessage).toBeVisible();
+      await expect(adminThemePage.valentineRadio).toBeChecked();
+    });
+
+    await test.step("2. Ouvrir l'accueil en tant que visiteur", async () => {
+      await visitorHomePage.goto();
+    });
+
+    await test.step('Vérifier que le visiteur voit la guirlande de la Saint-Valentin', async () => {
+      await expect(visitorHomePage.seasonGarland).toBeVisible();
+      // l'image de la guirlande est dans le dossier du thème
+      await expect(visitorHomePage.seasonGarland).toHaveCSS('background-image', /saint-valentin/);
+      await expect(visitorHomePage.christmasGarland).toBeHidden();
+    });
+
+    await test.step('3. Choisir « Pâques » et enregistrer', async () => {
+      await adminThemePage.saveEaster();
+    });
+
+    await test.step('Vérifier le message « Thème enregistré. » et le thème affiché', async () => {
+      await expect(adminThemePage.currentTheme).toHaveText('Pâques');
+      await expect(adminThemePage.successMessage).toBeVisible();
+      await expect(adminThemePage.easterRadio).toBeChecked();
+    });
+
+    await test.step("4. Recharger l'accueil en tant que visiteur", async () => {
+      await visitorHomePage.goto();
+    });
+
+    await test.step('Vérifier que le visiteur voit la guirlande de Pâques', async () => {
+      await expect(visitorHomePage.seasonGarland).toBeVisible();
+      await expect(visitorHomePage.seasonGarland).toHaveCSS('background-image', /paques/);
       await expect(visitorHomePage.christmasGarland).toBeHidden();
     });
 

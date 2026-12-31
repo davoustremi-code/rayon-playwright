@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **319 cas** : 281 cas d'origine, dont 9 corrigés, et 38 nouveaux.
+- **320 cas** : 281 cas d'origine, dont 9 corrigés, et 39 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -45,11 +45,11 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [CPT – Espace client](#cpt--espace-client) | 26 | 2 | 13 | 11 | 3 | 2 |
 | [CTC – Contact et newsletter](#ctc--contact-et-newsletter) | 13 | 0 | 7 | 6 | 4 | 0 |
 | [PAG – Pages d'information](#pag--pages-dinformation) | 5 | 0 | 1 | 4 | 0 | 1 |
-| [ADM – Back-office](#adm--back-office) | 21 | 3 | 10 | 8 | 4 | 3 |
+| [ADM – Back-office](#adm--back-office) | 22 | 3 | 11 | 8 | 5 | 3 |
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **319** | **62** | **137** | **120** | **38** | **9** |
+| **Total** | **320** | **62** | **138** | **120** | **39** | **9** |
 
 ## Anomalies connues (corrigées)
 
@@ -5064,6 +5064,30 @@ Le message « Thème enregistré. » s'affiche après chaque choix.
 Avec « Noël », le visiteur voit la guirlande sous l'en-tête. Avec « Aucun », elle n'est plus affichée.
 
 > **Remarque** : Ce cas est lancé après tous les autres, comme ADM-11 et ADM-12, car le décor change pour tous les visiteurs. À la fin, remettre le thème sur « Automatique ».
+
+---
+
+### ADM-22 – Choisir le thème Saint-Valentin puis Pâques
+
+`P2` · Passant · UI · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Connecté avec le compte admin
+
+**Données de test** : Thèmes : Saint-Valentin puis Pâques
+
+**Étapes**
+
+1. Ouvrir « Thème du site », choisir « Saint-Valentin » et enregistrer
+2. Ouvrir l'accueil dans une autre fenêtre, sans être connecté
+3. Dans l'admin, choisir « Pâques » et enregistrer
+4. Recharger l'accueil du visiteur
+
+**Résultat attendu**
+
+Le message « Thème enregistré. » s'affiche après chaque choix, même en dehors des dates du thème.  
+Avec « Saint-Valentin », le visiteur voit la guirlande de cœurs sous l'en-tête. Avec « Pâques », il voit la guirlande de fanions. La guirlande de Noël n'est pas affichée.
+
+> **Remarque** : Ce cas est lancé après tous les autres, comme ADM-21. À la fin, remettre le thème sur « Automatique ».
 
 ---
 
