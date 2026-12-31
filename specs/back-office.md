@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 9 cas P2 (ADM-03, ADM-04, ADM-08, ADM-11, ADM-12, ADM-13, ADM-18, ADM-20 et ADM-21). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 21 scénarios (3 P1, 10 P2, 8 P3).
+Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 10 cas P2 (ADM-03, ADM-04, ADM-08, ADM-11, ADM-12, ADM-13, ADM-18, ADM-20, ADM-21 et ADM-22). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 22 scénarios (3 P1, 11 P2, 8 P3).
 
-**Avancement :** 12 / 21 cas automatisés (P1 : 3/3, P2 : 9/10, P3 : 0/8) dans `tests/admin.spec.ts`, `tests/adminproduct.spec.ts` et `tests/admintheme.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
+**Avancement :** 13 / 22 cas automatisés (P1 : 3/3, P2 : 10/11, P3 : 0/8) dans `tests/admin.spec.ts`, `tests/adminproduct.spec.ts` et `tests/admintheme.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
 
 ## Test Scenarios
 
@@ -208,3 +208,20 @@ Scénario: Activer puis désactiver le décor de Noël
 ```
 
 *Remarque : ce test est lancé après tous les autres, avec ADM-11 et ADM-12 (projet `admin-produit`), car le décor change pour tous les visiteurs. À la fin, il remet le thème sur « Automatique », même s'il échoue.*
+
+#### ADM-22 – Choisir le thème Saint-Valentin puis Pâques (P2) ✅
+
+**File:** `tests/admintheme.spec.ts`
+
+```gherkin
+Scénario: Choisir le thème Saint-Valentin puis Pâques
+  Étant donné que je suis connecté avec le compte admin ✅
+  Quand je choisis le thème « Saint-Valentin » et que j'enregistre ✅
+  Alors le message « Thème enregistré. » s'affiche ✅
+  Et un visiteur voit la guirlande de la Saint-Valentin sur l'accueil ✅
+  Quand je choisis le thème « Pâques » et que j'enregistre ✅
+  Alors le message « Thème enregistré. » s'affiche ✅
+  Et le visiteur voit la guirlande de Pâques sur l'accueil ✅
+```
+
+*Remarque : les deux thèmes ont la même guirlande dans le code, seule l'image change. Le test vérifie donc l'image affichée. Comme ADM-21, il remet le thème sur « Automatique » à la fin.*

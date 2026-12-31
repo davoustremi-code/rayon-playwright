@@ -20,6 +20,11 @@ setup('Remettre en stock les produits achetés par les tests', async ({ loginPag
   await adminProductPage.updateStock('32');
   await expect(adminProductPage.successMessage).toBeVisible();
 
+  // Coussin velours Moss
+  await adminProductPage.goto(38);
+  await adminProductPage.updateStock('90');
+  await expect(adminProductPage.successMessage).toBeVisible();
+
   // Produit réservé aux tests (ADM-11 et ADM-12) : hors ligne, au cas où un lancement s'est arrêté au milieu
   await adminProductPage.goto(144);
   await adminProductPage.uncheckOnline();

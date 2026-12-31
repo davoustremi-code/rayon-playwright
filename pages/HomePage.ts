@@ -7,6 +7,7 @@ export class HomePage {
   readonly newProductsButton: Locator;
   readonly heroText: Locator;
   readonly christmasGarland: Locator;
+  readonly seasonGarland: Locator;
   readonly quickAccessMenu: Locator;
   readonly quickAccessTiles: Locator;
   readonly quickAccessIcons: Locator;
@@ -55,6 +56,8 @@ export class HomePage {
     this.newProductsButton = page.getByRole('link', { name: 'Les nouveautés', exact: true });
     // la guirlande sous l'en-tête, affichée seulement avec le thème de Noël
     this.christmasGarland = page.locator('.noel-guirlande');
+    // la guirlande des autres thèmes (Saint-Valentin, Pâques) : seule l'image change
+    this.seasonGarland = page.locator('.decor-guirlande');
     this.quickAccessMenu = page.getByRole('navigation', { name: 'Accès rapide' });
     this.quickAccessTiles = this.quickAccessMenu.getByRole('link');
     // les icônes des tuiles sont des dessins (svg), pas des images
