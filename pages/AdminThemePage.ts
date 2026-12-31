@@ -1,6 +1,6 @@
 import { Page, Locator } from '@playwright/test';
 
-// Back-office : le choix du thème du site (Noël, Saint-Valentin, Pâques, aucun décor...)
+// Back-office : le choix du thème du site (Noël, Saint-Valentin, Pâques, Été, aucun décor...)
 export class AdminThemePage {
   // 1. Propriétés : la page + les locators
   readonly page: Page;
@@ -10,6 +10,9 @@ export class AdminThemePage {
   readonly christmasRadio: Locator;
   readonly valentineRadio: Locator;
   readonly easterRadio: Locator;
+  readonly summerRadio: Locator;
+  readonly backToSchoolRadio: Locator;
+  readonly halloweenRadio: Locator;
   readonly saveButton: Locator;
   readonly successMessage: Locator;
   readonly currentTheme: Locator;
@@ -23,6 +26,9 @@ export class AdminThemePage {
     this.christmasRadio = page.getByRole('radio', { name: 'Noël' });
     this.valentineRadio = page.getByRole('radio', { name: 'Saint-Valentin' });
     this.easterRadio = page.getByRole('radio', { name: 'Pâques' });
+    this.summerRadio = page.getByRole('radio', { name: 'Été' });
+    this.backToSchoolRadio = page.getByRole('radio', { name: 'Rentrée' });
+    this.halloweenRadio = page.getByRole('radio', { name: 'Halloween' });
     // exact: true car la bannière cookies a aussi un bouton « Enregistrer mes choix »
     this.saveButton = page.getByRole('button', { name: 'Enregistrer', exact: true });
     this.successMessage = page.getByText('Thème enregistré.');
@@ -57,6 +63,21 @@ export class AdminThemePage {
 
   async saveEaster() {
     await this.easterRadio.check();
+    await this.saveButton.click();
+  }
+
+  async saveSummer() {
+    await this.summerRadio.check();
+    await this.saveButton.click();
+  }
+
+  async saveBackToSchool() {
+    await this.backToSchoolRadio.check();
+    await this.saveButton.click();
+  }
+
+  async saveHalloween() {
+    await this.halloweenRadio.check();
     await this.saveButton.click();
   }
 }

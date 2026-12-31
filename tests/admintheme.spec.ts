@@ -126,4 +126,74 @@ test.describe('Back-office : thème du site', () => {
 
     await visitorPage.close();
   });
+
+  test('ADM-23 - Choisir le thème Été, Rentrée puis Halloween @P2', async ({ browser, adminThemePage }) => {
+    // une deuxième fenêtre, sans connexion : ce que voit un visiteur
+    const visitorPage = await browser.newPage();
+    const visitorHomePage = new HomePage(visitorPage);
+
+    await test.step('1. Ouvrir « Thème du site », choisir « Été » et enregistrer', async () => {
+      await adminThemePage.goto();
+      await expect(adminThemePage.title).toHaveText('Thème du site');
+      await adminThemePage.saveSummer();
+    });
+
+    await test.step('Vérifier le message « Thème enregistré. » et le thème affiché', async () => {
+      await expect(adminThemePage.currentTheme).toHaveText('Été');
+      await expect(adminThemePage.successMessage).toBeVisible();
+      await expect(adminThemePage.summerRadio).toBeChecked();
+    });
+
+    await test.step("2. Ouvrir l'accueil en tant que visiteur", async () => {
+      await visitorHomePage.goto();
+    });
+
+    await test.step("Vérifier que le visiteur voit la guirlande de l'été", async () => {
+      await expect(visitorHomePage.seasonGarland).toBeVisible();
+      await expect(visitorHomePage.seasonGarland).toHaveCSS('background-image', /ete/);
+      await expect(visitorHomePage.christmasGarland).toBeHidden();
+    });
+
+    await test.step('3. Choisir « Rentrée » et enregistrer', async () => {
+      await adminThemePage.saveBackToSchool();
+    });
+
+    await test.step('Vérifier le message « Thème enregistré. » et le thème affiché', async () => {
+      await expect(adminThemePage.currentTheme).toHaveText('Rentrée');
+      await expect(adminThemePage.successMessage).toBeVisible();
+      await expect(adminThemePage.backToSchoolRadio).toBeChecked();
+    });
+
+    await test.step("4. Recharger l'accueil en tant que visiteur", async () => {
+      await visitorHomePage.goto();
+    });
+
+    await test.step('Vérifier que le visiteur voit la guirlande de la rentrée', async () => {
+      await expect(visitorHomePage.seasonGarland).toBeVisible();
+      await expect(visitorHomePage.seasonGarland).toHaveCSS('background-image', /rentree/);
+      await expect(visitorHomePage.christmasGarland).toBeHidden();
+    });
+
+    await test.step('5. Choisir « Halloween » et enregistrer', async () => {
+      await adminThemePage.saveHalloween();
+    });
+
+    await test.step('Vérifier le message « Thème enregistré. » et le thème affiché', async () => {
+      await expect(adminThemePage.currentTheme).toHaveText('Halloween');
+      await expect(adminThemePage.successMessage).toBeVisible();
+      await expect(adminThemePage.halloweenRadio).toBeChecked();
+    });
+
+    await test.step("6. Recharger l'accueil en tant que visiteur", async () => {
+      await visitorHomePage.goto();
+    });
+
+    await test.step("Vérifier que le visiteur voit la guirlande d'Halloween", async () => {
+      await expect(visitorHomePage.seasonGarland).toBeVisible();
+      await expect(visitorHomePage.seasonGarland).toHaveCSS('background-image', /halloween/);
+      await expect(visitorHomePage.christmasGarland).toBeHidden();
+    });
+
+    await visitorPage.close();
+  });
 });

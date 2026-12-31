@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **320 cas** : 281 cas d'origine, dont 9 corrigés, et 39 nouveaux.
+- **321 cas** : 281 cas d'origine, dont 9 corrigés, et 40 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -45,11 +45,11 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [CPT – Espace client](#cpt--espace-client) | 26 | 2 | 13 | 11 | 3 | 2 |
 | [CTC – Contact et newsletter](#ctc--contact-et-newsletter) | 13 | 0 | 7 | 6 | 4 | 0 |
 | [PAG – Pages d'information](#pag--pages-dinformation) | 5 | 0 | 1 | 4 | 0 | 1 |
-| [ADM – Back-office](#adm--back-office) | 22 | 3 | 11 | 8 | 5 | 3 |
+| [ADM – Back-office](#adm--back-office) | 23 | 3 | 12 | 8 | 6 | 3 |
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **320** | **62** | **138** | **120** | **39** | **9** |
+| **Total** | **321** | **62** | **139** | **120** | **40** | **9** |
 
 ## Anomalies connues (corrigées)
 
@@ -5088,6 +5088,32 @@ Le message « Thème enregistré. » s'affiche après chaque choix, même en deh
 Avec « Saint-Valentin », le visiteur voit la guirlande de cœurs sous l'en-tête. Avec « Pâques », il voit la guirlande de fanions. La guirlande de Noël n'est pas affichée.
 
 > **Remarque** : Ce cas est lancé après tous les autres, comme ADM-21. À la fin, remettre le thème sur « Automatique ».
+
+---
+
+### ADM-23 – Choisir le thème Été, Rentrée puis Halloween
+
+`P2` · Passant · UI · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Connecté avec le compte admin
+
+**Données de test** : Thèmes : Été, Rentrée puis Halloween
+
+**Étapes**
+
+1. Ouvrir « Thème du site », choisir « Été » et enregistrer
+2. Ouvrir l'accueil dans une autre fenêtre, sans être connecté
+3. Dans l'admin, choisir « Rentrée » et enregistrer
+4. Recharger l'accueil du visiteur
+5. Dans l'admin, choisir « Halloween » et enregistrer
+6. Recharger l'accueil du visiteur
+
+**Résultat attendu**
+
+Le message « Thème enregistré. » s'affiche après chaque choix, même en dehors des dates du thème.  
+Avec « Été », le visiteur voit la guirlande de lampions sous l'en-tête. Avec « Rentrée », il voit la guirlande de lettres et de chiffres. Avec « Halloween », il voit la guirlande de citrouilles. La guirlande de Noël n'est pas affichée.
+
+> **Remarque** : Ce cas est lancé après tous les autres, comme ADM-21 et ADM-22. À la fin, remettre le thème sur « Automatique ».
 
 ---
 

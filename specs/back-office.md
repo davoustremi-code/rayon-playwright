@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 10 cas P2 (ADM-03, ADM-04, ADM-08, ADM-11, ADM-12, ADM-13, ADM-18, ADM-20, ADM-21 et ADM-22). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 22 scénarios (3 P1, 11 P2, 8 P3).
+Plan de test du back-office de la boutique Rayon (admin/). Les cas viennent du module ADM de CAS-DE-TEST.md (même ID). Pour l'instant, ce plan contient les 3 cas P1 (l'accès au back-office et l'expédition d'une commande) et 11 cas P2 (ADM-03, ADM-04, ADM-08, ADM-11, ADM-12, ADM-13, ADM-18, ADM-20, ADM-21, ADM-22 et ADM-23). Les autres cas P2 et P3 seront ajoutés plus tard. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total du module : 23 scénarios (3 P1, 12 P2, 8 P3).
 
-**Avancement :** 13 / 22 cas automatisés (P1 : 3/3, P2 : 10/11, P3 : 0/8) dans `tests/admin.spec.ts`, `tests/adminproduct.spec.ts` et `tests/admintheme.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
+**Avancement :** 14 / 23 cas automatisés (P1 : 3/3, P2 : 11/12, P3 : 0/8) dans `tests/admin.spec.ts`, `tests/adminproduct.spec.ts` et `tests/admintheme.spec.ts` (ADM-01 est dans `tests/security.spec.ts`)
 
 ## Test Scenarios
 
@@ -225,3 +225,23 @@ Scénario: Choisir le thème Saint-Valentin puis Pâques
 ```
 
 *Remarque : les deux thèmes ont la même guirlande dans le code, seule l'image change. Le test vérifie donc l'image affichée. Comme ADM-21, il remet le thème sur « Automatique » à la fin.*
+
+#### ADM-23 – Choisir le thème Été, Rentrée puis Halloween (P2) ✅
+
+**File:** `tests/admintheme.spec.ts`
+
+```gherkin
+Scénario: Choisir le thème Été, Rentrée puis Halloween
+  Étant donné que je suis connecté avec le compte admin ✅
+  Quand je choisis le thème « Été » et que j'enregistre ✅
+  Alors le message « Thème enregistré. » s'affiche ✅
+  Et un visiteur voit la guirlande de l'été sur l'accueil ✅
+  Quand je choisis le thème « Rentrée » et que j'enregistre ✅
+  Alors le message « Thème enregistré. » s'affiche ✅
+  Et le visiteur voit la guirlande de la rentrée sur l'accueil ✅
+  Quand je choisis le thème « Halloween » et que j'enregistre ✅
+  Alors le message « Thème enregistré. » s'affiche ✅
+  Et le visiteur voit la guirlande d'Halloween sur l'accueil ✅
+```
+
+*Remarque : même principe qu'ADM-22, le test vérifie l'image de la guirlande. Il remet le thème sur « Automatique » à la fin.*
