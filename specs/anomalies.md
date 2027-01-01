@@ -1,6 +1,6 @@
 # Anomalies trouvées sur Rayon
 
-Liste des anomalies rencontrées pendant l'automatisation. Les tests concernés vérifient le comportement attendu. PAN-07, PRO-14, API-21 et COO-08 ont été corrigées sur le site le 16/12/2026 : leurs tests sont maintenant verts. ADM-08 a été corrigée le 30/12/2026.
+Liste des anomalies rencontrées pendant l'automatisation. Les tests concernés vérifient le comportement attendu. PAN-07, PRO-14, API-21 et COO-08 ont été corrigées sur le site le 16/12/2026 : leurs tests sont maintenant verts. ADM-08 a été corrigée le 30/12/2026 et PAY-21 le 01/01/2027.
 
 | ID du cas | Page | Anomalie | Gravité | Statut | Test |
 |---|---|---|---|---|---|
@@ -10,6 +10,7 @@ Liste des anomalies rencontrées pendant l'automatisation. Les tests concernés 
 | PDP-19 | Fiche produit | Dans le formulaire d'avis, Playwright n'arrive pas à cliquer sur l'étoile « 1 étoile » (les autres étoiles fonctionnent). Peut-être un élément invisible posé dessus. | À confirmer | À vérifier à la main | contourné (le test met 2 étoiles) |
 | COO-08 | Cookies | Quand on rouvre « Gérer les cookies » après avoir tout accepté, les cases « Mesure d'audience » et « Publicité personnalisée » sont décochées. Si on enregistre, le choix précédent est écrasé sans qu'on s'en rende compte. | Mineure | Corrigée (16/12/2026) | `tests/cookiebanner.spec.ts` (vert) |
 | ADM-08 | Back-office | Impossible de créer un produit : quand on enregistre le formulaire, le site répond par une erreur 500 et une page vide. | Majeure | Corrigée (30/12/2026) | `tests/admin.spec.ts` (vert) |
+| PAY-21 | Paiement | Si le prix d'un produit change pendant que le client est sur la page de paiement, la commande est enregistrée au nouveau prix sans le prévenir : il paie un autre montant que celui du bouton « Payer ». | Majeure | Corrigée (01/01/2027) | `tests/adminproduct.spec.ts` (vert) |
 
 ## Détail
 
@@ -52,3 +53,11 @@ Liste des anomalies rencontrées pendant l'automatisation. Les tests concernés 
 - **Obtenu** : une page vide avec le code 500, et le produit n'est pas créé.
 - **Piste** : pour fabriquer l'adresse du produit, le site utilisait la fonction PHP iconv, qui ne marche pas sur le NAS. La modification d'un produit ne l'utilise pas, donc elle marchait.
 - **Statut** : corrigée sur le site le 30/12/2026, le test passe.
+
+### PAY-21 – Montant payé différent du montant affiché
+
+- **Étapes** : aller jusqu'à l'étape Paiement avec un produit, changer son prix dans le back-office, puis payer sans recharger la page.
+- **Attendu** : le client est prévenu que le montant a changé et aucune commande n'est créée.
+- **Obtenu** : la commande est enregistrée au nouveau prix, sans message.
+- **Piste** : le site recalculait le total au moment de payer, sans le comparer à celui affiché sur la page. Même souci avec un code promo qui n'est plus valable.
+- **Statut** : corrigée sur le site le 01/01/2027, le test passe.

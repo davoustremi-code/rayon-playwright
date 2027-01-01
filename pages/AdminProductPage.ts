@@ -68,6 +68,11 @@ export class AdminProductPage {
     await this.removeButton.click();
   }
 
+  // change le prix sans enregistrer
+  async fillPrice(price: string) {
+    await this.priceInput.fill(price);
+  }
+
   async updateStock(stock: string) {
     await this.stockInput.fill(stock);
     await this.saveButton.click();

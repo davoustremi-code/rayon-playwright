@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **323 cas** : 281 cas d'origine, dont 9 corrigés, et 42 nouveaux.
+- **326 cas** : 281 cas d'origine, dont 9 corrigés, et 45 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -35,13 +35,13 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [REC – Recherche](#rec--recherche) | 15 | 2 | 6 | 7 | 4 | 1 |
 | [CAT – Catalogue](#cat--catalogue) | 24 | 4 | 13 | 7 | 4 | 0 |
 | [PDP – Fiche produit](#pdp--fiche-produit) | 27 | 4 | 13 | 10 | 3 | 1 |
-| [PAN – Panier](#pan--panier) | 15 | 8 | 6 | 1 | 0 | 0 |
-| [PRO – Codes promo](#pro--codes-promo) | 14 | 4 | 8 | 2 | 2 | 0 |
+| [PAN – Panier](#pan--panier) | 16 | 8 | 7 | 1 | 1 | 0 |
+| [PRO – Codes promo](#pro--codes-promo) | 15 | 4 | 9 | 2 | 3 | 0 |
 | [INS – Inscription](#ins--inscription) | 19 | 4 | 8 | 7 | 3 | 0 |
 | [CNX – Connexion](#cnx--connexion) | 13 | 4 | 5 | 4 | 0 | 0 |
 | [MDP – Mot de passe oublié](#mdp--mot-de-passe-oublie) | 12 | 3 | 3 | 6 | 1 | 0 |
 | [CMD – Tunnel de commande](#cmd--tunnel-de-commande) | 19 | 4 | 10 | 5 | 1 | 0 |
-| [PAY – Paiement](#pay--paiement) | 20 | 7 | 6 | 7 | 2 | 1 |
+| [PAY – Paiement](#pay--paiement) | 21 | 8 | 6 | 7 | 3 | 1 |
 | [CPT – Espace client](#cpt--espace-client) | 26 | 2 | 13 | 11 | 3 | 2 |
 | [CTC – Contact et newsletter](#ctc--contact-et-newsletter) | 13 | 0 | 7 | 6 | 4 | 0 |
 | [PAG – Pages d'information](#pag--pages-dinformation) | 5 | 0 | 1 | 4 | 0 | 1 |
@@ -49,12 +49,13 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 11 | 3 | 4 | 4 | 2 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **323** | **63** | **140** | **120** | **42** | **9** |
+| **Total** | **326** | **64** | **142** | **120** | **45** | **9** |
 
 ## Anomalies connues (corrigées)
 
 - **COO-08 – La fenêtre des préférences reflète le choix enregistré** : Anomalie ergonomique connue : la fenêtre s'ouvrait toujours avec les cases décochées (app.js ne relisait pas le cookie rayon_consent). Enregistrer écrasait alors le choix précédent sans que l'utilisateur s'en rende compte.
 - **PRO-14 – BIENVENUE10 est refusé à un client qui a déjà commandé** : Anomalie métier : la règle « première commande / valable une fois » était annoncée mais jamais contrôlée (cart.php ne vérifiait ni les commandes passées ni l'usage du code). Le code était accepté à chaque commande.
+- **PAY-21 – Le prix change pendant que le client est sur la page de paiement** : Anomalie majeure : si le prix changeait pendant que le client était sur la page de paiement, la commande était enregistrée au nouveau prix sans le prévenir (commande.php ne comparait pas le montant affiché au montant calculé). Corrigée le 01/01/2027.
 - **ADM-08 – Créer un produit** : Anomalie majeure : enregistrer un nouveau produit donnait une erreur 500 et une page vide, le produit n'était pas créé (admin/produit.php utilisait la fonction iconv, qui ne marche pas sur le NAS). Corrigée le 30/12/2026.
 
 ---
@@ -2029,6 +2030,28 @@ L'accueil s'affiche.
 La page de connexion s'affiche avec le message « Connectez-vous pour accéder à cette page. »  
 Après la connexion, l'étape « Adresse » du tunnel s'affiche et le panier contient toujours le produit.
 
+### PAN-16 – Le prix change alors que le produit est au panier
+
+`P2` · Passant · UI · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Connecté avec le compte admin dans un navigateur, visiteur non connecté dans un autre
+
+**Données de test** : Produit : « Produit réservé aux tests » (hors ligne par défaut)  
+Prix : 20 € puis 30 €
+
+**Étapes**
+
+1. Dans l'admin, mettre le produit en ligne à 20 €
+2. En tant que visiteur, ajouter le produit et ouvrir le panier
+3. Dans l'admin, passer le prix à 30 €
+4. Recharger le panier du visiteur
+
+**Résultat attendu**
+
+Le sous-total est de 20,00 €, puis de 30,00 € après le changement : le panier affiche toujours le prix actuel du produit.
+
+> **Remarque** : Ce cas est lancé après tous les autres, comme ADM-11 et ADM-12. À la fin, remettre le produit hors ligne avec un prix de 1 € et un stock de 0.
+
 ---
 
 ## PRO – Codes promo
@@ -2302,6 +2325,26 @@ Le code est refusé : aucune réduction n'est appliquée.
 (Règle annoncée sur l'accueil « Première commande ? … Valable une fois » et dans l'e-mail de bienvenue « sur votre première commande ».)
 
 > **Remarque** : Anomalie métier, corrigée le 16/12/2026 : la règle « première commande / valable une fois » était annoncée mais jamais contrôlée (cart.php ne vérifiait ni les commandes passées ni l'usage du code). Le code était accepté à chaque commande.
+
+### PRO-15 – BIENVENUE10 est retiré à la connexion d'un client qui a déjà commandé
+
+`P2` · Non passant · UI · Modifie les données : Non · **Nouveau**
+
+**Préconditions** : Visiteur non connecté
+
+**Données de test** : Code : BIENVENUE10  
+Compte client@rayon.test (3 commandes déjà passées)
+
+**Étapes**
+
+1. Ajouter 1 « Lampe de bureau Arco LED » et appliquer BIENVENUE10
+2. Cliquer sur « Passer la commande » et se connecter avec le compte client
+
+**Résultat attendu**
+
+Avant la connexion, la réduction est de 5,90 € et le total de 53,10 €.  
+Après la connexion, le message « Le code BIENVENUE10 a été retiré : ce code est réservé à la première commande. » s'affiche.  
+La réduction disparaît et le total revient à 59,00 €.
 
 ---
 
@@ -3843,6 +3886,31 @@ CVC : 3 chiffres
 **Résultat attendu**
 
 Le détail de la commande s'affiche avec la même référence, le statut « En préparation » et le total 59,00 €.
+
+### PAY-21 – Le prix change pendant que le client est sur la page de paiement
+
+`P1` · Limite · UI · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Connecté avec le compte admin dans un navigateur, avec un compte créé par le test dans un autre
+
+**Données de test** : Compte et adresse générés avec Faker (fakerFR)  
+Produit : « Produit réservé aux tests » (hors ligne par défaut)  
+Prix : 60 € puis 70 €
+
+**Étapes**
+
+1. Dans l'admin, mettre le produit en ligne à 60 €
+2. Avec le client, ajouter le produit et aller jusqu'à l'étape Paiement (livraison standard)
+3. Dans l'admin, passer le prix à 70 €
+4. Avec le client, sans recharger la page, choisir PayPal, cocher les CGV et cliquer sur « Payer 60,00 € »
+5. Revenir à l'étape Paiement et payer le nouveau montant
+
+**Résultat attendu**
+
+À l'étape 4, le message « Le montant de votre commande a changé. Vérifiez le nouveau total avant de payer. » s'affiche, le bouton indique « Payer 70,00 € » et aucune commande n'est créée.  
+À l'étape 5, la commande est confirmée avec un total de 70,00 €.
+
+> **Remarque** : Anomalie corrigée le 01/01/2027. Ce cas est lancé après tous les autres, comme ADM-11 et PAN-16. À la fin, remettre le produit hors ligne avec un prix de 1 € et un stock de 0.
 
 ---
 

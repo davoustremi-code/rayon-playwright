@@ -707,5 +707,36 @@ test.describe('Panier', () => {
         await expect(cartPage.couponInput).toBeVisible();
       });
     });
+
+    test('PRO-15 - BIENVENUE10 est retiré à la connexion d\'un client qui a déjà commandé @P2', async ({ page, productPage, header, cartPage, loginPage, checkoutPage }) => {
+      await test.step('1. Sans être connecté, ajouter la lampe et appliquer BIENVENUE10', async () => {
+        await productPage.goto('lampe-de-bureau-arco-led');
+        await productPage.addToCart();
+        await expect(header.cartCount).toHaveText('1');
+        await cartPage.goto();
+        await cartPage.applyCoupon('BIENVENUE10');
+      });
+
+      await test.step('Vérifier la réduction -5,90 € et le total 53,10 €', async () => {
+        await expect(cartPage.discount).toContainText('-5,90');
+        await expect(cartPage.total).toContainText('53,10');
+      });
+
+      await test.step('2. Cliquer sur « Passer la commande » et se connecter avec le compte client (3 commandes déjà passées)', async () => {
+        await cartPage.clickCheckout();
+        await expect(loginPage.redirectMessage).toBeVisible();
+        await loginPage.login(process.env.LOGIN_EMAIL!, process.env.LOGIN_PASSWORD!);
+      });
+
+      await test.step('Vérifier le message qui annonce que le code a été retiré', async () => {
+        await expect(page.getByText('Le code BIENVENUE10 a été retiré : ce code est réservé à la première commande.')).toBeVisible();
+      });
+
+      await test.step('Vérifier dans la commande : plus de réduction et un total de 59,00 €', async () => {
+        await expect(checkoutPage.orderSummary).toContainText('Lampe de bureau Arco LED');
+        await expect(checkoutPage.summary).not.toContainText('Réduction');
+        await expect(checkoutPage.total).toContainText('59,00');
+      });
+    });
   });
 });

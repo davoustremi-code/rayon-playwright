@@ -1,14 +1,22 @@
 import { test, expect } from '../fixtures/fixtures';
+import { AccountPage } from '../pages/AccountPage';
+import { CartPage } from '../pages/CartPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
+import { ConfirmationPage } from '../pages/ConfirmationPage';
+import { CookieBanner } from '../pages/CookieBanner';
+import { ProductPage } from '../pages/ProductPage';
+import { RegisterPage } from '../pages/RegisterPage';
+import { createAddress, createUser } from '../utils/testData';
 
 // « Produit réservé aux tests » : il est créé dans l'admin, hors ligne, et aucun autre test ne l'utilise.
 const productId = 144;
 const productName = 'Produit réservé aux tests';
 const productSlug = 'produit-reserve-aux-tests';
 
-// Suite du plan specs/back-office.md (même ID que CAS-DE-TEST.md).
+// Suite des plans specs/back-office.md, specs/panier.md et specs/commande.md (mêmes ID que CAS-DE-TEST.md).
 // Ces tests sont dans un fichier à part car ils sont lancés après tous les autres (projet « admin-produit ») :
 // le produit est en ligne quelques secondes et la boutique passe à 140 produits.
-test.describe("Back-office : stock et retrait d'un produit", () => {
+test.describe("Back-office : stock, prix et retrait d'un produit", () => {
   test.beforeEach(async ({ homePage, cookieBanner, loginPage, header }) => {
     await test.step("Ouvrir l'accueil et accepter les cookies", async () => {
       await homePage.goto();
@@ -25,8 +33,9 @@ test.describe("Back-office : stock et retrait d'un produit", () => {
 
   // lancé même si le test échoue : le produit ne doit pas rester en ligne
   test.afterEach(async ({ adminProductPage }) => {
-    await test.step('Remettre le produit hors ligne avec un stock de 0', async () => {
+    await test.step('Remettre le produit hors ligne avec un prix de 1 € et un stock de 0', async () => {
       await adminProductPage.goto(productId);
+      await adminProductPage.fillPrice('1');
       await adminProductPage.uncheckOnline();
       await adminProductPage.updateStock('0');
       await expect(adminProductPage.successMessage).toBeVisible();
@@ -120,5 +129,138 @@ test.describe("Back-office : stock et retrait d'un produit", () => {
       await expect(infoPage.errorCode).toBeVisible();
       await expect(infoPage.errorTitle).toBeVisible();
     });
+  });
+
+  test('PAN-16 - Le prix change alors que le produit est au panier @P2', async ({ browser, adminProductPage }) => {
+    // une deuxième fenêtre, sans connexion : le panier d'un visiteur
+    const visitorPage = await browser.newPage();
+    const visitorCookieBanner = new CookieBanner(visitorPage);
+    const visitorProductPage = new ProductPage(visitorPage);
+    const visitorCartPage = new CartPage(visitorPage);
+
+    await test.step("1. Dans l'admin, mettre le produit en ligne à 20 €", async () => {
+      await adminProductPage.goto(productId);
+      await expect(adminProductPage.title).toHaveText('Modifier : ' + productName);
+      await adminProductPage.fillPrice('20');
+      await adminProductPage.checkOnline();
+      await adminProductPage.updateStock('5');
+      await expect(adminProductPage.successMessage).toBeVisible();
+    });
+
+    await test.step('2. En tant que visiteur, ajouter le produit et ouvrir le panier', async () => {
+      await visitorProductPage.goto(productSlug);
+      await visitorCookieBanner.acceptAll();
+      await visitorProductPage.addToCart();
+      await expect(visitorProductPage.addedToCartMessage).toBeVisible();
+      await visitorCartPage.goto();
+    });
+
+    await test.step('Vérifier le sous-total de 20,00 €', async () => {
+      await expect(visitorCartPage.subtotal).toContainText('20,00');
+    });
+
+    await test.step("3. Dans l'admin, passer le prix à 30 €", async () => {
+      await adminProductPage.goto(productId);
+      await adminProductPage.fillPrice('30');
+      await adminProductPage.clickSave();
+      await expect(adminProductPage.successMessage).toBeVisible();
+    });
+
+    await test.step('4. Recharger le panier du visiteur', async () => {
+      await visitorCartPage.goto();
+    });
+
+    await test.step('Vérifier le nouveau prix : 30,00 € sur la ligne et dans le sous-total', async () => {
+      await expect(visitorCartPage.getLine(productName)).toContainText('30,00');
+      await expect(visitorCartPage.subtotal).toContainText('30,00');
+    });
+
+    await visitorPage.close();
+  });
+
+  test('PAY-21 - Le prix change pendant que le client est sur la page de paiement @P1', async ({ browser, adminProductPage }) => {
+    // parcours long (admin + commande complète) : on laisse plus de temps que les 30 secondes par défaut
+    test.slow();
+
+    const user = createUser();
+    const address = createAddress();
+    // une deuxième fenêtre : un nouveau client qui passe une commande
+    const clientPage = await browser.newPage();
+    const clientCookieBanner = new CookieBanner(clientPage);
+    const clientRegisterPage = new RegisterPage(clientPage);
+    const clientProductPage = new ProductPage(clientPage);
+    const clientCartPage = new CartPage(clientPage);
+    const clientCheckoutPage = new CheckoutPage(clientPage);
+    const clientConfirmationPage = new ConfirmationPage(clientPage);
+    const clientAccountPage = new AccountPage(clientPage);
+
+    await test.step("1. Dans l'admin, mettre le produit en ligne à 60 €", async () => {
+      await adminProductPage.goto(productId);
+      await expect(adminProductPage.title).toHaveText('Modifier : ' + productName);
+      await adminProductPage.fillPrice('60');
+      await adminProductPage.checkOnline();
+      await adminProductPage.updateStock('5');
+      await expect(adminProductPage.successMessage).toBeVisible();
+    });
+
+    await test.step("2. Avec un nouveau client, aller jusqu'à l'étape Paiement", async () => {
+      await clientRegisterPage.goto();
+      await clientCookieBanner.acceptAll();
+      await clientRegisterPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
+      await expect(clientAccountPage.welcomeTitle).toHaveText('Bonjour ' + user.firstName);
+      await clientProductPage.goto(productSlug);
+      await clientProductPage.addToCart();
+      await expect(clientProductPage.addedToCartMessage).toBeVisible();
+      await clientCartPage.goto();
+      await clientCartPage.clickCheckout();
+      await clientCheckoutPage.fillStreet(address.street);
+      await clientCheckoutPage.fillZipCode(address.zipCode);
+      await clientCheckoutPage.fillCity(address.city);
+      await clientCheckoutPage.clickGoToShipping();
+      await clientCheckoutPage.chooseStandardShipping();
+      await clientCheckoutPage.clickGoToPayment();
+    });
+
+    await test.step('Vérifier le bouton « Payer 60,00 € »', async () => {
+      await expect(clientCheckoutPage.payButton).toContainText('60,00');
+    });
+
+    await test.step("3. Dans l'admin, passer le prix à 70 €", async () => {
+      await adminProductPage.goto(productId);
+      await adminProductPage.fillPrice('70');
+      await adminProductPage.clickSave();
+      await expect(adminProductPage.successMessage).toBeVisible();
+    });
+
+    await test.step('4. Sans recharger la page, le client paie avec PayPal', async () => {
+      await clientCheckoutPage.choosePaypal();
+      await clientCheckoutPage.acceptTerms();
+      await clientCheckoutPage.clickPay();
+    });
+
+    await test.step('Vérifier le message et le nouveau montant sur le bouton', async () => {
+      await expect(clientCheckoutPage.paymentError).toHaveText('Le montant de votre commande a changé. Vérifiez le nouveau total avant de payer.');
+      await expect(clientCheckoutPage.payButton).toContainText('70,00');
+      await expect(clientCheckoutPage.total).toContainText('70,00');
+    });
+
+    await test.step("Vérifier dans Mon compte qu'aucune commande n'est créée", async () => {
+      await clientAccountPage.gotoSection('commandes');
+      await expect(clientAccountPage.noOrderTitle).toBeVisible();
+    });
+
+    await test.step('5. Revenir au paiement et payer le nouveau montant', async () => {
+      await clientCheckoutPage.gotoStep('paiement');
+      await clientCheckoutPage.choosePaypal();
+      await clientCheckoutPage.acceptTerms();
+      await clientCheckoutPage.clickPay();
+    });
+
+    await test.step('Vérifier que la commande est confirmée avec un total de 70,00 €', async () => {
+      await expect(clientConfirmationPage.title).toHaveText('Merci ' + user.firstName + ', votre commande est confirmée.');
+      await expect(clientConfirmationPage.orderTotal).toContainText('70,00');
+    });
+
+    await clientPage.close();
   });
 });
