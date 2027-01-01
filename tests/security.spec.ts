@@ -3,7 +3,7 @@ import { AccountPage } from '../pages/AccountPage';
 import { CookieBanner } from '../pages/CookieBanner';
 import { Header } from '../pages/Header';
 import { LoginPage } from '../pages/LoginPage';
-import { createUser } from '../utils/testData';
+import { createUser, createAddress } from '../utils/testData';
 
 // Tests rangés dans l'ordre du plan specs/securite.md (même ID que CAS-DE-TEST.md).
 // Ce fichier traverse plusieurs pages, comme smoke.spec.ts : il n'a pas de Page Object à lui.
@@ -75,6 +75,89 @@ test.describe('Sécurité', () => {
         await expect(accountPage.title).toBeVisible();
       });
     });
+
+    test("SEC-12 - Un client ne peut pas modifier ou supprimer l'adresse d'un autre client @P1", async ({ page, registerPage, loginPage, header, accountPage }) => {
+      const user = createUser();
+      const address = createAddress();
+      let addressId = '';
+      let token = '';
+
+      await test.step('Créer un nouveau client avec une adresse « Domicile »', async () => {
+        await registerPage.goto();
+        await registerPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+        await accountPage.gotoSection('adresse-form');
+        await accountPage.fillAddressForm('Domicile', user.firstName, user.lastName, address.street, address.zipCode, address.city);
+        await expect(accountPage.successMessage).toHaveText('Adresse ajoutée.');
+      });
+
+      await test.step("Noter le numéro de l'adresse puis se déconnecter", async () => {
+        await accountPage.clickEditAddress('Domicile');
+        addressId = await accountPage.addressIdInput.inputValue();
+        await header.logout();
+        await expect(header.loginLink).toBeVisible();
+      });
+
+      await test.step('Se connecter avec le compte client', async () => {
+        await loginPage.goto();
+        await loginPage.login(process.env.LOGIN_EMAIL!, process.env.LOGIN_PASSWORD!);
+        await expect(header.accountLink).toHaveText('Bonjour Alex');
+      });
+
+      await test.step("1. Ouvrir le formulaire de modification avec le numéro de l'adresse de l'autre client", async () => {
+        await accountPage.gotoEditAddress(addressId);
+      });
+
+      await test.step('Vérifier que le formulaire « Nouvelle adresse » est vide', async () => {
+        await expect(accountPage.newAddressTitle).toBeVisible();
+        await expect(accountPage.addressStreetInput).toHaveValue('');
+        await expect(accountPage.addressCityInput).toHaveValue('');
+      });
+
+      // le site n'affiche pas de bouton sur l'adresse d'un autre client : on envoie donc la demande directement.
+      // page.request utilise les cookies de la page, donc la demande part avec le compte client connecté
+      await test.step("2. Envoyer une demande de modification de l'adresse de l'autre client (ville « Pirate »)", async () => {
+        token = await accountPage.tokenInput.inputValue();
+        const response = await page.request.post('/compte.php', {
+          form: {
+            _token: token,
+            action: 'address_save',
+            id: addressId,
+            label: 'Domicile',
+            first_name: user.firstName,
+            last_name: user.lastName,
+            line1: address.street,
+            zip: address.zipCode,
+            city: 'Pirate',
+          },
+        });
+        expect(response.status()).toBe(200);
+      });
+
+      await test.step("3. Envoyer une demande de suppression de l'adresse de l'autre client", async () => {
+        const response = await page.request.post('/compte.php', {
+          form: { _token: token, action: 'address_delete', id: addressId },
+        });
+        expect(response.status()).toBe(200);
+      });
+
+      await test.step("4. Se reconnecter avec l'autre client et ouvrir « Mes adresses »", async () => {
+        await header.logout();
+        await expect(header.loginLink).toBeVisible();
+        await loginPage.goto();
+        await loginPage.login(user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+        await accountPage.gotoSection('adresses');
+      });
+
+      // on vérifie ici et pas avant : le site répond « Adresse supprimée. » même quand il n'a rien supprimé
+      await test.step("Vérifier que l'adresse est toujours là et n'a pas changé", async () => {
+        await expect(accountPage.editAddressLinks).toHaveCount(1);
+        await expect(accountPage.mainContent).toContainText(address.street);
+        await expect(accountPage.mainContent).toContainText(address.city);
+        await expect(accountPage.mainContent).not.toContainText('Pirate');
+      });
+    });
   });
 
   test.describe('Saisies envoyées au site', () => {
@@ -107,6 +190,38 @@ test.describe('Sécurité', () => {
         const response = await request.post('/api/cart.php', { data: { productId: 30, quantity: 1, price: 1 } });
         const body = await response.json();
         expect(body.cart.subtotal).toBe(59);
+      });
+    });
+
+    test("SEC-13 - Un script dans un message de contact n'est pas exécuté @P1", async ({ browserName, contactPage, loginPage, header, adminMessagesPage }) => {
+      test.skip(browserName !== 'chromium', 'Laisse un message dans le back-office : on le fait sur un seul navigateur');
+      const user = createUser();
+      // l'e-mail est unique : il permet de retrouver le message de ce test dans la liste
+      const name = '<script>alert(1)</script> ' + user.lastName;
+      const message = '<script>alert(1)</script> Message envoyé par ' + user.email;
+
+      await test.step('1. Envoyer un message de contact avec un script dans le nom et dans le message', async () => {
+        await contactPage.goto();
+        await contactPage.fillContactForm(name, user.email, 'Autre demande', message);
+        await contactPage.clickSend();
+        await expect(contactPage.successMessage).toBeVisible();
+      });
+
+      await test.step('2. Se connecter avec le compte admin', async () => {
+        await loginPage.goto();
+        await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(header.accountLink).toBeVisible();
+      });
+
+      await test.step('3. Ouvrir « Messages contact »', async () => {
+        await adminMessagesPage.goto();
+        await expect(adminMessagesPage.title).toHaveText('Messages contact');
+      });
+
+      // si le texte s'affiche tel quel, c'est que le site ne l'a pas exécuté comme un script
+      await test.step('Vérifier que le nom et le message affichent le script tel quel', async () => {
+        await expect(adminMessagesPage.getMessageText(name + ' <' + user.email + '>')).toBeVisible();
+        await expect(adminMessagesPage.getMessageText(message)).toBeVisible();
       });
     });
   });

@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la sécurité de base de la boutique Rayon. Périmètre : pages réservées aux clients connectés, commandes d'un autre client, redirection après connexion, textes dangereux dans la recherche (script et injection SQL), formulaire envoyé sans jeton de sécurité, prix envoyé par le client, cookie de session, client bloqué pendant sa session, blocage après 10 connexions ratées et déconnexion des autres appareils après un changement de mot de passe. Les cas viennent du module SEC de CAS-DE-TEST.md (même ID). Les tests qui modifient un compte utilisent un nouveau client créé par le test. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 11 scénarios (3 P1, 4 P2, 4 P3).
+Plan de test de la sécurité de base de la boutique Rayon. Périmètre : pages réservées aux clients connectés, commandes et adresses d'un autre client, redirection après connexion, textes dangereux dans la recherche (script et injection SQL), script dans un message de contact, formulaire envoyé sans jeton de sécurité, prix envoyé par le client, cookie de session, client bloqué pendant sa session, blocage après 10 connexions ratées et déconnexion des autres appareils après un changement de mot de passe. Les cas viennent du module SEC de CAS-DE-TEST.md (même ID). Les tests qui modifient un compte utilisent un nouveau client créé par le test. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 13 scénarios (5 P1, 4 P2, 4 P3).
 
-**Avancement :** 8 / 11 cas automatisés (P1 : 3/3, P2 : 4/4, P3 : 1/4) dans `tests/security.spec.ts`. SEC-06 et SEC-08 se font à la main ; SEC-09 attend les tests du back-office.
+**Avancement :** 10 / 13 cas automatisés (P1 : 5/5, P2 : 4/4, P3 : 1/4) dans `tests/security.spec.ts`. SEC-06 et SEC-08 se font à la main ; SEC-09 attend les tests du back-office.
 
 ## Test Scenarios
 
@@ -52,6 +52,24 @@ Scénario: Après la connexion, le site ne renvoie pas vers un autre site
   Quand je me connecte avec le compte client ✅
   Alors la page « Mon compte » du site s'affiche ✅
 ```
+
+#### SEC-12 – Un client ne peut pas modifier ou supprimer l'adresse d'un autre client (P1) ✅
+
+**File:** `tests/security.spec.ts`
+
+```gherkin
+Scénario: L'adresse d'un autre client est protégée
+  Étant donné qu'un nouveau client a une adresse « Domicile » ✅
+  Et que je suis connecté avec le compte client ✅
+  Quand j'ouvre le formulaire de modification avec le numéro de son adresse ✅
+  Alors le formulaire « Nouvelle adresse » s'affiche vide ✅
+  Quand j'envoie une demande de modification de son adresse avec la ville « Pirate » ✅
+  Et que j'envoie une demande de suppression de son adresse ✅
+  Et que le nouveau client se reconnecte et ouvre « Mes adresses » ✅
+  Alors son adresse est toujours là et n'a pas changé ✅
+```
+
+*Remarque : le site n'affiche pas de bouton sur l'adresse d'un autre client, les demandes sont donc envoyées directement. Il répond « Adresse supprimée. » même quand il n'a rien supprimé : on vérifie avec le compte du propriétaire.*
 
 ### 2. Saisies envoyées au site
 
@@ -101,6 +119,20 @@ Scénario: Le site utilise le vrai prix du produit
   Quand j'ajoute une « Lampe de bureau Arco LED » au panier par l'API en envoyant un prix de 1 € ✅
   Alors le sous-total du panier est de 59 €, le vrai prix de la lampe ✅
 ```
+
+#### SEC-13 – Un script dans un message de contact n'est pas exécuté (P1) ✅
+
+**File:** `tests/security.spec.ts`
+
+```gherkin
+Scénario: L'administrateur voit le script comme du texte
+  Quand j'envoie un message de contact avec « <script>alert(1)</script> » dans le nom et dans le message ✅
+  Et que je me connecte avec le compte admin ✅
+  Et que j'ouvre « Messages contact » ✅
+  Alors le nom et le message s'affichent tels quels ✅
+```
+
+*Remarque : lancé sur Chromium uniquement, car le message reste dans le back-office. Le même cas avec un avis n'est pas automatisé : l'avis serait visible par tous et ne peut pas être supprimé depuis le back-office.*
 
 ### 3. Protection du compte
 

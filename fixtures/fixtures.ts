@@ -22,6 +22,7 @@ import { AdminOrdersPage } from '../pages/AdminOrdersPage';
 import { AdminClientsPage } from '../pages/AdminClientsPage';
 import { AdminProductsPage } from '../pages/AdminProductsPage';
 import { AdminThemePage } from '../pages/AdminThemePage';
+import { AdminMessagesPage } from '../pages/AdminMessagesPage';
 
 type Fixtures = {
   cookieBanner: CookieBanner;
@@ -47,6 +48,7 @@ type Fixtures = {
   adminClientsPage: AdminClientsPage;
   adminProductsPage: AdminProductsPage;
   adminThemePage: AdminThemePage;
+  adminMessagesPage: AdminMessagesPage;
 };
 
 const test = base.extend<Fixtures>({
@@ -118,6 +120,9 @@ const test = base.extend<Fixtures>({
   },
   adminThemePage: async ({ page }, use) => {
     await use(new AdminThemePage(page));
+  },
+  adminMessagesPage: async ({ page }, use) => {
+    await use(new AdminMessagesPage(page));
   },
 });
 
