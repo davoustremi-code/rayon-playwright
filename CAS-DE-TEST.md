@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **321 cas** : 281 cas d'origine, dont 9 corrigés, et 40 nouveaux.
+- **323 cas** : 281 cas d'origine, dont 9 corrigés, et 42 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -47,9 +47,9 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [PAG – Pages d'information](#pag--pages-dinformation) | 5 | 0 | 1 | 4 | 0 | 1 |
 | [ADM – Back-office](#adm--back-office) | 23 | 3 | 12 | 8 | 6 | 3 |
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
-| [SEC – Sécurité](#sec--securite) | 9 | 2 | 3 | 4 | 0 | 0 |
+| [SEC – Sécurité](#sec--securite) | 11 | 3 | 4 | 4 | 2 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **321** | **62** | **139** | **120** | **40** | **9** |
+| **Total** | **323** | **63** | **140** | **120** | **42** | **9** |
 
 ## Anomalies connues (corrigées)
 
@@ -5851,6 +5851,51 @@ Le cookie a l'attribut HttpOnly et SameSite = Lax.
 **Résultat attendu**
 
 L'en-tête de Marie affiche à nouveau « Se connecter ».
+
+### SEC-10 – Connexion bloquée après 10 échecs
+
+`P1` · Sécurité · UI · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Un compte créé par le test, visiteur non connecté
+
+**Données de test** : Compte généré avec Faker (fakerFR), e-mail unique en @rayon.test  
+Mauvais mot de passe : Faux2026!
+
+**Étapes**
+
+1. Essayer 10 fois de se connecter avec un mauvais mot de passe
+2. Essayer avec le bon mot de passe
+3. Se connecter avec un autre compte (client@rayon.test)
+
+**Résultat attendu**
+
+Les 10 premiers essais affichent « E-mail ou mot de passe incorrect. »  
+Ensuite, même le bon mot de passe est refusé : « Trop de tentatives. Réessayez dans 15 minutes. »  
+L'autre compte peut se connecter normalement.
+
+> **Remarque** : Ne pas utiliser client@rayon.test pour les 10 essais : il serait bloqué 15 minutes. Une seule fois par lancement (Chromium), car le site bloque aussi une adresse IP après 50 échecs. Le déblocage au bout de 15 minutes n'est pas automatisé (trop long à attendre).
+
+### SEC-11 – Changer son mot de passe déconnecte les autres appareils
+
+`P2` · Sécurité · UI · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Un compte créé par le test, connecté dans deux navigateurs (ou deux fenêtres séparées)
+
+**Données de test** : Compte généré avec Faker (fakerFR), e-mail unique en @rayon.test  
+Nouveau mot de passe : Rayon2027!
+
+**Étapes**
+
+1. Dans le premier navigateur, changer le mot de passe
+2. Dans le deuxième navigateur, ouvrir « Mon compte »
+3. Dans le premier navigateur, ouvrir « Mon compte »
+4. Dans le deuxième navigateur, se reconnecter avec le nouveau mot de passe
+
+**Résultat attendu**
+
+Le message « Votre mot de passe a été modifié. » s'affiche.  
+Le deuxième navigateur est déconnecté : la page de connexion s'affiche avec « Connectez-vous pour accéder à cette page. » Le premier reste connecté.  
+La reconnexion avec le nouveau mot de passe réussit.
 
 ---
 

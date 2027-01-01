@@ -1,4 +1,9 @@
 import { test, expect } from '../fixtures/fixtures';
+import { AccountPage } from '../pages/AccountPage';
+import { CookieBanner } from '../pages/CookieBanner';
+import { Header } from '../pages/Header';
+import { LoginPage } from '../pages/LoginPage';
+import { createUser } from '../utils/testData';
 
 // Tests rangés dans l'ordre du plan specs/securite.md (même ID que CAS-DE-TEST.md).
 // Ce fichier traverse plusieurs pages, comme smoke.spec.ts : il n'a pas de Page Object à lui.
@@ -103,6 +108,111 @@ test.describe('Sécurité', () => {
         const body = await response.json();
         expect(body.cart.subtotal).toBe(59);
       });
+    });
+  });
+
+  test.describe('Protection du compte', () => {
+    test('SEC-10 - Connexion bloquée après 10 échecs @P1', async ({ browserName, registerPage, loginPage, header }) => {
+      // le site bloque aussi une adresse IP après 50 échecs : avec les 3 navigateurs, on serait trop près de la limite
+      test.skip(browserName !== 'chromium', 'le test fait 10 connexions ratées : une seule fois, sur Chromium');
+
+      // un nouveau compte, car il reste bloqué 15 minutes
+      const user = createUser();
+
+      await test.step('Créer un nouveau compte client puis se déconnecter', async () => {
+        await registerPage.goto();
+        await registerPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+        await header.logout();
+        await expect(header.loginLink).toBeVisible();
+      });
+
+      await test.step('1. et Vérifier 10 essais avec un mauvais mot de passe : « E-mail ou mot de passe incorrect. »', async () => {
+        for (let i = 1; i <= 10; i++) {
+          // on rouvre la page à chaque essai pour ne pas relire le message de l'essai d'avant
+          await loginPage.goto();
+          await loginPage.login(user.email, 'Faux2026!');
+          await expect(loginPage.errorMessage).toHaveText('E-mail ou mot de passe incorrect.');
+        }
+      });
+
+      await test.step('2. Essayer avec le bon mot de passe', async () => {
+        await loginPage.goto();
+        await loginPage.login(user.email, user.password);
+      });
+
+      await test.step('Vérifier « Trop de tentatives. Réessayez dans 15 minutes. »', async () => {
+        await expect(loginPage.errorMessage).toHaveText('Trop de tentatives. Réessayez dans 15 minutes.');
+        await expect(header.loginLink).toBeVisible();
+      });
+
+      await test.step('3. Se connecter avec le compte client', async () => {
+        await loginPage.goto();
+        await loginPage.login(process.env.LOGIN_EMAIL!, process.env.LOGIN_PASSWORD!);
+      });
+
+      await test.step("Vérifier que l'autre compte n'est pas bloqué", async () => {
+        await expect(header.accountLink).toHaveText('Bonjour Alex');
+      });
+    });
+
+    test('SEC-11 - Changer son mot de passe déconnecte les autres appareils @P2', async ({ browser, registerPage, accountPage, header }) => {
+      const user = createUser();
+      // une deuxième fenêtre avec ses propres cookies : le deuxième appareil du client
+      const otherPage = await browser.newPage();
+      const otherCookieBanner = new CookieBanner(otherPage);
+      const otherLoginPage = new LoginPage(otherPage);
+      const otherAccountPage = new AccountPage(otherPage);
+      const otherHeader = new Header(otherPage);
+
+      await test.step('Créer un nouveau compte client sur le premier appareil', async () => {
+        await registerPage.goto();
+        await registerPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await test.step('Se connecter avec le même compte sur le deuxième appareil', async () => {
+        await otherLoginPage.goto();
+        await otherCookieBanner.acceptAll();
+        await otherLoginPage.login(user.email, user.password);
+        await expect(otherHeader.accountLink).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await test.step('1. Sur le premier appareil, changer le mot de passe', async () => {
+        await accountPage.gotoSection('informations');
+        await accountPage.changePassword(user.password, 'Rayon2027!', 'Rayon2027!');
+      });
+
+      await test.step('Vérifier le message « Votre mot de passe a été modifié. »', async () => {
+        await expect(accountPage.successMessage).toHaveText('Votre mot de passe a été modifié.');
+      });
+
+      await test.step('2. Sur le deuxième appareil, ouvrir « Mon compte »', async () => {
+        await otherAccountPage.goto();
+      });
+
+      await test.step('Vérifier que le deuxième appareil est déconnecté', async () => {
+        await expect(otherLoginPage.title).toHaveText('Se connecter');
+        await expect(otherLoginPage.redirectMessage).toBeVisible();
+      });
+
+      await test.step('3. Sur le premier appareil, ouvrir « Mon compte »', async () => {
+        await accountPage.goto();
+      });
+
+      await test.step('Vérifier que le premier appareil est toujours connecté', async () => {
+        await expect(accountPage.welcomeTitle).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await test.step('4. Sur le deuxième appareil, se reconnecter avec le nouveau mot de passe', async () => {
+        await otherLoginPage.login(user.email, 'Rayon2027!');
+      });
+
+      await test.step('Vérifier que la reconnexion réussit', async () => {
+        await expect(otherHeader.accountLink).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await otherPage.close();
     });
   });
 
