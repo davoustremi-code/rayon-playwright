@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la page panier de la boutique Rayon. Périmètre : panier vide, ajout rapide, contenu d'une ligne, calcul des totaux, modification de quantité, suppression, vidage, options différentes, seuil de livraison offerte (50 €), conservation pendant la navigation, accès à la commande, et codes promo (BIENVENUE10, RAYON20, LIVRAISON, codes refusés). Les cas viennent des modules PAN et PRO de CAS-DE-TEST.md (même ID). Hypothèse de départ : visiteur non connecté, cookies acceptés, panier vide. Le panier est lié au navigateur : chaque test part d'un panier vide et ne modifie pas les données du site. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 29 scénarios (12 P1, 14 P2, 3 P3).
+Plan de test de la page panier de la boutique Rayon. Périmètre : panier vide, ajout rapide, contenu d'une ligne, calcul des totaux, modification de quantité, suppression, vidage, options différentes, seuil de livraison offerte (50 €), conservation pendant la navigation, accès à la commande, et codes promo (BIENVENUE10, RAYON20, LIVRAISON, codes refusés ou retirés à la connexion). Les cas viennent des modules PAN et PRO de CAS-DE-TEST.md (même ID). Hypothèse de départ : visiteur non connecté, cookies acceptés, panier vide. Le panier est lié au navigateur : chaque test part d'un panier vide et ne modifie pas les données du site, sauf PAN-16 qui change le prix du produit réservé aux tests. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 31 scénarios (12 P1, 16 P2, 3 P3).
 
-**Avancement :** 29 / 29 cas automatisés (P1 : 12/12, P2 : 14/14, P3 : 3/3) dans `tests/cart.spec.ts`. Tous sont verts depuis la correction des anomalies PAN-07 et PRO-14 sur le site.
+**Avancement :** 31 / 31 cas automatisés (P1 : 12/12, P2 : 16/16, P3 : 3/3) dans `tests/cart.spec.ts` (PAN-16 est dans `tests/adminproduct.spec.ts`). Tous sont verts depuis la correction des anomalies PAN-07 et PRO-14 sur le site.
 
 ## Test Scenarios
 
@@ -212,6 +212,22 @@ Scénario: Commander sans être connecté
   Et le panier contient toujours le produit ✅
 ```
 
+#### PAN-16 – Le prix change alors que le produit est au panier (P2) ✅
+
+**File:** `tests/adminproduct.spec.ts`
+
+```gherkin
+Scénario: Le prix change alors que le produit est au panier
+  Étant donné que l'administrateur a mis le produit réservé aux tests en ligne à 20 € ✅
+  Et qu'un visiteur l'a ajouté à son panier ✅
+  Alors le sous-total du visiteur est 20,00 € ✅
+  Quand l'administrateur passe le prix à 30 € ✅
+  Et que le visiteur recharge son panier ✅
+  Alors le sous-total est 30,00 € ✅
+```
+
+*Remarque : ce test est lancé après tous les autres, avec ADM-11 et ADM-12 (projet `admin-produit`), car le produit est en ligne quelques secondes. À la fin, il remet le produit hors ligne avec un prix de 1 €, même s'il échoue.*
+
 ### 5. Codes promo
 
 #### PRO-01 – Appliquer le code BIENVENUE10 (P1) ✅
@@ -391,3 +407,17 @@ Scénario: BIENVENUE10 est refusé à un client qui a déjà commandé
 ```
 
 *Remarque : anomalie connue, corrigée sur le site le 16/12/2026. Le site annonce « Première commande ? … Valable une fois » sur l'accueil et « sur votre première commande » dans l'e-mail de bienvenue, mais ne le vérifiait jamais : le code était accepté à chaque commande. Détail dans specs/anomalies.md.*
+
+#### PRO-15 – BIENVENUE10 est retiré à la connexion d'un client qui a déjà commandé (P2) ✅
+
+**File:** `tests/cart.spec.ts`
+
+```gherkin
+Scénario: BIENVENUE10 est retiré à la connexion d'un client qui a déjà commandé
+  Étant donné que je ne suis pas connecté et que j'ai une « Lampe de bureau Arco LED » au panier
+  Quand j'applique le code BIENVENUE10 ✅
+  Alors la réduction est de 5,90 € et le total de 53,10 € ✅
+  Quand je clique sur « Passer la commande » et que je me connecte avec le compte client, qui a déjà passé 3 commandes ✅
+  Alors un message annonce que le code a été retiré ✅
+  Et le total de la commande est de 59,00 €, sans réduction ✅
+```
