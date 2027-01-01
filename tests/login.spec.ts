@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/fixtures';
 
 // Tests rangés dans l'ordre du plan specs/connexion.md (même ID que CAS-DE-TEST.md).
+// CNX-01 est déjà dans smoke.spec.ts.
 // Comptes du fichier .env : le compte client (Alex) et le compte bloqué. Aucune donnée n'est modifiée.
 test.describe('Connexion', () => {
   test.beforeEach(async ({ homePage, cookieBanner }) => {
@@ -12,27 +13,6 @@ test.describe('Connexion', () => {
   });
 
   test.describe('Se connecter', () => {
-    test('CNX-01 - Connexion réussie @P1', async ({ header, loginPage, accountPage }) => {
-      await test.step('1. Ouvrir « Se connecter »', async () => {
-        await header.goToLogin();
-      });
-
-      await test.step("2. Saisir l'e-mail et le mot de passe du compte client", async () => {
-        await loginPage.fillEmail(process.env.LOGIN_EMAIL!);
-        await loginPage.fillPassword(process.env.LOGIN_PASSWORD!);
-      });
-
-      await test.step('3. Cliquer sur « Se connecter »', async () => {
-        await loginPage.clickLogin();
-      });
-
-      await test.step('Vérifier la page Mon compte, le message de bienvenue et « Bonjour Alex » dans l\'en-tête', async () => {
-        await expect(accountPage.title).toBeVisible();
-        await expect(accountPage.successMessage).toHaveText('Bonjour Alex, vous êtes connecté.');
-        await expect(header.accountLink).toHaveText('Bonjour Alex');
-      });
-    });
-
     test('CNX-02 - Mot de passe incorrect @P1', async ({ loginPage }) => {
       await test.step('1. Saisir l\'e-mail du client avec un mauvais mot de passe', async () => {
         await loginPage.goto();

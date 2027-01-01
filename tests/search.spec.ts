@@ -152,7 +152,7 @@ test.describe('Recherche', () => {
   });
 
   test.describe('Page de résultats', () => {
-    test('REC-06 - Valider la recherche affiche la page de résultats @P1', async ({ header, searchPage }) => {
+    test('REC-06 - Valider la recherche affiche la page de résultats @smoke @P1', async ({ header, searchPage }) => {
       await test.step('1. Taper « casque »', async () => {
         await header.typeSearch('casque');
       });

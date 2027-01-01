@@ -30,7 +30,7 @@ test.describe('Back-office', () => {
   });
 
   test.describe('Tableau de bord', () => {
-    test("ADM-03 - Tableau de bord de l'administration @P2", async ({ loginPage, header, adminPage }) => {
+    test("ADM-03 - Tableau de bord de l'administration @smoke @P2", async ({ loginPage, header, adminPage }) => {
       await test.step('Se connecter avec le compte admin', async () => {
         await loginPage.goto();
         await loginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
