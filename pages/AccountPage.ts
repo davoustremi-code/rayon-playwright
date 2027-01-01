@@ -44,6 +44,10 @@ export class AccountPage {
   readonly addressZipCodeInput: Locator;
   readonly addressCityInput: Locator;
   readonly saveAddressButton: Locator;
+  readonly newAddressTitle: Locator;
+  // champs cachés du formulaire : le numéro de l'adresse et le jeton de sécurité
+  readonly addressIdInput: Locator;
+  readonly tokenInput: Locator;
 
   // Mes favoris
   readonly favoritesTitle: Locator;
@@ -92,6 +96,10 @@ export class AccountPage {
     this.addressZipCodeInput = page.getByLabel('Code postal');
     this.addressCityInput = page.getByLabel('Ville');
     this.saveAddressButton = page.getByRole('button', { name: "Enregistrer l'adresse" });
+    this.newAddressTitle = page.getByRole('heading', { name: 'Nouvelle adresse' });
+    this.addressIdInput = page.getByRole('main').locator('input[name="id"]');
+    // le même jeton est dans tous les formulaires de la page : on prend le premier
+    this.tokenInput = page.locator('input[name="_token"]').first();
 
     this.favoritesTitle = page.getByRole('heading', { level: 2, name: 'Mes favoris' });
     this.favoriteCards = page.getByRole('main').getByTestId('product-card');
@@ -159,6 +167,11 @@ export class AccountPage {
 
   async clickEditAddress(label: string) {
     await this.page.getByRole('link', { name: "Modifier l'adresse " + label }).click();
+  }
+
+  // le formulaire de modification d'une adresse à partir de son numéro
+  async gotoEditAddress(addressId: string) {
+    await this.page.goto('/compte.php?section=adresse-form&id=' + addressId);
   }
 
   // le bouton « Définir par défaut » n'existe que sur les adresses qui ne sont pas déjà par défaut :

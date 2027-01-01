@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **326 cas** : 281 cas d'origine, dont 9 corrigés, et 45 nouveaux.
+- **328 cas** : 281 cas d'origine, dont 9 corrigés, et 47 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -47,9 +47,9 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [PAG – Pages d'information](#pag--pages-dinformation) | 5 | 0 | 1 | 4 | 0 | 1 |
 | [ADM – Back-office](#adm--back-office) | 23 | 3 | 12 | 8 | 6 | 3 |
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
-| [SEC – Sécurité](#sec--securite) | 11 | 3 | 4 | 4 | 2 | 0 |
+| [SEC – Sécurité](#sec--securite) | 13 | 5 | 4 | 4 | 4 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **326** | **64** | **142** | **120** | **45** | **9** |
+| **Total** | **328** | **66** | **142** | **120** | **47** | **9** |
 
 ## Anomalies connues (corrigées)
 
@@ -5964,6 +5964,50 @@ Nouveau mot de passe : Rayon2027!
 Le message « Votre mot de passe a été modifié. » s'affiche.  
 Le deuxième navigateur est déconnecté : la page de connexion s'affiche avec « Connectez-vous pour accéder à cette page. » Le premier reste connecté.  
 La reconnexion avec le nouveau mot de passe réussit.
+
+### SEC-12 – Un client ne peut pas modifier ou supprimer l'adresse d'un autre client
+
+`P1` · Sécurité · UI · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Un nouveau client créé par le test avec une adresse « Domicile », puis connecté avec le compte client
+
+**Données de test** : Compte et adresse générés avec Faker (fakerFR), e-mail unique en @rayon.test  
+Numéro de l'adresse du nouveau client, noté pendant la préparation
+
+**Étapes**
+
+1. Ouvrir compte.php?section=adresse-form&id= avec le numéro de l'adresse du nouveau client
+2. Envoyer directement une demande de modification de cette adresse (ville « Pirate »)
+3. Envoyer directement une demande de suppression de cette adresse
+4. Se reconnecter avec le nouveau client et ouvrir « Mes adresses »
+
+**Résultat attendu**
+
+Le formulaire « Nouvelle adresse » s'affiche vide : on ne voit pas l'adresse de l'autre client.  
+L'adresse « Domicile » est toujours là et n'a pas changé.
+
+> **Remarque** : Le site répond « Adresse supprimée. » même quand il n'a rien supprimé, il faut donc bien vérifier avec le compte du propriétaire.
+
+### SEC-13 – Un script dans un message de contact n'est pas exécuté
+
+`P1` · Sécurité · UI · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Visiteur non connecté
+
+**Données de test** : Nom et message qui commencent par `<script>alert(1)</script>`  
+E-mail unique en @rayon.test
+
+**Étapes**
+
+1. Envoyer un message de contact avec le script dans le nom et dans le message
+2. Se connecter avec le compte admin
+3. Ouvrir « Messages contact »
+
+**Résultat attendu**
+
+Le nom et le message s'affichent tels quels, avec le texte `<script>alert(1)</script>`.
+
+> **Remarque** : Une seule fois par lancement (Chromium), car le message reste dans le back-office. Le même cas avec un avis n'est pas automatisé : l'avis serait visible par tous les visiteurs et ne peut pas être supprimé depuis le back-office.
 
 ---
 
