@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la sécurité de base de la boutique Rayon. Périmètre : pages réservées aux clients connectés, commandes d'un autre client, redirection après connexion, textes dangereux dans la recherche (script et injection SQL), formulaire envoyé sans jeton de sécurité, prix envoyé par le client, cookie de session et client bloqué pendant sa session. Les cas viennent du module SEC de CAS-DE-TEST.md (même ID). Aucune donnée du site n'est modifiée. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 9 scénarios (2 P1, 3 P2, 4 P3).
+Plan de test de la sécurité de base de la boutique Rayon. Périmètre : pages réservées aux clients connectés, commandes d'un autre client, redirection après connexion, textes dangereux dans la recherche (script et injection SQL), formulaire envoyé sans jeton de sécurité, prix envoyé par le client, cookie de session, client bloqué pendant sa session, blocage après 10 connexions ratées et déconnexion des autres appareils après un changement de mot de passe. Les cas viennent du module SEC de CAS-DE-TEST.md (même ID). Les tests qui modifient un compte utilisent un nouveau client créé par le test. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 11 scénarios (3 P1, 4 P2, 4 P3).
 
-**Avancement :** 6 / 9 cas automatisés (P1 : 2/2, P2 : 3/3, P3 : 1/4) dans `tests/security.spec.ts`. SEC-06 et SEC-08 se font à la main ; SEC-09 attend les tests du back-office.
+**Avancement :** 8 / 11 cas automatisés (P1 : 3/3, P2 : 4/4, P3 : 1/4) dans `tests/security.spec.ts`. SEC-06 et SEC-08 se font à la main ; SEC-09 attend les tests du back-office.
 
 ## Test Scenarios
 
@@ -102,7 +102,43 @@ Scénario: Le site utilise le vrai prix du produit
   Alors le sous-total du panier est de 59 €, le vrai prix de la lampe ✅
 ```
 
-### 3. Session
+### 3. Protection du compte
+
+#### SEC-10 – Connexion bloquée après 10 échecs (P1) ✅
+
+**File:** `tests/security.spec.ts`
+
+```gherkin
+Scénario: Un compte est bloqué 15 minutes après 10 mots de passe faux
+  Étant donné que j'ai créé un nouveau compte et que je suis déconnecté ✅
+  Quand j'essaie 10 fois de me connecter avec un mauvais mot de passe ✅
+  Alors le message « E-mail ou mot de passe incorrect. » s'affiche à chaque essai ✅
+  Quand j'essaie avec le bon mot de passe ✅
+  Alors le message « Trop de tentatives. Réessayez dans 15 minutes. » s'affiche ✅
+  Quand je me connecte avec le compte client ✅
+  Alors la connexion réussit ✅
+```
+
+*Remarque : lancé sur Chromium uniquement, car le site bloque aussi une adresse IP après 50 échecs. Le déblocage au bout de 15 minutes n'est pas testé (trop long à attendre).*
+
+#### SEC-11 – Changer son mot de passe déconnecte les autres appareils (P2) ✅
+
+**File:** `tests/security.spec.ts`
+
+```gherkin
+Scénario: Les autres appareils sont déconnectés après un changement de mot de passe
+  Étant donné que je suis connecté avec un nouveau compte sur deux appareils ✅
+  Quand je change mon mot de passe sur le premier appareil ✅
+  Alors le message « Votre mot de passe a été modifié. » s'affiche ✅
+  Quand j'ouvre « Mon compte » sur le deuxième appareil ✅
+  Alors la page de connexion s'affiche avec « Connectez-vous pour accéder à cette page. » ✅
+  Quand j'ouvre « Mon compte » sur le premier appareil ✅
+  Alors je suis toujours connecté ✅
+  Quand je me reconnecte sur le deuxième appareil avec le nouveau mot de passe ✅
+  Alors la connexion réussit ✅
+```
+
+### 4. Session
 
 #### SEC-08 – Le cookie de session est protégé (P3) ⬜
 
