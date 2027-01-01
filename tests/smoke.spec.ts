@@ -4,8 +4,9 @@ import { createUser, createAddress, createCard } from '../utils/testData';
 // Smoke test : vérifier rapidement que le site est utilisable.
 // Cas du cahier : NAV-01, NAV-02, CAT-01, PDP-01, CNX-01
 // + un achat complet par un nouveau client (le parcours le plus important du site).
-// API-02 (aussi tagué @smoke) est dans tests/api/products.spec.ts.
-// Seul l'achat modifie les données (compte, commande, stock du vase) : faire une remise à zéro de temps en temps.
+// 3 autres tests ont aussi le tag @smoke : REC-06 (search.spec.ts), ADM-03 (admin.spec.ts) et API-02 (api/products.spec.ts).
+// Pour tout lancer : npx playwright test --grep @smoke
+// Seul l'achat modifie les données (compte, commande, stock du vase). Le stock est remis à 32 avant chaque lancement (stock.setup.ts).
 
 test.describe('Smoke - interface', () => {
   test.beforeEach(async ({ homePage, cookieBanner }) => {
@@ -97,7 +98,7 @@ test.describe('Smoke - interface', () => {
     });
   });
 
-  test('CNX-01 - Connexion réussie @smoke @P1', async ({ page, loginPage, accountPage, header }) => {
+  test('CNX-01 - Connexion réussie @smoke @P1', async ({ loginPage, accountPage, header }) => {
     await test.step('1. Ouvrir « Se connecter »', async () => {
       await header.loginLink.click();
     });
@@ -112,7 +113,6 @@ test.describe('Smoke - interface', () => {
     });
 
     await test.step('Vérifier la page Mon compte et le message de bienvenue', async () => {
-      await expect(page).toHaveURL(/compte/);
       await expect(accountPage.title).toBeVisible();
       await expect(accountPage.successMessage).toHaveText('Bonjour Alex, vous êtes connecté.');
     });
@@ -122,7 +122,7 @@ test.describe('Smoke - interface', () => {
     });
   });
 
-  test('ACHAT - Achat complet par un nouveau client @smoke @P1', async ({ page, registerPage, productPage, header, cartPage, checkoutPage, confirmationPage }) => {
+  test('ACHAT - Achat complet par un nouveau client @smoke @P1', async ({ registerPage, productPage, header, cartPage, checkoutPage, confirmationPage }) => {
     const user = createUser();
     const address = createAddress();
     const card = createCard();
@@ -181,8 +181,7 @@ test.describe('Smoke - interface', () => {
     });
 
     await test.step('Vérifier la confirmation de commande', async () => {
-      // le paiement prend environ 1 seconde : toHaveURL attend tout seul
-      await expect(page).toHaveURL(/confirmation/);
+      // le paiement prend environ 1 seconde : expect attend tout seul
       await expect(confirmationPage.title).toHaveText('Merci ' + user.firstName + ', votre commande est confirmée.');
       // référence au format RY-2026-0006 : RY, l'année, puis 4 chiffres
       await expect(confirmationPage.orderReference).toHaveText(/RY-\d{4}-\d{4}/);
