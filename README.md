@@ -16,19 +16,25 @@ Les tests sont organisés module par module, chacun avec son plan de test rédig
 | Module | Exemples de vérifications |
 |---|---|
 | Accueil | Affichage, navigation, liens principaux |
-| Catalogue | Liste des produits, catégories |
-| Recherche | Résultats, recherche sans résultat |
-| Fiche produit | Informations, prix, stock, ajout au panier |
-| Panier | Ajout, modification des quantités, suppression, total |
+| Catalogue | Liste des produits, catégories, filtres et tri |
+| Recherche | Résultats, suggestions, recherche sans résultat |
+| Fiche produit | Informations, prix, stock, ajout au panier, avis clients |
+| Panier | Ajout, modification des quantités, suppression, total, codes promo |
 | Connexion | Identifiants valides et invalides, redirections |
 | Inscription | Création de compte, contrôles de saisie |
 | Mot de passe oublié | Demande de réinitialisation |
-| Commande et paiement | Parcours d'achat complet |
-| Compte client | Informations et historique des commandes |
-| Contact | Formulaire et contrôles de saisie |
+| Commande et paiement | Parcours d'achat complet, livraison, paiement accepté ou refusé |
+| Compte client | Informations, adresses, favoris et historique des commandes |
+| Contact et newsletter | Formulaires, contrôles de saisie, e-mails envoyés |
+| Pages d'information | Affichage des pages, page d'erreur 404 |
 | Bandeau cookies | Accepter, refuser, persistance du choix |
-| Sécurité | Pages protégées, redirections, codes retour |
-| Responsive | Affichage sur mobile et tablette |
+| Sécurité | Pages protégées, données d'un autre client, injection de script et SQL, blocage après 10 échecs de connexion |
+| Back-office | Accès réservé à l'admin, commandes, produits, clients, thème du site |
+| API REST | Produits, panier, connexion, compte, codes d'erreur |
+
+L'affichage sur mobile et l'accessibilité ont aussi leurs cas de test, mais je les vérifie à la main pour le moment.
+
+La liste complète des cas est dans [CAS-DE-TEST.md](CAS-DE-TEST.md), et l'avancement de chaque module est indiqué en haut de son plan dans [specs/](specs/).
 
 ---
 
@@ -36,12 +42,13 @@ Les tests sont organisés module par module, chacun avec son plan de test rédig
 
 - **Playwright / TypeScript**
 - **Page Object Model** : une classe par page, les tests ne manipulent pas directement les sélecteurs
-- **Fixtures** : préparation et nettoyage des données (remise en stock des produits via l'admin avant les tests)
-- **Plans de test en Gherkin** (Soit / Quand / Alors) pour chaque module
-- **Tags** de type et de priorité : `@smoke`, `@regression`, `@P1` à `@P3`
-- **3 navigateurs** : Chromium, Firefox et WebKit
-- **Intégration continue GitHub Actions** à chaque pull request, rapport HTML publié en artefact
-- **Secrets hors du dépôt** : identifiants stockés dans un fichier `.env` local (ignoré par Git) et dans les GitHub Secrets pour la CI
+- **Fixtures** : elles fournissent les Page Objects aux tests
+- **Préparation des données** : un projet `setup` remet les produits en stock via l'admin avant les tests, et les comptes clients sont créés avec Faker
+- **Plans de test en Gherkin** (Étant donné / Quand / Alors) pour chaque module
+- **Tags** : `@smoke` pour les tests essentiels, `@P1` à `@P3` pour la priorité
+- **3 navigateurs** : Chromium, Firefox et WebKit (les tests API sont lancés une seule fois, sans navigateur)
+- **Intégration continue GitHub Actions** à chaque pull request et après chaque fusion, rapport HTML publié en artefact
+- **Secrets hors du dépôt** : identifiants stockés dans un fichier `env/.env.recette` local (ignoré par Git) et dans les GitHub Secrets pour la CI
 
 ---
 
@@ -64,11 +71,12 @@ Chaque proposition est relue et validée : l'IA accélère la rédaction, la str
 rayon-playwright/
 ├── .github/workflows/   # Pipeline CI GitHub Actions
 ├── env/                 # Modèle de configuration (.env.example)
-├── fixtures/            # Fixtures Playwright (données, préparation)
+├── fixtures/            # Fixtures Playwright (fournissent les Page Objects)
 ├── pages/               # Page Objects
 ├── specs/               # Plans de test en Gherkin
 ├── tests/               # Tests Playwright, par module
-├── utils/               # Fonctions utilitaires
+│   └── api/             # Tests de l'API REST
+├── utils/               # Données de test générées avec Faker
 ├── .mcp.json            # Configuration du serveur MCP Playwright (agents)
 ├── CAS-DE-TEST.md       # Liste des cas de test
 └── playwright.config.ts # Configuration Playwright (navigateurs, rapports)
@@ -81,7 +89,7 @@ rayon-playwright/
 ### Prérequis
 
 - Node.js (version LTS)
-- Les identifiants d'un compte de test (non fournis)
+- Les identifiants des comptes de test et le jeton de l'API de test (non fournis)
 
 ### Installation
 
@@ -92,17 +100,32 @@ npm ci
 npx playwright install
 ```
 
-Copier `env/.env.example` en `.env`, puis renseigner les valeurs.
+Copier `env/.env.example` en `env/.env.recette`, puis renseigner les valeurs.
 
 ### Exécution
 
 ```bash
-npx playwright test                    # tous les tests
+npx playwright test --workers=4        # tous les tests
 npx playwright test --grep @smoke      # tests smoke uniquement
-npx playwright test --grep @P1         # tests prioritaires
 npx playwright test --project=webkit   # un seul navigateur
+npx playwright test --project=api      # tests API uniquement
 npx playwright show-report             # ouvrir le rapport HTML
 ```
+
+Pour les tests prioritaires, il faut préciser les projets, sinon le projet `admin-produit` relance toute la suite avant lui :
+
+```bash
+npx playwright test --grep @P1 --project=api --project=chromium --project=firefox --project=webkit --workers=4
+```
+
+Il manque alors PAY-21, qui se lance à part :
+
+```bash
+npx playwright test --grep @P1 --project=admin-produit --no-deps
+```
+
+Les tests tournent sur le vrai site, hébergé sur mon NAS : je reste à 4 tests en même temps pour ne pas le surcharger.
+Les tests qui changent un produit ou le thème du site (projet `admin-produit`) sont lancés en dernier, pour ne pas gêner les autres.
 
 ---
 
