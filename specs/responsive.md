@@ -4,49 +4,53 @@
 
 Plan de test de l'affichage mobile et de l'utilisation au clavier de la boutique Rayon. Périmètre : mise en page de l'accueil sur un téléphone, menu mobile, panneau des filtres sur mobile, achat complet sur mobile, lien « Aller au contenu », onglets de la fiche produit au clavier, connexion sans souris et analyse d'accessibilité automatique. Les cas viennent du module RES de CAS-DE-TEST.md (même ID). Affichage mobile : écran de 390 × 844. Seul l'achat sur mobile modifie des données : il est fait avec un nouveau compte généré avec Faker. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 8 scénarios (3 P2, 5 P3).
 
-**Avancement :** 0 / 8 cas automatisés. Tous les cas de ce module se font à la main.
+**Avancement :** 3 / 8 cas automatisés (P2 : 3/3, P3 : 0/5) dans `tests/responsive.spec.ts`. RES-03 et RES-05 à RES-08 se font à la main.
 
 Comment tester à la main :
-- Affichage mobile (RES-01 à RES-04) : ouvrir les outils de développement du navigateur (F12), cliquer sur l'icône téléphone (« Toggle device toolbar ») et choisir une largeur de 390 × 844.
+- Affichage mobile (RES-03) : ouvrir les outils de développement du navigateur (F12), cliquer sur l'icône téléphone (« Toggle device toolbar ») et choisir une largeur de 390 × 844.
 - Clavier (RES-05 à RES-07) : poser la souris de côté et n'utiliser que Tab, Entrée, Échap et les flèches.
 
 ## Test Scenarios
 
 ### 1. Affichage mobile
 
-#### RES-01 – Mise en page mobile de l'accueil (P2) ⬜
+#### RES-01 – Mise en page mobile de l'accueil (P2) ✅
+
+**File:** `tests/responsive.spec.ts`
 
 ```gherkin
 Scénario: L'accueil s'adapte à un écran de téléphone
   Étant donné que j'utilise un écran de téléphone
-  Quand j'ouvre l'accueil ⬜
-  Alors le bouton « Ouvrir le menu » est visible ⬜
-  Et la barre des rayons est masquée ⬜
-  Et la barre de recherche prend toute la largeur de l'écran ⬜
+  Quand j'ouvre l'accueil ✅
+  Alors le bouton « Ouvrir le menu » est visible ✅
+  Et la barre des rayons est masquée ✅
+  Et la barre de recherche prend toute la largeur de l'écran ✅
 ```
 
-#### RES-02 – Menu mobile (P2) ⬜
+#### RES-02 – Menu mobile (P2) ✅
+
+**File:** `tests/responsive.spec.ts`
 
 ```gherkin
 Scénario: Naviguer avec le menu mobile
   Étant donné que j'utilise un écran de téléphone
-  Et que je suis sur l'accueil ⬜
-  Quand je clique sur « Ouvrir le menu » ⬜
-  Alors le menu affiche « High-tech » ⬜
-  Et le menu affiche « Maison & déco » ⬜
-  Et le menu affiche « Cuisine » ⬜
-  Et le menu affiche « Mode » ⬜
-  Et le menu affiche « Sport & outdoor » ⬜
-  Et le menu affiche « Beauté & bien-être » ⬜
-  Et le menu affiche « Jeux & loisirs » ⬜
-  Et le menu affiche « Jardin & bricolage » ⬜
-  Et le menu affiche « Promos » ⬜
-  Quand je déplie « Mode » ⬜
-  Alors ses sous-rayons s'affichent, dont « Chaussures » ⬜
-  Quand je clique sur « Chaussures » ⬜
-  Alors la page du rayon Chaussures s'affiche ⬜
-  Quand je rouvre le menu et que j'appuie sur Échap ⬜
-  Alors le menu se ferme ⬜
+  Et que je suis sur l'accueil ✅
+  Quand je clique sur « Ouvrir le menu » ✅
+  Alors le menu affiche « High-tech » ✅
+  Et le menu affiche « Maison & déco » ✅
+  Et le menu affiche « Cuisine » ✅
+  Et le menu affiche « Mode » ✅
+  Et le menu affiche « Sport & outdoor » ✅
+  Et le menu affiche « Beauté & bien-être » ✅
+  Et le menu affiche « Jeux & loisirs » ✅
+  Et le menu affiche « Jardin & bricolage » ✅
+  Et le menu affiche « Promos » ✅
+  Quand je déplie « Mode » ✅
+  Alors ses sous-rayons s'affichent, dont « Chaussures » ✅
+  Quand je clique sur « Chaussures » ✅
+  Alors la page du rayon Chaussures s'affiche ✅
+  Quand je rouvre le menu et que j'appuie sur Échap ✅
+  Alors le menu se ferme ✅
 ```
 
 #### RES-03 – Filtres sur mobile (P3) ⬜
@@ -62,20 +66,22 @@ Scénario: Ouvrir et fermer le panneau des filtres sur mobile
   Alors le panneau des filtres se ferme ⬜
 ```
 
-#### RES-04 – Achat complet sur mobile (P2) ⬜
+#### RES-04 – Achat complet sur mobile (P2) ✅
+
+**File:** `tests/responsive.spec.ts`
 
 ```gherkin
 Scénario: Passer une commande depuis un téléphone
   Étant donné que j'utilise un écran de téléphone
-  Et que je suis connecté avec un nouveau compte client ⬜
-  Quand j'ajoute « Lampe de bureau Arco LED » au panier ⬜
-  Et que je passe la commande ⬜
-  Et que je remplis mon adresse, que je choisis la livraison standard et que je paie avec une carte acceptée ⬜
-  Alors la page « Merci {prénom}, votre commande est confirmée. » s'affiche ⬜
-  Et elle donne la référence de la commande ⬜
+  Et que je suis connecté avec un nouveau compte client ✅
+  Quand j'ajoute « Lampe de bureau Arco LED » au panier ✅
+  Et que je passe la commande ✅
+  Et que je remplis mon adresse, que je choisis la livraison standard et que je paie avec une carte acceptée ✅
+  Alors la page « Merci {prénom}, votre commande est confirmée. » s'affiche ✅
+  Et elle donne la référence de la commande ✅
 ```
 
-*Remarque : utiliser un nouveau compte plutôt que celui d'Alex, pour ne pas ajouter de commande à ses 3 commandes. Chaque commande baisse le stock de la lampe.*
+*Remarque : utiliser un nouveau compte plutôt que celui d'Alex, pour ne pas ajouter de commande à ses 3 commandes. Lancé sur Chromium uniquement, car chaque commande baisse le stock de la lampe.*
 
 ### 2. Utilisation au clavier
 

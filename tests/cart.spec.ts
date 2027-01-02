@@ -139,6 +139,26 @@ test.describe('Panier', () => {
     });
   });
 
+  test.describe("Panier rempli par l'API", () => {
+    test("API-30 - Un panier rempli par l'API est visible dans le site @P2", async ({ page, cartPage, header }) => {
+      await test.step("1. Ajouter 1 « Lampe de bureau Arco LED » (productId 30) avec l'API", async () => {
+        // page.request utilise les cookies du navigateur : c'est le même panier que celui du site
+        const response = await page.request.post('/api/cart.php', { data: { productId: 30, quantity: 1 } });
+        expect(response.status()).toBe(201);
+      });
+
+      await test.step('2. Ouvrir le panier', async () => {
+        await cartPage.goto();
+      });
+
+      await test.step("Vérifier la ligne de la lampe et le chiffre 1 sur l'icône du panier", async () => {
+        await expect(cartPage.cartLines).toHaveCount(1);
+        await expect(cartPage.getLine('Lampe de bureau Arco LED')).toBeVisible();
+        await expect(header.cartCount).toHaveText('1');
+      });
+    });
+  });
+
   test.describe('Modifier le panier', () => {
     test("PAN-05 - Modifier la quantité d'une ligne @P1", async ({ productPage, header, cartPage }) => {
       await test.step('1. Ajouter 1 « Lampe de bureau Arco LED »', async () => {

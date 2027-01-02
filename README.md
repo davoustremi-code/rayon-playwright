@@ -31,8 +31,9 @@ Les tests sont organisés module par module, chacun avec son plan de test rédig
 | Sécurité | Pages protégées, données d'un autre client, injection de script et SQL, blocage après 10 échecs de connexion |
 | Back-office | Accès réservé à l'admin, commandes, produits, clients, thème du site |
 | API REST | Produits, panier, connexion, compte, codes d'erreur |
+| Responsive | Accueil, menu et achat complet sur un écran de téléphone |
 
-L'affichage sur mobile et l'accessibilité ont aussi leurs cas de test, mais je les vérifie à la main pour le moment.
+L'accessibilité et l'utilisation au clavier ont aussi leurs cas de test, mais je les vérifie à la main pour le moment.
 
 La liste complète des cas est dans [CAS-DE-TEST.md](CAS-DE-TEST.md), et l'avancement de chaque module est indiqué en haut de son plan dans [specs/](specs/).
 

@@ -25,6 +25,7 @@ export class Header {
   // bouton lune / soleil pour changer de mode
   readonly themeButton: Locator;
   // barre de recherche et suggestions
+  readonly searchBar: Locator;
   readonly searchInput: Locator;
   readonly searchButton: Locator;
   readonly suggestionsList: Locator;
@@ -61,6 +62,8 @@ export class Header {
     this.logoutButton = accountArea.getByRole('button', { name: 'Se déconnecter' });
     this.themeButton = page.getByTestId('theme-toggle');
 
+    // toute la barre : le champ et le bouton
+    this.searchBar = page.getByRole('search');
     this.searchInput = page.getByRole('searchbox', { name: 'Rechercher un produit' });
     this.searchButton = page.getByRole('button', { name: 'Lancer la recherche' });
     // la liste des suggestions apparaît après un court délai : Playwright attend tout seul
