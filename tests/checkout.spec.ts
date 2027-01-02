@@ -5,7 +5,7 @@ import { createUser, createAddress, createCard } from '../utils/testData';
 // - « Avec le compte client » : Alex (compte du .env), aucune commande n'est passée.
 // - « Avec un nouveau compte » : un client faker créé avant chaque test. Les tests qui passent
 //   une vraie commande sont lancés seulement sur Chromium (une commande baisse le stock).
-// PAY-17 (stock modifié dans le back-office) sera fait avec les tests du back-office.
+// PAY-17 et PAY-21 (stock et prix modifiés dans le back-office) sont dans adminproduct.spec.ts.
 test.describe('Commande', () => {
   test.beforeEach(async ({ homePage, cookieBanner }) => {
     await test.step("Ouvrir l'accueil et accepter les cookies", async () => {

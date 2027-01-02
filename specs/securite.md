@@ -4,7 +4,7 @@
 
 Plan de test de la sécurité de base de la boutique Rayon. Périmètre : pages réservées aux clients connectés, commandes et adresses d'un autre client, redirection après connexion, textes dangereux dans la recherche (script et injection SQL), script dans un message de contact, formulaire envoyé sans jeton de sécurité, prix envoyé par le client, cookie de session, client bloqué pendant sa session, blocage après 10 connexions ratées et déconnexion des autres appareils après un changement de mot de passe. Les cas viennent du module SEC de CAS-DE-TEST.md (même ID). Les tests qui modifient un compte utilisent un nouveau client créé par le test. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 13 scénarios (5 P1, 4 P2, 4 P3).
 
-**Avancement :** 10 / 13 cas automatisés (P1 : 5/5, P2 : 4/4, P3 : 1/4) dans `tests/security.spec.ts`. SEC-06 et SEC-08 se font à la main ; SEC-09 attend les tests du back-office.
+**Avancement :** 11 / 13 cas automatisés (P1 : 5/5, P2 : 4/4, P3 : 2/4) dans `tests/security.spec.ts`. SEC-06 et SEC-08 se font à la main.
 
 ## Test Scenarios
 
@@ -185,16 +185,16 @@ Scénario: Le cookie de session n'est pas lisible par les scripts de la page
 
 *Remarque : à vérifier à la main, dans les cookies du navigateur (outils de développement). Le site envoie bien « HttpOnly » et « SameSite=Lax ».*
 
-#### SEC-09 – Un client bloqué pendant sa session est déconnecté (P3) ⬜
+#### SEC-09 – Un client bloqué pendant sa session est déconnecté (P3) ✅
 
 **File:** `tests/security.spec.ts`
 
 ```gherkin
 Scénario: Un client bloqué par l'administrateur perd sa connexion
-  Étant donné que Marie est connectée dans un premier navigateur ⬜
-  Et que l'administrateur bloque Marie depuis le back-office dans un second navigateur ⬜
-  Quand Marie recharge sa page ⬜
-  Alors son en-tête affiche à nouveau « Se connecter » ⬜
+  Étant donné qu'un nouveau client est connecté dans un premier navigateur ✅
+  Et que l'administrateur bloque ce client depuis le back-office dans un second navigateur ✅
+  Quand le client recharge sa page ✅
+  Alors son en-tête affiche à nouveau « Se connecter » ✅
 ```
 
-*Remarque : pas encore automatisé, il passe par le back-office, qui sera testé plus tard. Il faudra débloquer Marie à la fin du test.*
+*Remarque : on bloque un nouveau compte et pas celui de Marie, car d'autres tests s'en servent au même moment.*

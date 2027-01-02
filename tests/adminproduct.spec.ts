@@ -6,7 +6,7 @@ import { ConfirmationPage } from '../pages/ConfirmationPage';
 import { CookieBanner } from '../pages/CookieBanner';
 import { ProductPage } from '../pages/ProductPage';
 import { RegisterPage } from '../pages/RegisterPage';
-import { createAddress, createUser } from '../utils/testData';
+import { createAddress, createCard, createUser } from '../utils/testData';
 
 // « Produit réservé aux tests » : il est créé dans l'admin, hors ligne, et aucun autre test ne l'utilise.
 const productId = 144;
@@ -259,6 +259,75 @@ test.describe("Back-office : stock, prix et retrait d'un produit", () => {
     await test.step('Vérifier que la commande est confirmée avec un total de 70,00 €', async () => {
       await expect(clientConfirmationPage.title).toHaveText('Merci ' + user.firstName + ', votre commande est confirmée.');
       await expect(clientConfirmationPage.orderTotal).toContainText('70,00');
+    });
+
+    await clientPage.close();
+  });
+
+  test("PAY-17 - Stock épuisé entre l'ajout au panier et le paiement @P3", async ({ browser, adminProductPage }) => {
+    // parcours long, comme PAY-21
+    test.slow();
+
+    const user = createUser();
+    const address = createAddress();
+    const card = createCard();
+    // une deuxième fenêtre : un nouveau client qui passe une commande
+    const clientPage = await browser.newPage();
+    const clientCookieBanner = new CookieBanner(clientPage);
+    const clientRegisterPage = new RegisterPage(clientPage);
+    const clientProductPage = new ProductPage(clientPage);
+    const clientCartPage = new CartPage(clientPage);
+    const clientCheckoutPage = new CheckoutPage(clientPage);
+    const clientAccountPage = new AccountPage(clientPage);
+
+    await test.step("1. Dans l'admin, mettre le produit en ligne avec un stock de 5", async () => {
+      await adminProductPage.goto(productId);
+      await expect(adminProductPage.title).toHaveText('Modifier : ' + productName);
+      await adminProductPage.checkOnline();
+      await adminProductPage.updateStock('5');
+      await expect(adminProductPage.successMessage).toBeVisible();
+    });
+
+    await test.step("2. Avec un nouveau client, mettre 2 exemplaires au panier et aller jusqu'à l'étape Paiement", async () => {
+      await clientRegisterPage.goto();
+      await clientCookieBanner.acceptAll();
+      await clientRegisterPage.fillRegisterForm(user.firstName, user.lastName, user.email, user.password);
+      await expect(clientAccountPage.welcomeTitle).toHaveText('Bonjour ' + user.firstName);
+      await clientProductPage.goto(productSlug);
+      await clientProductPage.fillQuantity('2');
+      await clientProductPage.addToCart();
+      await expect(clientProductPage.addedToCartMessage).toBeVisible();
+      await clientCartPage.goto();
+      await clientCartPage.clickCheckout();
+      await clientCheckoutPage.fillStreet(address.street);
+      await clientCheckoutPage.fillZipCode(address.zipCode);
+      await clientCheckoutPage.fillCity(address.city);
+      await clientCheckoutPage.clickGoToShipping();
+      await clientCheckoutPage.chooseStandardShipping();
+      await clientCheckoutPage.clickGoToPayment();
+    });
+
+    await test.step('Vérifier le bouton « Payer 6,90 € » (2 produits à 1 € + 4,90 € de livraison)', async () => {
+      await expect(clientCheckoutPage.payButton).toContainText('6,90');
+    });
+
+    await test.step("3. Dans l'admin, passer le stock à 1", async () => {
+      await adminProductPage.goto(productId);
+      await adminProductPage.updateStock('1');
+      await expect(adminProductPage.successMessage).toBeVisible();
+    });
+
+    await test.step('4. Le client paie avec la carte acceptée', async () => {
+      await clientCheckoutPage.payWithCard(card.holder, card.number, card.expiry, card.cvc);
+    });
+
+    await test.step('Vérifier le message « Stock insuffisant »', async () => {
+      await expect(clientCheckoutPage.paymentError).toHaveText('Stock insuffisant pour « ' + productName + ' » (1 disponible(s)). Modifiez votre panier.');
+    });
+
+    await test.step("Vérifier dans Mon compte qu'aucune commande n'est créée", async () => {
+      await clientAccountPage.gotoSection('commandes');
+      await expect(clientAccountPage.noOrderTitle).toBeVisible();
     });
 
     await clientPage.close();
