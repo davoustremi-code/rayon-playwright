@@ -40,18 +40,27 @@ test.describe('Mot de passe oublié', () => {
     });
 
     test("MDP-02 - L'e-mail de réinitialisation contient un lien @P1", async ({ request, forgotPasswordPage }) => {
-      await test.step('1. Demander un lien pour Marie', async () => {
+      // un compte neuf : on est sûr de lire l'e-mail de ce test et pas un ancien
+      const user = createUser();
+
+      await test.step('Créer un compte de test avec l\'API', async () => {
+        const response = await request.post('/api/register.php', { data: user });
+        expect(response.status()).toBe(201);
+      });
+
+      await test.step('1. Demander un lien pour ce compte', async () => {
         await forgotPasswordPage.goto();
-        await forgotPasswordPage.askResetLink(process.env.MARIE_EMAIL!);
+        await forgotPasswordPage.askResetLink(user.email);
         await expect(forgotPasswordPage.title).toHaveText('Vérifiez votre boîte mail');
       });
 
-      await test.step('2. et Vérifier le sujet du dernier e-mail et le lien avec token=', async () => {
+      await test.step("2. et Vérifier qu'un seul e-mail est envoyé, son sujet et le lien avec token=", async () => {
         const response = await request.get('/api/mails.php', {
-          params: { to: process.env.MARIE_EMAIL!, type: 'mot_de_passe', limit: 1 },
+          params: { to: user.email, type: 'mot_de_passe' },
           headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
         });
         const mails = await response.json();
+        expect(mails).toHaveLength(1);
         expect(mails[0].subject).toBe('Réinitialisation de votre mot de passe');
         // links = la liste des liens de l'e-mail ; le 1er est le lien pour choisir un nouveau mot de passe
         const resetLink = mails[0].links[0];
@@ -115,6 +124,35 @@ test.describe('Mot de passe oublié', () => {
         });
         const mails = await response.json();
         expect(mails).toHaveLength(0);
+      });
+    });
+
+    test('MDP-13 - Pas plus de 5 e-mails par heure pour un compte @P2', async ({ browserName, request, forgotPasswordPage }) => {
+      test.skip(browserName !== 'chromium', 'Envoie plusieurs e-mails : on le fait sur un seul navigateur');
+      // les 6 demandes peuvent être longues si le site est chargé : on laisse plus de temps au test
+      test.slow();
+      const user = createUser();
+
+      await test.step('Créer un compte de test avec l\'API', async () => {
+        const response = await request.post('/api/register.php', { data: user });
+        expect(response.status()).toBe(201);
+      });
+
+      await test.step('1. et Vérifier 6 demandes de lien : « Vérifiez votre boîte mail » à chaque fois', async () => {
+        for (let i = 1; i <= 6; i++) {
+          await forgotPasswordPage.goto();
+          await forgotPasswordPage.askResetLink(user.email);
+          await expect(forgotPasswordPage.title).toHaveText('Vérifiez votre boîte mail');
+        }
+      });
+
+      await test.step('2. et Vérifier que seulement 5 e-mails sont envoyés', async () => {
+        const response = await request.get('/api/mails.php', {
+          params: { to: user.email, type: 'mot_de_passe' },
+          headers: { 'X-Test-Token': process.env.RAYON_TOKEN! },
+        });
+        const mails = await response.json();
+        expect(mails).toHaveLength(5);
       });
     });
   });

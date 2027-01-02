@@ -3,7 +3,7 @@
 Référentiel des cas de test du site Rayon (https://rayonshop.duckdns.org), vérifiés un par un contre le code source du site et ses données de démonstration.
 Ce fichier est la référence pour la liste des cas. L'avancement de l'automatisation est suivi dans les fichiers du dossier `specs/`.
 
-- **328 cas** : 281 cas d'origine, dont 9 corrigés, et 47 nouveaux.
+- **329 cas** : 281 cas d'origine, dont 9 corrigés, et 48 nouveaux.
 - Dernière vérification : 1er décembre 2026.
 - Les cas marqués **Nouveau** ou **Corrigé** ont été ajoutés ou modifiés lors de cette vérification.
 - Deux cas décrivaient une anomalie connue du site (COO-08 et PRO-14) : elles sont corrigées depuis le 16/12/2026, ces cas sont maintenant attendus en OK.
@@ -39,7 +39,7 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [PRO – Codes promo](#pro--codes-promo) | 15 | 4 | 9 | 2 | 3 | 0 |
 | [INS – Inscription](#ins--inscription) | 19 | 4 | 8 | 7 | 3 | 0 |
 | [CNX – Connexion](#cnx--connexion) | 13 | 4 | 5 | 4 | 0 | 0 |
-| [MDP – Mot de passe oublié](#mdp--mot-de-passe-oublie) | 12 | 3 | 3 | 6 | 1 | 0 |
+| [MDP – Mot de passe oublié](#mdp--mot-de-passe-oublie) | 13 | 3 | 4 | 6 | 2 | 0 |
 | [CMD – Tunnel de commande](#cmd--tunnel-de-commande) | 19 | 4 | 10 | 5 | 1 | 0 |
 | [PAY – Paiement](#pay--paiement) | 21 | 8 | 6 | 7 | 3 | 1 |
 | [CPT – Espace client](#cpt--espace-client) | 26 | 2 | 13 | 11 | 3 | 2 |
@@ -49,7 +49,7 @@ Ce fichier est la référence pour la liste des cas. L'avancement de l'automatis
 | [API – API REST](#api--api-rest) | 33 | 6 | 14 | 13 | 3 | 0 |
 | [SEC – Sécurité](#sec--securite) | 13 | 5 | 4 | 4 | 4 | 0 |
 | [RES – Responsive et accessibilité](#res--responsive-et-accessibilite) | 8 | 0 | 3 | 5 | 0 | 0 |
-| **Total** | **328** | **66** | **142** | **120** | **47** | **9** |
+| **Total** | **329** | **66** | **143** | **120** | **48** | **9** |
 
 ## Anomalies connues (corrigées)
 
@@ -2942,19 +2942,20 @@ Le titre « Vérifiez votre boîte mail » s'affiche avec « Si un compte existe
 
 ### MDP-02 – L'e-mail de réinitialisation contient un lien
 
-`P1` · Passant · UI + API · Modifie les données : Non
+`P1` · Passant · UI + API · Modifie les données : Oui
 
-**Préconditions** : Visiteur non connecté
+**Préconditions** : Un compte créé par le test, visiteur non connecté
 
-**Données de test** : marie@rayon.test
+**Données de test** : Compte généré avec Faker (fakerFR), e-mail unique en @rayon.test
 
 **Étapes**
 
-1. Demander un lien pour Marie
-2. Lire le dernier e-mail de type mot_de_passe avec /api/mails.php
+1. Demander un lien pour ce compte
+2. Lire les e-mails de type mot_de_passe de ce compte avec /api/mails.php
 
 **Résultat attendu**
 
+Un seul e-mail est envoyé.  
 Le sujet est « Réinitialisation de votre mot de passe ».  
 La liste des liens contient une adresse avec token=.
 
@@ -3138,6 +3139,26 @@ Confirmation : Nouveau2026?
 
 Le message « Les deux mots de passe ne sont pas identiques. » s'affiche.  
 Le mot de passe n'est pas modifié.
+
+### MDP-13 – Pas plus de 5 e-mails par heure pour un compte
+
+`P2` · Sécurité · UI + API · Modifie les données : Oui · **Nouveau**
+
+**Préconditions** : Un compte créé par le test, visiteur non connecté
+
+**Données de test** : Compte généré avec Faker (fakerFR), e-mail unique en @rayon.test
+
+**Étapes**
+
+1. Demander 6 fois un lien pour ce compte
+2. Lire les e-mails de type mot_de_passe de ce compte avec /api/mails.php
+
+**Résultat attendu**
+
+Le message « Vérifiez votre boîte mail » s'affiche à chaque fois, même à la 6e demande.  
+Seulement 5 e-mails sont envoyés.
+
+> **Remarque** : Le message ne change pas après la limite, pour ne pas révéler si un compte existe. Le site limite aussi à 100 demandes par heure pour une même adresse IP : ce n'est pas automatisé, car les autres tests seraient bloqués. La reprise des envois au bout d'une heure n'est pas automatisée non plus (trop long à attendre).
 
 ---
 
