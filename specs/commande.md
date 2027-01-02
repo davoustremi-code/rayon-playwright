@@ -4,7 +4,7 @@
 
 Plan de test du tunnel de commande de la boutique Rayon (étapes Adresse, Livraison, Paiement) et de la confirmation de commande. Périmètre : choix ou saisie de l'adresse, erreurs du formulaire d'adresse, modes de livraison et leurs prix, passage d'une étape à l'autre, récapitulatif, paiement par carte (acceptée, refusée, erreurs de saisie) ou PayPal, confirmation, e-mail, stock et suivi de la commande dans le compte. Les cas viennent des modules CMD et PAY de CAS-DE-TEST.md (même ID). Données : les cas qui ne passent pas de commande utilisent le compte client du fichier .env (Alex) ; les cas qui créent une commande ou enregistrent une adresse utilisent un nouveau client créé avec Faker, pour ne pas changer l'historique d'Alex. Les commandes payées ne sont passées que sur Chromium, car chaque commande baisse le stock des produits. Hypothèse de départ : cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 40 scénarios (12 P1, 16 P2, 12 P3).
 
-**Avancement :** 38 / 40 cas automatisés (P1 : 12/12, P2 : 16/16, P3 : 10/12) dans `tests/checkout.spec.ts` (PAY-21 est dans `tests/adminproduct.spec.ts`). PAY-07 se fait à la main ; PAY-17 a besoin du back-office : il sera fait avec les tests du back-office.
+**Avancement :** 39 / 40 cas automatisés (P1 : 12/12, P2 : 16/16, P3 : 11/12) dans `tests/checkout.spec.ts` (PAY-17 et PAY-21 sont dans `tests/adminproduct.spec.ts`). PAY-07 se fait à la main.
 
 *Remarque : chaque lancement passe environ 10 commandes (surtout la « Lampe de bureau Arco LED »). Faire une remise à zéro du site de temps en temps pour remettre le stock à son niveau de départ.*
 
@@ -575,15 +575,17 @@ Scénario: Le prix change pendant que le client est sur la page de paiement
 
 *Remarque : anomalie corrigée sur le site le 01/01/2027 (détail dans specs/anomalies.md). Le test est lancé après tous les autres (projet `admin-produit`), car le produit est en ligne quelques secondes.*
 
-#### PAY-17 – Stock épuisé entre l'ajout au panier et le paiement (P3) ⬜
+#### PAY-17 – Stock épuisé entre l'ajout au panier et le paiement (P3) ✅
 
-*Pas encore automatisé : il faut changer le stock dans le back-office. Il sera fait avec les tests du back-office.*
+**File:** `tests/adminproduct.spec.ts`
 
 ```gherkin
 Scénario: Stock épuisé entre l'ajout au panier et le paiement
-  Étant donné que j'ai 2 « Peluche renard 30 cm » dans mon panier
-  Et que, dans le back-office, le stock de la peluche passe à 1 ⬜
-  Quand je paie avec la carte acceptée ⬜
-  Alors le message « Stock insuffisant pour « Peluche renard 30 cm » (1 disponible(s)). Modifiez votre panier. » s'affiche ⬜
-  Et aucune commande n'est créée ⬜
+  Étant donné que je suis un nouveau client à l'étape Paiement, avec 2 « Produit réservé aux tests » dans mon panier ✅
+  Et que, dans le back-office, le stock du produit passe à 1 ✅
+  Quand je paie avec la carte acceptée ✅
+  Alors le message « Stock insuffisant pour « Produit réservé aux tests » (1 disponible(s)). Modifiez votre panier. » s'affiche ✅
+  Et aucune commande n'est créée ✅
 ```
+
+*Remarque : lancé après tous les autres tests, comme PAY-21, car le produit est en ligne quelques secondes.*

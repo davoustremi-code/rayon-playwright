@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/fixtures';
 import { AccountPage } from '../pages/AccountPage';
+import { AdminClientsPage } from '../pages/AdminClientsPage';
 import { CookieBanner } from '../pages/CookieBanner';
 import { Header } from '../pages/Header';
 import { LoginPage } from '../pages/LoginPage';
@@ -7,7 +8,7 @@ import { createUser, createAddress } from '../utils/testData';
 
 // Tests rangés dans l'ordre du plan specs/securite.md (même ID que CAS-DE-TEST.md).
 // Ce fichier traverse plusieurs pages, comme smoke.spec.ts : il n'a pas de Page Object à lui.
-// SEC-08 (cookie de session) se vérifie à la main ; SEC-09 (client bloqué pendant sa session) attend le back-office.
+// SEC-08 (cookie de session) se vérifie à la main.
 test.describe('Sécurité', () => {
   test.beforeEach(async ({ homePage, cookieBanner }) => {
     await test.step("Ouvrir l'accueil et accepter les cookies", async () => {
@@ -227,6 +228,52 @@ test.describe('Sécurité', () => {
   });
 
   test.describe('Protection du compte', () => {
+    test('SEC-09 - Un client bloqué pendant sa session est déconnecté @P3', async ({ page, browser, request, loginPage, header }) => {
+      // un nouveau client : d'autres tests utilisent Marie au même moment
+      const user = createUser();
+      // une deuxième fenêtre avec ses propres cookies : celle de l'admin
+      const adminWindow = await browser.newPage();
+      const adminCookieBanner = new CookieBanner(adminWindow);
+      const adminLoginPage = new LoginPage(adminWindow);
+      const adminHeader = new Header(adminWindow);
+      const adminClientsPage = new AdminClientsPage(adminWindow);
+
+      await test.step("Créer un compte de test avec l'API", async () => {
+        const response = await request.post('/api/register.php', { data: user });
+        expect(response.status()).toBe(201);
+      });
+
+      await test.step('1. Se connecter avec ce client', async () => {
+        await loginPage.goto();
+        await loginPage.login(user.email, user.password);
+        await expect(header.accountLink).toHaveText('Bonjour ' + user.firstName);
+      });
+
+      await test.step("2. Dans la deuxième fenêtre, bloquer ce client avec le compte admin", async () => {
+        await adminLoginPage.goto();
+        await adminCookieBanner.acceptAll();
+        await adminLoginPage.login(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
+        await expect(adminHeader.accountLink).toBeVisible();
+        await adminClientsPage.goto();
+        await adminClientsPage.blockClient(user.email);
+      });
+
+      await test.step('Vérifier le statut « Bloqué »', async () => {
+        await expect(adminClientsPage.getClientRow(user.email)).toContainText('Bloqué');
+      });
+
+      await test.step('3. Recharger la page du client', async () => {
+        await page.reload();
+      });
+
+      await test.step("Vérifier que l'en-tête affiche de nouveau « Se connecter »", async () => {
+        await expect(header.loginLink).toBeVisible();
+        await expect(header.accountLink).not.toBeVisible();
+      });
+
+      await adminWindow.close();
+    });
+
     test('SEC-10 - Connexion bloquée après 10 échecs @P1', async ({ browserName, registerPage, loginPage, header }) => {
       // le site bloque aussi une adresse IP après 50 échecs : avec les 3 navigateurs, on serait trop près de la limite
       test.skip(browserName !== 'chromium', 'le test fait 10 connexions ratées : une seule fois, sur Chromium');

@@ -3828,23 +3828,26 @@ La confirmation affiche « Réduction (BIENVENUE10) : -11,80 € » et « Total 
 
 `P3` · Limite · UI · Modifie les données : Oui · **Corrigé**
 
-**Préconditions** : Connecté avec le compte client
+**Préconditions** : Connecté avec le compte admin dans un navigateur, avec un compte créé par le test dans un autre
 
-**Données de test** : Carte : 4242 4242 4242 4242  
+**Données de test** : Compte et adresse générés avec Faker (fakerFR)  
+Produit : « Produit réservé aux tests » (hors ligne par défaut, prix 1 €)  
+Carte : 4242 4242 4242 4242  
 Expiration : date future (Faker)  
 CVC : 3 chiffres
 
 **Étapes**
 
-1. Mettre 2 « Peluche renard 30 cm » dans le panier du client
-2. Dans un autre navigateur, passer le stock de la peluche à 1 dans le back-office
-3. Payer avec le client
+1. Dans l'admin, mettre le produit en ligne avec un stock de 5
+2. Avec le client, mettre 2 exemplaires au panier et aller jusqu'à l'étape Paiement (livraison standard)
+3. Dans l'admin, passer le stock à 1
+4. Avec le client, payer avec la carte
 
 **Résultat attendu**
 
-Le message « Stock insuffisant pour « Peluche renard 30 cm » (1 disponible(s)). Modifiez votre panier. » s'affiche et aucune commande n'est créée.
+Le message « Stock insuffisant pour « Produit réservé aux tests » (1 disponible(s)). Modifiez votre panier. » s'affiche et aucune commande n'est créée.
 
-> **Remarque** : Produit changé (Sécateur → Peluche renard) : le sécateur n'a que 2 exemplaires et PAY-14 en commande 1, les deux cas s'empêchaient mutuellement.
+> **Remarque** : Ce cas utilise le produit réservé aux tests pour ne pas changer le stock d'un vrai produit. Il est lancé après tous les autres, comme PAY-21. À la fin, remettre le produit hors ligne avec un prix de 1 € et un stock de 0.
 
 ### PAY-18 – Retour arrière après le paiement
 
@@ -5927,19 +5930,22 @@ Le cookie a l'attribut HttpOnly et SameSite = Lax.
 
 `P3` · Sécurité · UI · Modifie les données : Oui
 
-**Préconditions** : Visiteur non connecté
+**Préconditions** : Un compte créé par le test, visiteur non connecté
 
-**Données de test** : –
+**Données de test** : Compte généré avec Faker (fakerFR), e-mail unique en @rayon.test
 
 **Étapes**
 
-1. Se connecter avec Marie dans un premier navigateur
-2. Bloquer Marie depuis l'admin dans un second navigateur
-3. Recharger la page de Marie
+1. Se connecter avec ce client dans un premier navigateur
+2. Bloquer ce client depuis l'admin dans un second navigateur
+3. Recharger la page du client
 
 **Résultat attendu**
 
-L'en-tête de Marie affiche à nouveau « Se connecter ».
+Le client a le statut « Bloqué » dans l'admin.  
+L'en-tête du client affiche à nouveau « Se connecter ».
+
+> **Remarque** : On utilise un nouveau compte et pas celui de Marie, car d'autres tests se servent de Marie au même moment.
 
 ### SEC-10 – Connexion bloquée après 10 échecs
 
