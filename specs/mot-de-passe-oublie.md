@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Plan de test de la réinitialisation du mot de passe sur la boutique Rayon. Périmètre : demande d'un lien, e-mail reçu, choix d'un nouveau mot de passe, e-mail de confirmation, liens déjà utilisés ou inventés, adresses sans compte, invalides ou bloquées, erreurs du nouveau mot de passe. Les cas viennent du module MDP de CAS-DE-TEST.md (même ID). Données : les cas qui changent vraiment un mot de passe utilisent un nouveau compte créé avec Faker, pour ne jamais toucher aux comptes de Marie ou d'Alex ; les autres cas utilisent le compte de Marie et le compte bloqué du fichier .env. Les e-mails sont lus avec l'API de test du site. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 12 scénarios (3 P1, 3 P2, 6 P3).
+Plan de test de la réinitialisation du mot de passe sur la boutique Rayon. Périmètre : demande d'un lien, e-mail reçu, choix d'un nouveau mot de passe, e-mail de confirmation, liens déjà utilisés ou inventés, adresses sans compte, invalides ou bloquées, limite du nombre d'e-mails, erreurs du nouveau mot de passe. Les cas viennent du module MDP de CAS-DE-TEST.md (même ID). Données : les cas qui changent vraiment un mot de passe ou qui comptent les e-mails utilisent un nouveau compte créé avec Faker, pour ne jamais toucher aux comptes de Marie ou d'Alex ; les autres cas utilisent le compte de Marie et le compte bloqué du fichier .env. Les e-mails sont lus avec l'API de test du site. Hypothèse de départ : visiteur non connecté, cookies acceptés. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 13 scénarios (3 P1, 4 P2, 6 P3).
 
-**Avancement :** 11 / 12 cas automatisés (P1 : 3/3, P2 : 3/3, P3 : 5/6) dans `tests/forgotpassword.spec.ts`. MDP-11 est un cas manuel (il faut attendre plus d'une heure).
+**Avancement :** 12 / 13 cas automatisés (P1 : 3/3, P2 : 4/4, P3 : 5/6) dans `tests/forgotpassword.spec.ts`. MDP-11 est un cas manuel (il faut attendre plus d'une heure).
 
 ## Test Scenarios
 
@@ -30,9 +30,10 @@ Scénario: Demander un lien de réinitialisation
 
 ```gherkin
 Scénario: L'e-mail de réinitialisation contient un lien
-  Étant donné que j'ai demandé un lien pour Marie
-  Quand je consulte le dernier e-mail de réinitialisation de Marie ✅
-  Alors son sujet est « Réinitialisation de votre mot de passe » ✅
+  Étant donné que j'ai demandé un lien pour un nouveau compte ✅
+  Quand je consulte les e-mails de réinitialisation de ce compte ✅
+  Alors un seul e-mail a été envoyé ✅
+  Et son sujet est « Réinitialisation de votre mot de passe » ✅
   Et il contient un lien de réinitialisation personnel ✅
 ```
 
@@ -75,6 +76,20 @@ Scénario: Aucun e-mail pour un compte bloqué
   Alors le message « Vérifiez votre boîte mail » s'affiche ✅
   Mais aucun e-mail de réinitialisation n'est envoyé ✅
 ```
+
+#### MDP-13 – Pas plus de 5 e-mails par heure pour un compte (P2) ✅
+
+**File:** `tests/forgotpassword.spec.ts`
+
+```gherkin
+Scénario: Le nombre d'e-mails est limité pour un même compte
+  Étant donné que j'ai créé un nouveau compte ✅
+  Quand je demande 6 fois un lien pour ce compte ✅
+  Alors le message « Vérifiez votre boîte mail » s'affiche à chaque fois ✅
+  Mais seulement 5 e-mails sont envoyés ✅
+```
+
+*Remarque : lancé sur Chromium uniquement. Le message ne change pas après la limite, pour ne pas révéler si un compte existe. La limite de 100 demandes par heure pour une même adresse IP n'est pas automatisée, car les autres tests seraient bloqués.*
 
 ### 2. Choisir un nouveau mot de passe
 
