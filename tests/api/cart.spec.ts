@@ -142,5 +142,5 @@ test.describe('API - Panier', () => {
     });
   });
 
-  // API-30 (panier rempli par l'API puis vérifié dans le site) se fait à la main.
+  // API-30 (panier rempli par l'API puis vérifié dans le site) est dans tests/cart.spec.ts : il a besoin d'un navigateur.
 });

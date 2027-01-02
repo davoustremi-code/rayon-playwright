@@ -5725,7 +5725,7 @@ Code 405, en-tête Allow = POST et error = « Méthode non autorisée. Méthodes
 
 **Étapes**
 
-1. Avec la requête du contexte du navigateur, POST /api/cart.php avec productId 30
+1. Avec la requête du contexte du navigateur (mêmes cookies), POST /api/cart.php avec productId 30 et quantity 1
 2. Ouvrir la page du panier
 
 **Résultat attendu**
@@ -6099,21 +6099,24 @@ Le panneau des filtres s'ouvre sur le côté puis se ferme.
 
 `P2` · Passant · UI · Modifie les données : Oui
 
-**Préconditions** : Affichage mobile 390 × 844
+**Préconditions** : Affichage mobile 390 × 844, connecté avec un compte créé par le test
 
-**Données de test** : Carte : 4242 4242 4242 4242  
+**Données de test** : Compte et adresse générés avec Faker (fakerFR)  
+Carte : 4242 4242 4242 4242  
 Expiration : date future (Faker)  
 CVC : 3 chiffres
 
 **Étapes**
 
 1. Ajouter « Lampe de bureau Arco LED » au panier
-2. Passer la commande et se connecter avec le client
-3. Valider adresse, livraison standard et paiement par carte acceptée
+2. Ouvrir le panier et passer la commande
+3. Remplir l'adresse, choisir la livraison standard et payer avec la carte acceptée
 
 **Résultat attendu**
 
-La page « Merci Alex, votre commande est confirmée. » s'affiche avec une référence.
+La page « Merci {prénom}, votre commande est confirmée. » s'affiche avec une référence.
+
+> **Remarque** : On utilise un nouveau compte et pas celui d'Alex, pour ne pas ajouter de commande à son historique. Lancé sur Chromium uniquement, car chaque commande baisse le stock de la lampe.
 
 ### RES-05 – Lien d'évitement
 

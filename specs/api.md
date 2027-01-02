@@ -4,7 +4,7 @@
 
 Plan de test de l'API de la boutique Rayon (les adresses en /api/ qui renvoient du JSON). Périmètre : produits et catégories, suggestions de recherche, connexion / déconnexion / création de compte, panier et codes promo, commandes, favoris, newsletter, outils de test (remise à zéro, boîte mail) et méthodes HTTP refusées. Les cas viennent du module API de CAS-DE-TEST.md (même ID). Les appels sont faits sans navigateur, sauf API-30 qui vérifie le résultat dans le site. Chaque test a ses propres cookies : un nouveau panier vide et aucune connexion au départ. Les cas qui créent des données (compte, favoris, newsletter) utilisent un nouveau compte ou un nouvel e-mail généré avec Faker, pour ne pas toucher aux données d'Alex. Priorités : P1 = critique (bloque un achat, la connexion ou la sécurité), P2 = important, P3 = secondaire. Total : 33 scénarios (6 P1, 14 P2, 13 P3).
 
-**Avancement :** 32 / 33 cas automatisés (P1 : 6/6, P2 : 13/14, P3 : 13/13) dans `tests/api/`. Les 32 sont verts (API-21 depuis la correction de l'anomalie sur le site, voir `specs/anomalies.md`). API-30 et la 2e partie de API-27 (remise à zéro avec le jeton) se font à la main.
+**Avancement :** 33 / 33 cas automatisés (P1 : 6/6, P2 : 14/14, P3 : 13/13) dans `tests/api/` (API-30 est dans `tests/cart.spec.ts`, car il a besoin d'un navigateur). Les 33 sont verts (API-21 depuis la correction de l'anomalie sur le site, voir `specs/anomalies.md`). La 2e partie de API-27 (remise à zéro avec le jeton) se fait à la main.
 
 ## Test Scenarios
 
@@ -335,19 +335,19 @@ Scénario: Appliquer des codes promo par l'API
   Et l'erreur est « Ce code promo a expiré. » ✅
 ```
 
-#### API-30 – Un panier rempli par l'API est visible dans le site (P2) ⬜
+#### API-30 – Un panier rempli par l'API est visible dans le site (P2) ✅
 
-**File:** `tests/api/cart.spec.ts`
+**File:** `tests/cart.spec.ts`
 
 ```gherkin
 Scénario: Le panier rempli par l'API apparaît dans le site
-  Étant donné que j'ai ajouté une « Lampe de bureau Arco LED » par l'API, avec les cookies du navigateur ⬜
-  Quand j'ouvre la page du panier ⬜
-  Alors la ligne « Lampe de bureau Arco LED » est affichée ⬜
-  Et l'icône du panier affiche 1 ⬜
+  Étant donné que j'ai ajouté une « Lampe de bureau Arco LED » par l'API, avec les cookies du navigateur ✅
+  Quand j'ouvre la page du panier ✅
+  Alors la ligne « Lampe de bureau Arco LED » est affichée ✅
+  Et l'icône du panier affiche 1 ✅
 ```
 
-*Remarque : à faire à la main, il mélange l'API et le navigateur.*
+*Remarque : lancé sur les 3 navigateurs, car il vérifie le panier dans le site.*
 
 ### 5. Commandes, favoris et newsletter
 
